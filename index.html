@@ -5760,6 +5760,7 @@
       if (breakdownEl) {
         breakdownEl.textContent = `सदस्याकडून घ्यायची रक्कम: वर्गणी ${formatINR(vAmt)} + अतिरिक्त पास ${formatINR(haldiAmt)} = ${formatINR(grandTotal)}`;
       }
+      refreshUpiPaymentBox('vargani');
     }
 
     let varganiFormOpen = false;
@@ -5916,7 +5917,7 @@
               <div class="grid grid-cols-2 gap-2">
                 <div>
                   <label class="block text-xs font-medium text-gray-700 mb-1">माध्यम</label>
-                  <select id="v-mode" class="w-full px-2.5 py-2 text-sm bg-white border border-stone-300 rounded-lg">
+                  <select id="v-mode" onchange="refreshUpiPaymentBox('vargani')" class="w-full px-2.5 py-2 text-sm bg-white border border-stone-300 rounded-lg">
                     <option value="UPI">UPI</option>
                     <option value="Cash">रोख</option>
                   </select>
@@ -5942,6 +5943,32 @@
                 <button id="btn-add-vargani" type="button" onclick="addVargani()" class="w-full py-2.5 px-4 text-sm font-semibold text-white bg-navy rounded-lg hover:bg-navy-light shadow-xs">
                   सेव्ह करा व पावती काढा
                 </button>
+              </div>
+            </div>
+
+            <!-- UPI QR & Mandatory Receipt Upload Panel -->
+            <div id="v-upi-qr-panel" class="p-4 rounded-xl border-2 border-navy/30 bg-navy-subtle/40 flex flex-col sm:flex-row items-center gap-4">
+              <div class="bg-white p-2.5 rounded-xl border border-stone-300 shadow-xs text-center shrink-0">
+                <img id="v-upi-qr-img" src="${buildUpiPaymentQrDataURL(500, 'Sammelan 2027 Vargani')}" alt="UPI QR Code" class="w-36 h-36 mx-auto object-contain" />
+                <div class="text-[11px] font-mono font-bold text-navy mt-1">9033262351@yescred</div>
+              </div>
+              <div class="flex-1 space-y-2 text-xs w-full">
+                <div class="font-bold text-navy text-sm">📱 UPI पेमेंट स्कॅन करा (रक्कम: <span id="v-upi-qr-amt">₹500</span>)</div>
+                <p class="text-gray-600">कोणत्याही UPI ॲपने (GPay / PhonePe / Paytm) वरील QR कोड स्कॅन करून पेमेंट करा व खाली पेमेंटची पावती अपलोड करा.</p>
+                <div>
+                  <label class="block text-xs font-bold text-gray-800 mb-1">UPI पेमेंट पावती अपलोड करा (Receipt Screenshot/Photo) *</label>
+                  <input id="v-upi-receipt-file" type="file" accept="image/*" onchange="handlePaymentReceiptFileChange('vargani', this)"
+                    class="w-full px-3 py-1.5 text-xs bg-white border border-stone-300 rounded-lg" />
+                  <div id="v-upi-receipt-preview">
+                    ${varganiReceiptUploadData
+                      ? `<div class="mt-2 flex items-center gap-2 text-xs text-emerald-700 font-semibold">
+                           <img src="${varganiReceiptUploadData}" alt="Uploaded Receipt" class="w-12 h-12 object-cover rounded border border-emerald-300" />
+                           <span>✔ पेमेंट पावती जोडली गेली आहे</span>
+                         </div>`
+                      : `<div class="mt-1 text-[11px] text-red-600 font-semibold">* UPI पेमेंट केल्यानंतर पावतीचा स्क्रीनशॉट/फोटो अपलोड करणे अनिवार्य आहे.</div>`
+                    }
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -6901,7 +6928,7 @@
               </div>
               <div>
                 <label class="block text-[11px] font-medium text-gray-600 mb-1">देणगी रक्कम (₹) *</label>
-                <input id="don-amount" type="number" min="0" placeholder="उदा. 1100 / 2100" onkeydown="if(event.key==='Enter') addDonation()" class="w-full px-2.5 py-2 text-xs bg-white border border-gray-300 rounded" />
+                <input id="don-amount" type="number" min="0" placeholder="उदा. 1100 / 2100" oninput="refreshUpiPaymentBox('donation')" onkeydown="if(event.key==='Enter') addDonation()" class="w-full px-2.5 py-2 text-xs bg-white border border-gray-300 rounded" />
               </div>
 
               <div>
@@ -6910,7 +6937,7 @@
               </div>
               <div>
                 <label class="block text-[11px] font-medium text-gray-600 mb-1">माध्यम (Mode)</label>
-                <select id="don-mode" class="w-full px-2.5 py-2 text-xs bg-white border border-gray-300 rounded">
+                <select id="don-mode" onchange="refreshUpiPaymentBox('donation')" class="w-full px-2.5 py-2 text-xs bg-white border border-gray-300 rounded">
                   <option value="UPI">UPI</option>
                   <option value="Cash">रोख (Cash)</option>
                   <option value="Bank Transfer">बँक ट्रान्सफर</option>
@@ -6937,6 +6964,32 @@
                 <button id="btn-add-donation" type="button" onclick="addDonation()" class="w-full px-4 py-2 text-xs font-semibold text-white bg-navy rounded hover:bg-navy-light">
                   + देणगी जोडा व पावती काढा
                 </button>
+              </div>
+            </div>
+
+            <!-- UPI QR & Mandatory Receipt Upload Panel -->
+            <div id="don-upi-qr-panel" class="p-4 rounded-xl border-2 border-navy/30 bg-navy-subtle/40 flex flex-col sm:flex-row items-center gap-4">
+              <div class="bg-white p-2.5 rounded-xl border border-stone-300 shadow-xs text-center shrink-0">
+                <img id="don-upi-qr-img" src="${buildUpiPaymentQrDataURL(0, 'Sammelan 2027 Donation')}" alt="UPI QR Code" class="w-36 h-36 mx-auto object-contain" />
+                <div class="text-[11px] font-mono font-bold text-navy mt-1">9033262351@yescred</div>
+              </div>
+              <div class="flex-1 space-y-2 text-xs w-full">
+                <div class="font-bold text-navy text-sm">📱 UPI देणगी पेमेंट स्कॅन करा (रक्कम: <span id="don-upi-qr-amt">₹0</span>)</div>
+                <p class="text-gray-600">वरील QR कोड स्कॅन करून देणगी रक्कम जमा करा व पेमेंटची पावती अपलोड करा.</p>
+                <div>
+                  <label class="block text-xs font-bold text-gray-800 mb-1">UPI पेमेंट पावती अपलोड करा (Receipt Screenshot/Photo) *</label>
+                  <input id="don-upi-receipt-file" type="file" accept="image/*" onchange="handlePaymentReceiptFileChange('donation', this)"
+                    class="w-full px-3 py-1.5 text-xs bg-white border border-stone-300 rounded-lg" />
+                  <div id="don-upi-receipt-preview">
+                    ${donationReceiptUploadData
+                      ? `<div class="mt-2 flex items-center gap-2 text-xs text-emerald-700 font-semibold">
+                           <img src="${donationReceiptUploadData}" alt="Uploaded Receipt" class="w-12 h-12 object-cover rounded border border-emerald-300" />
+                           <span>✔ पेमेंट पावती जोडली गेली आहे</span>
+                         </div>`
+                      : `<div class="mt-1 text-[11px] text-red-600 font-semibold">* UPI पेमेंट केल्यानंतर पावतीचा स्क्रीनशॉट/फोटो अपलोड करणे अनिवार्य आहे.</div>`
+                    }
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -7026,6 +7079,12 @@
       const status = document.getElementById('don-status').value;
       const notes = document.getElementById('don-notes').value.trim();
 
+      if (mode === 'UPI' && !donationReceiptUploadData) {
+        showToast('UPI पेमेंटची पावती (Screenshot/Photo) अपलोड करणे अनिवार्य आहे!', true);
+        document.getElementById('don-upi-receipt-file')?.focus();
+        return;
+      }
+
       addingDonationInProgress = true;
       const btn = document.getElementById('btn-add-donation');
       if (btn) { btn.disabled = true; btn.textContent = 'युनिक पावती तपासत आहे...'; }
@@ -7054,6 +7113,7 @@
           purpose,
           amount,
           mode,
+          paymentReceiptImg: mode === 'UPI' ? donationReceiptUploadData : '',
           status,
           receiverName,
           notes,
@@ -7063,6 +7123,7 @@
         };
 
         state.registrations.donations.push(newDon);
+        donationReceiptUploadData = '';
         recordUsedNumbersFromState();
         saveState();
         renderAll();
@@ -7670,6 +7731,12 @@
       const mode = document.getElementById('v-mode').value;
       const manualReceipt = document.getElementById('v-receipt').value.trim();
 
+      if (mode === 'UPI' && !varganiReceiptUploadData) {
+        showToast('UPI पेमेंटची पावती (Screenshot/Photo) अपलोड करणे अनिवार्य आहे!', true);
+        document.getElementById('v-upi-receipt-file')?.focus();
+        return;
+      }
+
       addingVarganiInProgress = true;
       const btn = document.getElementById('btn-add-vargani');
       if (btn) { btn.disabled = true; btn.textContent = 'युनिक पावती क्रमांक तपासत आहे...'; }
@@ -7702,6 +7769,7 @@
           amount: totalAmount,
           familyCount,
           mode,
+          paymentReceiptImg: mode === 'UPI' ? varganiReceiptUploadData : '',
           status,
           receiverName,
           date: new Date().toLocaleDateString('mr-IN'),
@@ -7711,6 +7779,7 @@
 
         ensurePassCodesForRecord(newRecord);
         state.registrations.vargani.push(newRecord);
+        varganiReceiptUploadData = '';
         recordUsedNumbersFromState();
         saveState();
         renderAll();
@@ -7878,6 +7947,85 @@
         console.error('QR generation error:', err);
       }
       return '';
+    }
+
+    const TRUST_UPI_ID = '9033262351@yescred';
+    const TRUST_UPI_PAYEE_NAME = 'Sindhudurg Mitra Mandal Trust';
+    let varganiReceiptUploadData = '';
+    let donationReceiptUploadData = '';
+
+    function buildUpiPaymentQrDataURL(amount, noteText) {
+      const cleanAmt = Math.max(0, Number(amount) || 0);
+      const params = [
+        `pa=${encodeURIComponent(TRUST_UPI_ID)}`,
+        `pn=${encodeURIComponent(TRUST_UPI_PAYEE_NAME)}`,
+        'cu=INR'
+      ];
+      if (cleanAmt > 0) params.push(`am=${cleanAmt.toFixed(2)}`);
+      if (noteText) params.push(`tn=${encodeURIComponent(String(noteText).slice(0, 50))}`);
+      const upiUri = `upi://pay?${params.join('&')}`;
+      return generateQRDataURL(upiUri);
+    }
+
+    function handlePaymentReceiptFileChange(type, inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) {
+        if (type === 'vargani') varganiReceiptUploadData = '';
+        else donationReceiptUploadData = '';
+        refreshUpiPaymentBox(type);
+        return;
+      }
+      if (file.size > 3 * 1024 * 1024) {
+        showToast('कृपया ३ MB पेक्षा लहान पावती इमेज अपलोड करा.', true);
+        inputEl.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        if (type === 'vargani') varganiReceiptUploadData = e.target.result || '';
+        else donationReceiptUploadData = e.target.result || '';
+        refreshUpiPaymentBox(type);
+        showToast('✔ पेमेंट पावती अपलोड झाली!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function refreshUpiPaymentBox(type) {
+      const isVar = type === 'vargani';
+      const modeEl = document.getElementById(isVar ? 'v-mode' : 'don-mode');
+      const boxEl = document.getElementById(isVar ? 'v-upi-qr-panel' : 'don-upi-qr-panel');
+      if (!modeEl || !boxEl) return;
+
+      const isUpi = modeEl.value === 'UPI';
+      boxEl.classList.toggle('hidden', !isUpi);
+      if (!isUpi) return;
+
+      let totalAmt = 0;
+      if (isVar) {
+        const vAmt = Math.max(0, Number(document.getElementById('v-amount')?.value) || 0);
+        const ep = Math.max(0, Math.floor(Number(document.getElementById('v-extra-passes')?.value) || 0));
+        totalAmt = vAmt + ep * EXTRA_HALDI_PASS_RATE;
+      } else {
+        totalAmt = Math.max(0, Number(document.getElementById('don-amount')?.value) || 0);
+      }
+
+      const qrUrl = buildUpiPaymentQrDataURL(totalAmt, isVar ? 'Sammelan 2027 Vargani' : 'Sammelan 2027 Donation');
+      const qrImg = document.getElementById(isVar ? 'v-upi-qr-img' : 'don-upi-qr-img');
+      const amtLabel = document.getElementById(isVar ? 'v-upi-qr-amt' : 'don-upi-qr-amt');
+      const prevEl = document.getElementById(isVar ? 'v-upi-receipt-preview' : 'don-upi-receipt-preview');
+
+      if (qrImg && qrUrl) qrImg.src = qrUrl;
+      if (amtLabel) amtLabel.textContent = formatINR(totalAmt);
+
+      const uploadedData = isVar ? varganiReceiptUploadData : donationReceiptUploadData;
+      if (prevEl) {
+        prevEl.innerHTML = uploadedData
+          ? `<div class="mt-2 flex items-center gap-2 text-xs text-emerald-700 font-semibold">
+               <img src="${uploadedData}" alt="Uploaded Receipt" class="w-12 h-12 object-cover rounded border border-emerald-300" />
+               <span>✔ पेमेंट पावती जोडली गेली आहे</span>
+             </div>`
+          : `<div class="mt-1 text-[11px] text-red-600 font-semibold">* UPI पेमेंट केल्यानंतर पावतीचा स्क्रीनशॉट/फोटो अपलोड करणे अनिवार्य आहे.</div>`;
+      }
     }
 
     function ensurePassCodesForRecord(record) {

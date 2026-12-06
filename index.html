@@ -2645,7 +2645,7 @@
             updatedAt: nowTs
           });
           saveState();
-          userSession = { loggedIn: true, role: 'member', name: fullName, mobile: mob10 };
+          memberModeTab = ''; newMemberFormOpen = false; regMemberEditMode = false; userSession = { loggedIn: true, role: 'member', name: fullName, mobile: mob10 };
           saveUserSession();
           applyLoginVisibility();
           renderAll();
@@ -2666,7 +2666,7 @@
           showLoginErr('चुकीचा Password! कृपया बरोबर पासवर्ड टाका.');
           return;
         }
-        userSession = { loggedIn: true, role: 'member', name: acc.name || 'सदस्य', mobile: mob10 };
+        memberModeTab = ''; newMemberFormOpen = false; regMemberEditMode = false; userSession = { loggedIn: true, role: 'member', name: acc.name || 'सदस्य', mobile: mob10 };
       } else if (selectedLoginRole === 'karyakarta') {
         if (!rawMobile) {
           showLoginErr('कृपया कार्यकर्त्याचे नाव किंवा मोबाईल नंबर टाका.');
@@ -3054,15 +3054,33 @@
         regMemberFoundId = null;
         regMemberEditMode = false;
         regMemberEditDraft = null;
+        if (isMemberRole() && userSession.mobile && !memberFormState.mobile) {
+          memberFormState.mobile = normMobile10(userSession.mobile);
+        }
+        if (isMemberRole() && userSession.name && !memberFormState.fullName) {
+          memberFormState.fullName = userSession.name;
+        }
       } else if (mode === 'registered') {
         memberModeTab = 'registered';
         newMemberFormOpen = false;
+        regMemberEditMode = false;
+        regMemberEditDraft = null;
+        if (isMemberRole()) {
+          const myMob = normMobile10(userSession.mobile);
+          regMemberSearchPhone = myMob;
+          const list = Array.isArray(state.memberProfiles) ? state.memberProfiles : [];
+          const mine = list.find(p => isOwnMemberProfile(p));
+          regMemberFoundId = mine ? mine.id : null;
+        }
+      } else {
+        memberModeTab = '';
+        newMemberFormOpen = false;
+        regMemberEditMode = false;
+        regMemberEditDraft = null;
       }
       renderAll();
       if (mode === 'new') {
         setTimeout(() => document.getElementById('mp-member-name')?.focus(), 40);
-      } else if (mode === 'registered') {
-        setTimeout(() => document.getElementById('reg-member-phone-input')?.focus(), 40);
       }
     }
 
@@ -3245,10 +3263,23 @@
       renderAll();
     }
 
+    function isOwnMemberProfile(profile) {
+      if (!profile) return false;
+      if (!isMemberRole()) return true;
+      const myMob = normMobile10(userSession.mobile);
+      if (!myMob || myMob.length < 10) return false;
+      if (normMobile10(profile.mobile) === myMob) return true;
+      return Array.isArray(profile.familyMembers) && profile.familyMembers.some(f => normMobile10(f.mobile) === myMob);
+    }
+
     function startEditRegisteredMember(id) {
       const list = Array.isArray(state.memberProfiles) ? state.memberProfiles : [];
       const target = list.find(p => p.id === id);
       if (!target) return;
+      if (isMemberRole() && !isOwnMemberProfile(target)) {
+        showToast('तुम्ही फक्त तुमच्या स्वतःच्या मोबाईल नंबरवरील कुटुंबाची माहिती एडिट करू शकता.', true);
+        return;
+      }
 
       regMemberEditDraft = {
         id: target.id,
@@ -3329,6 +3360,10 @@
       const idx = list.findIndex(p => String(p.id) === String(regMemberEditDraft.id));
       if (idx === -1) {
         showToast('सदस्य नोंद सापडली नाही — कृपया पुन्हा शोधा', true);
+        return;
+      }
+      if (isMemberRole() && !isOwnMemberProfile(list[idx])) {
+        showToast('तुम्ही फक्त तुमच्या स्वतःच्या मोबाईल नंबरवरील कुटुंबाची माहिती एडिट करू शकता.', true);
         return;
       }
 
@@ -3627,10 +3662,96 @@
 
     function renderRegisteredMemberLookupView() {
       const list = Array.isArray(state.memberProfiles) ? state.memberProfiles : [];
-      const found = regMemberFoundId ? list.find(p => p.id === regMemberFoundId) : null;
+      const myMob = normMobile10(userSession.mobile);
+      const found = isMemberRole()
+        ? (list.find(p => isOwnMemberProfile(p)) || null)
+        : (regMemberFoundId ? list.find(p => p.id === regMemberFoundId) : null);
+
+      let ownHeaderCardHtml = '';
+      if (isMemberRole()) {
+        if (found && !regMemberEditMode) {
+          const famList = Array.isArray(found.familyMembers) ? found.familyMembers : [];
+          ownHeaderCardHtml = `
+            <div class="p-4 sm:p-5 rounded-2xl border-2 border-navy bg-navy-subtle/35 shadow-sm space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-navy/20">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-2.5 py-0.5 text-[11px] font-bold bg-navy text-white rounded-full">★ तुमची नोंदणी व कुटुंब माहिती (लॉगिन मोबाईल: ${esc(myMob)})</span>
+                  </div>
+                  <h3 class="text-base sm:text-lg font-bold text-navy mt-1.5">${esc(found.fullName)}</h3>
+                  <p class="text-xs text-gray-600">मोबाईल: <strong>${esc(found.mobile)}</strong> • वय: <strong>${esc(found.age || '-')}</strong> वर्षे • गाव: <strong>${esc(found.gav || '-')}</strong> (${esc(found.taluka || '-')})</p>
+                </div>
+                <button type="button" onclick="startEditRegisteredMember('${found.id}')" title="स्वतःच्या कुटुंबाची माहिती एडिट करा (Edit Details)"
+                  class="px-4 py-2 text-xs font-bold text-white bg-bhagwa rounded-lg hover:bg-bhagwa-dark shadow-xs">
+                  ✏️ स्वतःची माहिती Edit करा
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+                <div class="p-2.5 rounded-lg bg-white border border-stone-200">
+                  <span class="text-gray-500 block text-[11px]">लिंग / वैवाहिक स्थिती</span>
+                  <span class="font-semibold text-gray-900">${esc(found.gender || '-')} • ${esc(found.maritalStatus || '-')}</span>
+                </div>
+                <div class="p-2.5 rounded-lg bg-white border border-stone-200">
+                  <span class="text-gray-500 block text-[11px]">तालुका / मूळ गाव</span>
+                  <span class="font-semibold text-gray-900">${esc(found.taluka || '-')} • ${esc(found.gav || '-')}</span>
+                </div>
+                <div class="p-2.5 rounded-lg bg-white border border-stone-200">
+                  <span class="text-gray-500 block text-[11px]">परिसर / विभाग (Area)</span>
+                  <span class="font-semibold text-gray-900">${esc(found.area || '-')}</span>
+                </div>
+                <div class="sm:col-span-2 lg:col-span-3 p-2.5 rounded-lg bg-white border border-stone-200">
+                  <span class="text-gray-500 block text-[11px]">निवासी पत्ता (Resident Address)</span>
+                  <span class="font-semibold text-gray-900">${esc(found.address || '-')}</span>
+                </div>
+                <div class="p-2.5 rounded-lg bg-white border border-stone-200">
+                  <span class="text-gray-500 block text-[11px]">शिक्षण (Education)</span>
+                  <span class="font-semibold text-gray-900">${esc(found.education || '-')}</span>
+                </div>
+                <div class="sm:col-span-2 p-2.5 rounded-lg bg-white border border-stone-200">
+                  <span class="text-gray-500 block text-[11px]">व्यवसाय / नोकरी (Occupation)</span>
+                  <span class="font-semibold text-gray-900">${esc(found.occupation || '-')}</span>
+                </div>
+              </div>
+
+              <div class="space-y-2 pt-2 border-t border-navy/15">
+                <div class="text-xs font-bold text-navy">तुमच्या कुटुंबातील सदस्य (${famList.length})</div>
+                ${famList.length === 0
+                  ? `<p class="text-xs text-gray-600">कोणतेही कुटुंब सदस्य जोडलेले नाहीत. जोडण्यासाठी वरच्या '✏️ स्वतःची माहिती Edit करा' बटनावर क्लिक करा.</p>`
+                  : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      ${famList.map((f, idx) => {
+                        const loc = resolveFamilyMemberLocation(f, found);
+                        return `
+                        <div class="p-2.5 rounded-lg bg-white border border-stone-200 text-xs space-y-0.5">
+                          <div class="font-bold text-navy">${idx + 1}. ${esc(f.name)} ${f.relation ? '(' + esc(f.relation) + ')' : ''}</div>
+                          <div class="text-gray-700">${f.age ? 'वय: ' + esc(f.age) + ' वर्षे' : ''}${f.gender ? ' • ' + esc(f.gender) : ''}${f.mobile ? ' • 📱 ' + esc(f.mobile) : ''}</div>
+                          <div class="text-gray-500 text-[11px]">${f.education ? 'शिक्षण: ' + esc(f.education) : ''}${f.occupation ? ' • व्यवसाय: ' + esc(f.occupation) : ''}${loc.area ? ' • Area: ' + esc(loc.area) : ''}</div>
+                        </div>
+                      `;
+                      }).join('')}
+                    </div>`
+                }
+              </div>
+            </div>
+          `;
+        } else if (!found && !regMemberEditMode) {
+          ownHeaderCardHtml = `
+            <div class="p-4 sm:p-5 rounded-2xl border-2 border-amber-300 bg-amber-50/90 flex flex-wrap items-center justify-between gap-3">
+              <div class="text-xs sm:text-sm text-amber-950">
+                <strong>लॉगिन मोबाईल नंबर (${esc(myMob)}) वर अद्याप कुटुंब नोंदणी आढळली नाही.</strong>
+                <p class="text-xs text-amber-800 mt-0.5">नवीन नोंदणी केल्यानंतर तुमची माहिती येथे सर्वात वरती दिसेल व तुम्हाला एडिट करता येईल.</p>
+              </div>
+              <button type="button" onclick="setMemberModeTab('new')"
+                class="px-4 py-2 text-xs font-bold text-white bg-navy rounded-lg hover:bg-navy-light shadow-xs">
+                ➕ आत्ता नवीन नोंदणी करा
+              </button>
+            </div>
+          `;
+        }
+      }
 
       let detailsCardHtml = '';
-      if (found && !regMemberEditMode) {
+      if (!isMemberRole() && found && !regMemberEditMode) {
         const famList = Array.isArray(found.familyMembers) ? found.familyMembers : [];
         detailsCardHtml = `
           <div class="p-4 sm:p-5 rounded-xl border border-stone-200 bg-white space-y-4">
@@ -3643,64 +3764,6 @@
                 class="px-4 py-2 text-xs font-semibold text-white bg-navy rounded-lg hover:bg-navy-light shadow-xs">
                 ✏️ Edit
               </button>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
-              <div class="p-2.5 rounded-lg bg-stone-50 border border-stone-200">
-                <span class="text-gray-500 block text-[11px]">लिंग (Gender)</span>
-                <span class="font-semibold text-gray-900">${esc(found.gender || '-')}</span>
-              </div>
-              <div class="p-2.5 rounded-lg bg-stone-50 border border-stone-200">
-                <span class="text-gray-500 block text-[11px]">वैवाहिक स्थिती (Marital Status)</span>
-                <span class="font-semibold text-gray-900">${esc(found.maritalStatus || '-')}</span>
-              </div>
-              <div class="p-2.5 rounded-lg bg-stone-50 border border-stone-200">
-                <span class="text-gray-500 block text-[11px]">तालुका (सिंधुदुर्ग)</span>
-                <span class="font-semibold text-gray-900">${esc(found.taluka || '-')}</span>
-              </div>
-              <div class="p-2.5 rounded-lg bg-stone-50 border border-stone-200">
-                <span class="text-gray-500 block text-[11px]">गाव (Gav)</span>
-                <span class="font-semibold text-gray-900">${esc(found.gav || '-')}</span>
-              </div>
-              <div class="p-2.5 rounded-lg bg-stone-50 border border-stone-200">
-                <span class="text-gray-500 block text-[11px]">परिसर / विभाग (Area)</span>
-                <span class="font-semibold text-gray-900">${esc(found.area || '-')}</span>
-              </div>
-              <div class="sm:col-span-2 lg:col-span-3 p-2.5 rounded-lg bg-stone-50 border border-stone-200">
-                <span class="text-gray-500 block text-[11px]">निवासी पत्ता (Resident Address)</span>
-                <span class="font-semibold text-gray-900">${esc(found.address || '-')}</span>
-              </div>
-              <div class="p-2.5 rounded-lg bg-stone-50 border border-stone-200">
-                <span class="text-gray-500 block text-[11px]">शिक्षण (Education)</span>
-                <span class="font-semibold text-gray-900">${esc(found.education || '-')}</span>
-              </div>
-              <div class="sm:col-span-2 p-2.5 rounded-lg bg-stone-50 border border-stone-200">
-                <span class="text-gray-500 block text-[11px]">व्यवसाय / नोकरी (Occupation)</span>
-                <span class="font-semibold text-gray-900">${esc(found.occupation || '-')}</span>
-              </div>
-            </div>
-
-            <div class="space-y-2.5 pt-2 border-t border-stone-200">
-              <div class="text-xs font-bold text-navy">कुटुंबातील सदस्य (${famList.length})</div>
-              ${famList.length === 0
-                ? `<p class="text-xs text-gray-500">कोणतेही कुटुंब सदस्य नोंदवलेले नाहीत.</p>`
-                : `<div class="space-y-2">
-                    ${famList.map((f, idx) => {
-                      const loc = resolveFamilyMemberLocation(f, found);
-                      return `
-                      <div class="p-3 rounded-lg bg-stone-50 border border-stone-200 text-xs space-y-1">
-                        <div class="font-bold text-navy">${idx + 1}. ${esc(f.name)} ${f.relation ? '(' + esc(f.relation) + ')' : ''}</div>
-                        <div class="text-gray-700">
-                          ${f.age ? 'वय: ' + esc(f.age) + ' वर्षे' : ''}${f.gender ? ' • लिंग: ' + esc(f.gender) : ''}${f.maritalStatus ? ' • वैवाहिक स्थिती: ' + esc(f.maritalStatus) : ''}${f.mobile ? ' • मोबाईल: ' + esc(f.mobile) : ''}${f.education ? ' • शिक्षण: ' + esc(f.education) : ''}${f.occupation ? ' • व्यवसाय: ' + esc(f.occupation) : ''}
-                        </div>
-                        <div class="text-gray-600">
-                          ${loc.taluka ? 'तालुका: ' + esc(loc.taluka) : ''}${loc.gav ? ' • गाव: ' + esc(loc.gav) : ''}${loc.area ? ' • Area: ' + esc(loc.area) : ''}${loc.address ? ' • पत्ता: ' + esc(loc.address) : ''}
-                        </div>
-                      </div>
-                    `;
-                    }).join('')}
-                  </div>`
-              }
             </div>
           </div>
         `;
@@ -3767,9 +3830,9 @@
         `).join('');
 
         detailsCardHtml = `
-          <div class="p-4 sm:p-5 rounded-xl border border-gold/40 bg-[#FFFDF9] space-y-4">
+          <div class="p-4 sm:p-5 rounded-xl border-2 border-navy bg-[#FFFDF9] space-y-4 shadow-md">
             <div class="flex items-center justify-between gap-2 pb-3 border-b border-stone-200">
-              <h3 class="text-base font-bold text-navy">✏️ माहिती एडिट करा (Edit Details)</h3>
+              <h3 class="text-base font-bold text-navy">✏️ स्वतःच्या कुटुंबाची माहिती एडिट करा (Edit Own Family Details)</h3>
               <button type="button" onclick="cancelEditRegisteredMember()" title="बदल रद्द करा (Cancel)"
                 class="px-3 py-1.5 text-xs font-semibold text-gray-700 bg-white border border-stone-300 rounded-lg hover:bg-stone-100">
                 ✕ रद्द करा
@@ -3808,8 +3871,8 @@
               </div>
               <div>
                 <label class="block text-xs font-semibold text-gray-700 mb-1">मोबाईल क्रमांक (Mobile Number) *</label>
-                <input type="tel" value="${esc(regMemberEditDraft.mobile)}" oninput="updateRegEditDraftField('mobile', this.value)"
-                  class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
+                <input type="tel" value="${esc(regMemberEditDraft.mobile)}" ${isMemberRole() ? 'readonly' : ''} oninput="updateRegEditDraftField('mobile', this.value)"
+                  class="w-full px-3 py-2 text-sm ${isMemberRole() ? 'bg-stone-100 text-gray-600 cursor-not-allowed' : 'bg-white'} border border-stone-300 rounded-lg" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-gray-700 mb-1">तालुका (सिंधुदुर्ग)</label>
@@ -3872,6 +3935,16 @@
         `;
       }
 
+      if (isMemberRole()) {
+        return `
+          <div class="space-y-4">
+            ${ownHeaderCardHtml}
+            ${detailsCardHtml}
+            ${renderMemberDirectory()}
+          </div>
+        `;
+      }
+
       return `
         <div class="space-y-4">
           <div class="p-4 sm:p-5 rounded-xl bg-stone-50 border border-stone-200 space-y-2.5">
@@ -3904,8 +3977,9 @@
     function renderMemberPortalView() {
       const isNew = memberModeTab === 'new';
       const isReg = memberModeTab === 'registered';
+      const totalRegCount = Array.isArray(state.memberProfiles) ? state.memberProfiles.length : 0;
       return `
-        <div class="max-w-4xl mx-auto space-y-5">
+        <div class="max-w-5xl mx-auto space-y-5">
           <div class="heritage-hero-bg rounded-2xl p-4 sm:p-5 text-white relative overflow-hidden shadow-md border border-gold/40">
             <svg class="absolute bottom-0 right-0 w-64 h-16 opacity-15 pointer-events-none" viewBox="0 0 360 100" preserveAspectRatio="none" aria-hidden="true">
               <path d="M0,100 L0,65 L40,65 L40,78 L80,78 L80,48 L135,48 L135,74 L190,74 L190,42 L250,42 L250,72 L305,72 L305,56 L360,56 L360,100 Z" fill="#FDE68A"/>
@@ -3917,45 +3991,40 @@
               <div>
                 <h2 class="text-lg sm:text-xl font-bold text-white">Sindhudurg Mitra Mandal Trust</h2>
                 <p class="text-[11px] text-amber-200 font-semibold mt-0.5">Trust Reg. No.: GUJ/23664/AHMEDABAD • Society Reg. No.: F/23245/Ahmedabad (Dt. 30/10/2026)</p>
-                <p class="text-xs text-white/90 mt-0.5">सदस्य पोर्टल • नवीन नोंदणी करा किंवा नोंदणीकृत मोबाईल नंबरवरून माहिती पहा व एडिट करा.</p>
+                <p class="text-xs text-white/90 mt-0.5">सदस्य पोर्टल • लॉगिन मोबाईल: <strong>${esc(normMobile10(userSession.mobile) || '-')}</strong></p>
               </div>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <button type="button" onclick="setMemberModeTab('new')" title="नवीन सदस्य नोंदणी फॉर्म उघडा (New Member Registration)"
-              class="ufx-card p-4 text-left rounded-2xl border-2 transition ${
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <button type="button" onclick="setMemberModeTab('new')" title="नवीन सदस्य नोंदणी फॉर्म उघडा (New Registration)"
+              class="ufx-card p-4 sm:p-5 text-left rounded-2xl border-2 transition ${
                 isNew
                   ? 'heritage-hero-bg text-white border-transparent shadow-md'
                   : 'border-[#EAE4DC] bg-[#FAF7F3] hover:bg-white'
               }">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-sm font-bold ${isNew ? 'text-white' : 'text-navy'}">➕ New Member Registration</span>
+                <span class="text-sm sm:text-base font-bold ${isNew ? 'text-white' : 'text-navy'}">➕ New Registration (नवीन नोंदणी)</span>
                 <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs ${isNew ? 'bg-white/20 text-white' : 'bg-white text-navy'}">→</span>
               </div>
-              <div class="text-[11px] ${isNew ? 'text-white/90' : 'text-gray-600'} mt-1">नवीन सदस्य व कुटुंबाची माहिती भरण्यासाठी क्लिक करा</div>
+              <div class="text-xs ${isNew ? 'text-white/90' : 'text-gray-600'} mt-1.5">नवीन सदस्य व कुटुंबाची माहिती नोंदवण्यासाठी क्लिक करा</div>
             </button>
 
-            <button type="button" onclick="setMemberModeTab('registered')" title="नोंदणीकृत सदस्याची माहिती पहा व एडिट करा (Registered Member)"
-              class="ufx-card p-4 text-left rounded-2xl border-2 transition ${
+            <button type="button" onclick="setMemberModeTab('registered')" title="नोंदणीकृत सदस्यांची दर्शिका पहा व स्वतःची माहिती एडिट करा (Registered Member)"
+              class="ufx-card p-4 sm:p-5 text-left rounded-2xl border-2 transition ${
                 isReg
                   ? 'bg-navy text-white border-navy shadow-md'
                   : 'border-[#EAE4DC] bg-[#FAF7F3] hover:bg-white'
               }">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-sm font-bold ${isReg ? 'text-white' : 'text-navy'}">🔍 Registered Member</span>
+                <span class="text-sm sm:text-base font-bold ${isReg ? 'text-white' : 'text-navy'}">📖 Registered Member (${totalRegCount})</span>
                 <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs ${isReg ? 'bg-white/20 text-white' : 'bg-white text-navy'}">→</span>
               </div>
-              <div class="text-[11px] ${isReg ? 'text-white/90' : 'text-gray-600'} mt-1">संपर्क नंबर टाकून स्वतःची माहिती पहा व Edit करा</div>
+              <div class="text-xs ${isReg ? 'text-white/90' : 'text-gray-600'} mt-1.5">एकूण समाजाची दर्शिका पहा व स्वतःच्या कुटुंबाची माहिती Edit करा</div>
             </button>
           </div>
 
           ${isNew ? renderNewMemberRegistrationForm() : (isReg ? renderRegisteredMemberLookupView() : '')}
-
-          <!-- Complete Member Directory visible to all Members -->
-          <div class="pt-2">
-            ${renderMemberDirectory()}
-          </div>
         </div>
       `;
     }
@@ -4968,6 +5037,8 @@
     function renderMemberDirectoryResults() {
       const all = Array.isArray(state.memberProfiles) ? state.memberProfiles : [];
       const q = String(memberDirectoryQuery || '').trim().toLowerCase();
+      const myMob = isMemberRole() ? normMobile10(userSession.mobile) : '';
+
       const filtered = all.filter(p => {
         const fam = Array.isArray(p.familyMembers) ? p.familyMembers : [];
         const searchable = [
@@ -4978,7 +5049,14 @@
           || String(p.area || '').trim() === memberDirectoryArea
           || fam.some(f => String(f.area || '').trim() === memberDirectoryArea);
         return (!q || searchable.includes(q)) && areaMatch;
-      }).sort((a, b) => String(a.fullName || '').localeCompare(String(b.fullName || ''), 'mr'));
+      }).sort((a, b) => {
+        if (myMob) {
+          const aOwn = isOwnMemberProfile(a) ? 0 : 1;
+          const bOwn = isOwnMemberProfile(b) ? 0 : 1;
+          if (aOwn !== bOwn) return aOwn - bOwn;
+        }
+        return String(a.fullName || '').localeCompare(String(b.fullName || ''), 'mr');
+      });
 
       if (!filtered.length) {
         return `<div class="p-5 text-center text-sm text-gray-500 bg-white rounded-xl border border-stone-200">${all.length ? 'या शोधासाठी कोणतेही सदस्य सापडले नाहीत.' : 'अद्याप कोणत्याही सदस्याची नोंदणी झालेली नाही.'}</div>`;
@@ -4986,6 +5064,7 @@
 
       let totalPersons = 0;
       const rowsHtml = filtered.map((p, famIdx) => {
+        const isOwn = isMemberRole() && isOwnMemberProfile(p);
         const fam = Array.isArray(p.familyMembers) ? p.familyMembers : [];
         const people = [
           {
@@ -5029,7 +5108,7 @@
         const gavSpans = computeConsecutiveSpans(people, 'gav');
 
         totalPersons += people.length;
-        const rowBg = famIdx % 2 === 1 ? 'bg-stone-50/50' : 'bg-white';
+        const rowBg = isOwn ? 'bg-amber-50/90' : (famIdx % 2 === 1 ? 'bg-stone-50/50' : 'bg-white');
 
         return people.map((person, pIdx) => {
           const isLastInFamily = pIdx === people.length - 1;
@@ -5051,8 +5130,19 @@
             ? `<td rowspan="${gavSpans[pIdx]}" class="py-2 px-3 whitespace-nowrap text-gray-700 align-middle border-l border-stone-100 ${mergedBorder(gavSpans[pIdx])}">${esc(person.gav)}</td>`
             : '';
 
+          const actionCell = isMemberRole()
+            ? (pIdx === 0
+                ? `<td rowspan="${people.length}" class="py-2 px-3 text-center whitespace-nowrap border-l border-b-2 border-stone-300 align-middle">
+                    ${isOwn
+                      ? `<button type="button" onclick="startEditRegisteredMember('${p.id}')" class="px-2.5 py-1 text-[11px] font-bold text-white bg-bhagwa rounded hover:bg-bhagwa-dark shadow-xs">✏️ Edit</button>`
+                      : `<span class="text-[11px] text-gray-400">फक्त पहा</span>`
+                    }
+                  </td>`
+                : '')
+            : '';
+
           return `<tr class="${rowBg} ${borderCls} text-xs align-middle">
-            ${pIdx === 0 ? `<td rowspan="${people.length}" class="py-2.5 px-3 text-center font-bold text-navy border-r border-b-2 border-stone-300 align-middle bg-stone-50/80">${famIdx + 1}</td>` : ''}
+            ${pIdx === 0 ? `<td rowspan="${people.length}" class="py-2.5 px-3 text-center font-bold text-navy border-r border-b-2 border-stone-300 align-middle ${isOwn ? 'bg-amber-100/80' : 'bg-stone-50/80'}">${famIdx + 1}${isOwn ? '<div class="text-[10px] font-bold text-bhagwa-dark">तुमचे कुटुंब</div>' : ''}</td>` : ''}
             <td class="py-2 px-3 whitespace-nowrap ${person.isPrimary ? 'font-bold text-navy' : 'font-medium text-gray-800'}">${esc(person.name)}</td>
             <td class="py-2 px-3 whitespace-nowrap text-gray-700">${esc(person.relation)}</td>
             <td class="py-2 px-3 whitespace-nowrap text-gray-700">${esc(person.gender)}</td>
@@ -5065,13 +5155,14 @@
             ${talukaCell}
             ${gavCell}
             <td class="py-2 px-3 whitespace-nowrap text-gray-700 border-l border-stone-100">${esc(person.occupation)}</td>
+            ${actionCell}
           </tr>`;
         }).join('');
       }).join('');
 
       return `
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-600 mb-2">
-          <span>एकूण कुटुंबे: <strong>${all.length}</strong></span>
+          <span>एकूण समाजातील नोंदणीकृत कुटुंबे: <strong>${all.length}</strong></span>
           <strong class="text-navy">${filtered.length} कुटुंबे • एकूण ${totalPersons} व्यक्ती</strong>
         </div>
         <div class="table-scroll-hint text-[11px] text-gray-400 text-right mb-1">← तक्ता डावीकडे-उजवीकडे स्क्रोल करा →</div>
@@ -5092,6 +5183,7 @@
                 <th class="py-2.5 px-3 whitespace-nowrap">Taluka</th>
                 <th class="py-2.5 px-3 whitespace-nowrap">Gav</th>
                 <th class="py-2.5 px-3 whitespace-nowrap">Occupation</th>
+                ${isMemberRole() ? '<th class="py-2.5 px-3 text-center whitespace-nowrap border-l border-stone-200">Action</th>' : ''}
               </tr>
             </thead>
             <tbody>${rowsHtml}</tbody>
@@ -5799,25 +5891,6 @@
               सदस्याकडून घ्यायची रक्कम: वर्गणी ₹500 + अतिरिक्त पास ₹0 = ₹500
             </div>
 
-            <!-- UPI SCAN & PAY -->
-            <div class="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-xl border border-indigo-200 bg-indigo-50/70">
-              <div class="shrink-0 bg-white p-2 rounded-xl border border-indigo-100 shadow-sm">
-                <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWgAAAFoAQAAAABSnlx4AAACeUlEQVR4nO2aS47DMAxDyUHvf2XOgpLszKwKxKldu5umyFsQqiFTHwpvfH7egQ996EMf+tAD6RcA0M8iIDqhEwJFiMq3g5XsQb8AOJagg02BEXt/5dvBSvagHW84uqyjDkbcu7eDlWxIywccgNSi/Qklm9CMIIcpVz09ruRb6cgncUn6xqQYoRYldEGfR/eqtOPdUkd4FIJid30+oGQP+gW081vnmEqDAvUpZR7dS9NO2yTCgAugvYrim8cP3kkzCpxmCQWF+Y6fDyn5dtr5hMiKElViUnSJefz3jXQXW4e1Kh+xLy/HK9mDjnaJixw3TJAHPRoo/hNO/+RG2iUl89H3ZNlAlkmZTfd6dNcfZEsmROYYtNM+WMkedJdPFOVl9mD1n5tH99I0ke4v6njncEZG4fEnt9FszW2BjrWoi22JycNgJVvRSg/IuDQJkK4zxZr6TKd7TZqtY6I45i58srI/+fsuuqxH9AOz5skpmmqUefLJbTSzT+WTneF2KR9m8RklX0/HvLi6JD7vqixCP59+1U10rT84gWTB48CznMoDSjaiCUhd49U1Jqs5mEZ8Nt0L0tWPpXKxpzVlqes2ykS6l6bzmpTAuiH7Ishj4+l0L0jH/JKixN4IxhNjiHn8yT109gdjTVBpuKOA7zauRivZg77Yj/J9tfbTpj3DlexBX/Zjs8hR64OLYFuJmEf3qvSf/diY8igbgv3LwUq2orPXXS2qnO0Q7EZr0+len+7WquTpg1BpfmLdK9LM+Y7Erl0VRuVJJV9LX/Zj7cBdbCJb4K25MpPuVenLfiyjzKxTnQuFjIwyj+5V6Yv//qiSQx/60Ic+9DufX1A2DAQeQz1TAAAAAElFTkSuQmCC" alt="Sindhudurg Mitra Mandal UPI QR Code" class="w-40 h-40 object-contain" />
-              </div>
-              <div class="flex-1 text-center sm:text-left space-y-2">
-                <div class="text-sm font-bold text-indigo-950">📲 UPI द्वारे वर्गणी भरा (Scan & Pay)</div>
-                <p class="text-xs text-indigo-900">वरील QR कोड स्कॅन करून रक्कम स्वतः भरा. पेमेंट करण्यापूर्वी प्राप्तकर्त्याचे नाव तपासा.</p>
-                <div class="inline-flex items-center gap-2 rounded-lg bg-white border border-indigo-200 px-3 py-2">
-                  <span class="text-xs font-semibold text-gray-800">UPI ID: 9033262351@yescred</span>
-                  <button type="button" onclick="navigator.clipboard?.writeText('9033262351@yescred').then(()=>showToast('UPI ID कॉपी झाला')).catch(()=>showToast('UPI ID: 9033262351@yescred'))" class="text-[11px] font-bold text-indigo-700 underline">कॉपी</button>
-                </div>
-                <div class="flex flex-wrap justify-center sm:justify-start gap-2">
-                  <a href="upi://pay?pa=9033262351@yescred&pn=SINDHUDURG%20MITRA%20MANDAL%20TRUST&cu=INR" class="inline-flex items-center justify-center px-3 py-2 rounded-lg bg-indigo-700 text-white text-xs font-semibold">UPI App उघडा</a>
-                  <span class="text-[10px] text-indigo-800 self-center">QR मध्ये निश्चित रक्कम नाही — वरील एकूण रक्कम भरा.</span>
-                </div>
-              </div>
-            </div>
-
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
               <div>
                 <label class="block text-xs font-medium text-gray-700 mb-1">सदस्याचे पूर्ण नाव *</label>
@@ -5855,13 +5928,6 @@
                     <option value="Pending">बाकी</option>
                   </select>
                 </div>
-              </div>
-
-              <div class="lg:col-span-3 p-3 rounded-xl border border-amber-200 bg-amber-50/70">
-                <label for="v-payment-proof" class="block text-xs font-bold text-amber-950 mb-1">📎 पेमेंट पावती / Screenshot जोडा</label>
-                <p class="text-[11px] text-amber-900 mb-2">UPI ने भरलेली वर्गणी असल्यास पावती तयार करण्यापूर्वी पेमेंटचा screenshot जोडणे आवश्यक आहे. JPG, PNG किंवा WEBP — कमाल 2 MB.</p>
-                <input id="v-payment-proof" type="file" accept="image/png,image/jpeg,image/webp" onchange="previewVarganiPaymentProof(this)" class="block w-full text-xs text-gray-700 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-amber-200 file:text-amber-950 file:font-semibold" />
-                <div id="v-payment-proof-preview" class="hidden mt-2 text-xs text-emerald-800 font-semibold"></div>
               </div>
 
               <div>
@@ -6989,8 +7055,6 @@
           amount,
           mode,
           status,
-          paymentProofDataUrl,
-          paymentProofFileName: proofFile ? proofFile.name : '',
           receiverName,
           notes,
           date: new Date().toLocaleDateString('mr-IN'),
@@ -7584,36 +7648,6 @@
     }
 
     let addingVarganiInProgress = false;
-    function previewVarganiPaymentProof(input) {
-      const preview = document.getElementById('v-payment-proof-preview');
-      const file = input && input.files && input.files[0];
-      if (!preview) return;
-      preview.classList.add('hidden');
-      preview.textContent = '';
-      if (!file) return;
-      const allowed = ['image/jpeg', 'image/png', 'image/webp'];
-      if (!allowed.includes(file.type)) {
-        input.value = '';
-        showToast('कृपया JPG, PNG किंवा WEBP इमेज निवडा.', true);
-        return;
-      }
-      if (file.size > 2 * 1024 * 1024) {
-        input.value = '';
-        showToast('Screenshot 2 MB पेक्षा लहान असावा.', true);
-        return;
-      }
-      preview.textContent = `✔ ${file.name} जोडला (${(file.size / 1024).toFixed(0)} KB)`;
-      preview.classList.remove('hidden');
-    }
-    function readVarganiPaymentProof(file) {
-      return new Promise((resolve, reject) => {
-        if (!file) return resolve('');
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || ''));
-        reader.onerror = () => reject(new Error('Payment screenshot वाचता आला नाही.'));
-        reader.readAsDataURL(file);
-      });
-    }
     async function addVargani() {
       if (addingVarganiInProgress) return;
       const name = requireInput('v-name', 'सदस्याचे नाव');
@@ -7635,18 +7669,6 @@
       const familyCount = Math.max(1, Number(document.getElementById('v-family').value) || 1);
       const mode = document.getElementById('v-mode').value;
       const manualReceipt = document.getElementById('v-receipt').value.trim();
-      const proofInput = document.getElementById('v-payment-proof');
-      const proofFile = proofInput && proofInput.files ? proofInput.files[0] : null;
-      if (mode === 'UPI' && !proofFile) {
-        showToast('UPI पेमेंटसाठी screenshot जोडणे आवश्यक आहे. Screenshot जोडल्यानंतरच पावती तयार होईल.', true);
-        proofInput?.focus();
-        return;
-      }
-      if (proofFile && (!['image/jpeg', 'image/png', 'image/webp'].includes(proofFile.type) || proofFile.size > 2 * 1024 * 1024)) {
-        showToast('कृपया 2 MB पेक्षा लहान JPG, PNG किंवा WEBP screenshot जोडा.', true);
-        proofInput?.focus();
-        return;
-      }
 
       addingVarganiInProgress = true;
       const btn = document.getElementById('btn-add-vargani');
@@ -7668,7 +7690,6 @@
           receiptNo = getNextVarganiReceiptNo();
         }
 
-        const paymentProofDataUrl = await readVarganiPaymentProof(proofFile);
         const nowTs = Date.now();
         const newRecord = {
           id: uid('V'),
@@ -7727,8 +7748,6 @@
             <div><span class="text-gray-600">पावती क्र.:</span> <strong class="font-mono text-navy">${esc(record.receiptNo || '-')}</strong></div>
             <div><span class="text-gray-600">दिनांक:</span> <strong>${esc(recDate)}</strong></div>
           </div>
-
-          ${record.paymentProofDataUrl ? `<div class="mb-3 rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] text-emerald-800 font-semibold">✔ पेमेंट screenshot नोंदवला आहे: ${esc(record.paymentProofFileName || 'Payment proof attached')} — कृपया व्यवहाराची स्वतंत्र पडताळणी करा.</div>` : ''}
 
           <div class="grid grid-cols-2 gap-y-2 gap-x-4 text-xs mb-4">
             <div>
@@ -10743,4 +10762,3 @@
   </script>
 </body>
 </html>
-

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Sindhudurg Mitra Mandal Trust — वार्षिक संमेलन २०२७ मॉनिटरिंग</title>
+  <title>Sindhudurg Mitra Mandal Trust — वार्षिक संमेलन व ट्रस्ट ऑडिट व्यवस्थापन</title>
   <link id="app-favicon" rel="icon" type="image/png" href="" />
   <link id="app-apple-icon" rel="apple-touch-icon" href="" />
 
@@ -580,7 +580,7 @@
     <p class="splash-title text-[11px] sm:text-xs text-amber-200 font-semibold mt-0.5 tracking-wide">
       Trust Reg. No.: GUJ/23664/AHMEDABAD • Society Reg. No.: F/23245/Ahmedabad (Dt. 30/10/2026)
     </p>
-    <p class="splash-title text-xs sm:text-sm text-white/85 mt-1 font-medium">
+    <p id="splash-sammelan-subtitle" class="splash-title text-xs sm:text-sm text-white/85 mt-1 font-medium">
       २० वे वार्षिक स्नेहसंमेलन २०२७ • अहमदाबाद
     </p>
     <div class="splash-welcome mt-5 px-5 py-2 rounded-full bg-white/15 backdrop-blur-xs border border-white/30 text-sm sm:text-base font-semibold text-white shadow-sm">
@@ -616,7 +616,7 @@
             Sindhudurg Mitra Mandal Trust
           </h1>
           <p class="text-[11px] text-amber-200 font-semibold mt-0.5">Trust Reg. No.: GUJ/23664/AHMEDABAD • Society Reg. No.: F/23245/Ahmedabad (Dt. 30/10/2026)</p>
-          <p class="text-xs text-white/90 mt-0.5">२० वे वार्षिक स्नेहसंमेलन २०२७ • अहमदाबाद</p>
+          <p id="login-sammelan-subtitle" class="text-xs text-white/90 mt-0.5">२० वे वार्षिक स्नेहसंमेलन २०२७ • अहमदाबाद</p>
         </div>
       </div>
 
@@ -758,6 +758,9 @@
 
           <!-- Always-visible Role & Logout Strip on Mobile + Full Utility Bar on Desktop -->
           <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <button id="header-active-sammelan-btn" type="button" onclick="goToPage(6)" title="सध्याचे संमेलन बदला किंवा ऑडिट यादी पहा" class="px-2.5 py-1.5 text-[11px] sm:text-xs font-bold text-amber-950 bg-amber-50 border border-amber-300 rounded hover:bg-amber-100 transition max-w-[65vw] truncate">
+              📅 २० वे वार्षिक स्नेहसंमेलन २०२७
+            </button>
             <button id="role-badge-btn" type="button" onclick="openRoleModal()" class="px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold text-navy bg-navy-subtle border border-navy/30 rounded hover:bg-navy hover:text-white transition max-w-[65vw] truncate">
               रोल: कार्यकर्ता
             </button>
@@ -805,7 +808,7 @@
       <!-- DESKTOP LEFT RAIL -->
       <aside id="dyn-left-rail" class="hidden lg:flex lg:flex-col dyn-rail-card py-4 px-3 sticky top-28">
         <div class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-          मुख्य विभाग (५ पेजेस)
+          मुख्य विभाग (६ पेजेस)
         </div>
         <nav id="desktop-nav" class="space-y-1 flex-1">
           <!-- Populated by JS -->
@@ -1276,6 +1279,149 @@
     </div>
   </div>
 
+  <!-- ==================== CREATE / EDIT SAMMELAN MODAL ==================== -->
+  <div id="new-sammelan-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white border border-gray-200 rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-xl my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-gray-200 pb-3 mb-4">
+        <div>
+          <h3 class="text-base font-bold text-navy">📅 नवीन वार्षिक संमेलन जोडा (Create Sammelan)</h3>
+          <p class="text-[11px] text-gray-500 mt-0.5">भविष्यातील संमेलनासाठी स्वतंत्र पावती क्रमांक, हिशेब व ऑडिट नोंद तयार होईल.</p>
+        </div>
+        <button type="button" onclick="closeNewSammelanModal()" class="px-2.5 py-1 text-xs text-gray-500 hover:text-gray-800 border border-gray-200 rounded-lg">✕</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">संमेलन क्रमांक (Edition No.) *</label>
+          <input id="ns-edition" type="number" min="1" placeholder="उदा. 21" oninput="autoFillNewSammelanDefaults()" class="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">वर्ष (Year) *</label>
+          <input id="ns-year" type="number" min="2020" max="2100" placeholder="उदा. 2028" oninput="autoFillNewSammelanDefaults()" class="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block font-semibold text-gray-700 mb-1">संमेलनाचे अधिकृत नाव (Official Title) *</label>
+          <input id="ns-title" type="text" placeholder="उदा. २१ वे वार्षिक स्नेहसंमेलन २०२८" class="w-full px-3 py-2 border border-gray-300 rounded-lg font-semibold" />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">संमेलन दिनांक (तारीख)</label>
+          <input id="ns-date" type="text" placeholder="उदा. रविवार, २३ जानेवारी २०२८" class="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">संमेलन स्थळ (Venue)</label>
+          <input id="ns-venue" type="text" placeholder="उदा. नरोत्तम झवेरी हॉल, पालडी, अहमदाबाद" class="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">वर्गणी पावती प्रीफिक्स</label>
+          <input id="ns-vprefix" type="text" placeholder="SMM-2028-" class="w-full px-3 py-2 border border-gray-300 rounded-lg font-mono" />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">देणगी पावती प्रीफिक्स</label>
+          <input id="ns-dprefix" type="text" placeholder="DON-2028-" class="w-full px-3 py-2 border border-gray-300 rounded-lg font-mono" />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">स्थिती (Status)</label>
+          <select id="ns-status" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white">
+            <option value="upcoming">भविष्यातील (Upcoming)</option>
+            <option value="active">सध्या चालू (Active)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">मागील वर्षीची शिल्लक (Opening Balance ₹)</label>
+          <input id="ns-opening" type="number" value="0" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-right font-semibold" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="flex items-center gap-2 text-xs text-gray-800 cursor-pointer">
+            <input id="ns-set-active" type="checkbox" class="rounded border-gray-300 text-navy" />
+            <span>तयार झाल्यावर हेच संमेलन <strong>सक्रिय (Active)</strong> करा</span>
+          </label>
+        </div>
+      </div>
+      <div class="mt-5 pt-4 border-t border-gray-200 flex justify-end gap-2">
+        <button type="button" onclick="closeNewSammelanModal()" class="px-3.5 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">रद्द करा</button>
+        <button type="button" onclick="createNewSammelanFromModal()" class="px-4 py-2 text-xs font-bold text-white bg-navy rounded-lg hover:bg-navy-light">✔ नवीन संमेलन सेव्ह करा</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TRUST PROFILE EDIT MODAL ==================== -->
+  <div id="trust-profile-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white border border-gray-200 rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-xl my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-gray-200 pb-3 mb-4">
+        <div>
+          <h3 class="text-base font-bold text-navy">🏛️ नोंदणीकृत ट्रस्ट माहिती (Trust Audit Profile)</h3>
+          <p class="text-[11px] text-gray-500 mt-0.5">ही माहिती सर्व पावत्या व ऑडिट अहवालांवर आपोआप छापली जाईल.</p>
+        </div>
+        <button type="button" onclick="closeTrustProfileModal()" class="px-2.5 py-1 text-xs text-gray-500 hover:text-gray-800 border border-gray-200 rounded-lg">✕</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="sm:col-span-2">
+          <label class="block font-semibold text-gray-700 mb-1">ट्रस्टचे अधिकृत नाव *</label>
+          <input id="tp-name" type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg font-semibold" />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">Trust Reg. No.</label>
+          <input id="tp-regno" type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg font-mono" />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">Society Reg. No.</label>
+          <input id="tp-socno" type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg font-mono" />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">नोंदणी दिनांक</label>
+          <input id="tp-regdate" type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">Trust PAN No. (ऑडिटसाठी)</label>
+          <input id="tp-pan" type="text" placeholder="उदा. AABTS1234A" class="w-full px-3 py-2 border border-gray-300 rounded-lg font-mono uppercase" />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">12A / 80G क्रमांक (असल्यास)</label>
+          <input id="tp-80g" type="text" placeholder="पर्यायी (Optional)" class="w-full px-3 py-2 border border-gray-300 rounded-lg font-mono" />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">अधिकृत UPI ID</label>
+          <input id="tp-upi" type="text" placeholder="9033262351@yescred" class="w-full px-3 py-2 border border-gray-300 rounded-lg font-mono" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block font-semibold text-gray-700 mb-1">बँक खाते तपशील (Bank Name, A/c No., IFSC)</label>
+          <input id="tp-bank" type="text" placeholder="उदा. SBI / Bank of Baroda, A/c ..., IFSC ..." class="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block font-semibold text-gray-700 mb-1">ट्रस्ट कार्यालय पत्ता व ईमेल</label>
+          <input id="tp-address" type="text" placeholder="अहमदाबाद, गुजरात • malvanisamaj219@gmail.com" class="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+        </div>
+      </div>
+      <div class="mt-5 pt-4 border-t border-gray-200 flex justify-end gap-2">
+        <button type="button" onclick="closeTrustProfileModal()" class="px-3.5 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">रद्द करा</button>
+        <button type="button" onclick="saveTrustProfileFromModal()" class="px-4 py-2 text-xs font-bold text-white bg-navy rounded-lg hover:bg-navy-light">✔ ट्रस्ट माहिती सेव्ह करा</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DIGITAL PAYMENT VOUCHER / BILL / 80G / THARAV MODAL ==================== -->
+  <div id="pro-doc-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-2.5 sm:p-4 overflow-y-auto">
+    <div class="bg-white border border-gray-200 rounded-2xl max-w-2xl w-full p-4 sm:p-6 shadow-xl my-auto max-h-[92vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-gray-200 pb-3 mb-4 shrink-0">
+        <h3 id="pro-doc-modal-title" class="text-base font-bold text-navy">अधिकृत दस्तऐवज</h3>
+        <button type="button" onclick="closeProDocModal()" class="px-2.5 py-1 text-xs text-gray-500 hover:text-gray-800 border border-gray-200 rounded-lg">✕</button>
+      </div>
+      <div id="pro-doc-modal-body" class="overflow-y-auto flex-1 pr-1"></div>
+      <div class="mt-4 pt-3 border-t border-gray-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <button id="pro-doc-png-btn" type="button" class="px-3.5 py-2 text-xs font-semibold text-navy bg-navy-subtle border border-navy/25 rounded-lg hover:bg-navy hover:text-white transition">
+          ⬇ इमेज सेव्ह (PNG)
+        </button>
+        <div class="flex gap-2 ml-auto">
+          <button type="button" onclick="closeProDocModal()" class="px-3.5 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+            बंद करा
+          </button>
+          <button id="pro-doc-print-btn" type="button" class="px-4 py-2 text-xs font-bold text-white bg-navy rounded-lg hover:bg-navy-light">
+            🖨️ प्रिंट / PDF
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== TOAST NOTIFICATION ==================== -->
   <div id="toast-box" class="no-print fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-md z-50 hidden">
     <div id="toast-content" class="px-4 py-2.5 rounded border text-xs font-medium shadow-md bg-navy text-white border-navy-dark">
@@ -1474,11 +1620,14 @@
     }
 
     function getNextVarganiReceiptNo(extraTakenSet = null) {
+      const sam = typeof getActiveSammelan === 'function' ? getActiveSammelan() : null;
+      const prefix = (sam && sam.varganiPrefix) ? sam.varganiPrefix : 'SMM-2027-';
+      const prefixUpper = prefix.toUpperCase();
       const used = getAllUsedReceiptSet(null);
       if (extraTakenSet) extraTakenSet.forEach(x => used.add(x));
       let maxNum = 0;
       used.forEach(code => {
-        if (code.startsWith('SMM-2027-')) {
+        if (code.startsWith(prefixUpper)) {
           const m = code.match(/(\d+)$/);
           if (m) {
             const n = parseInt(m[1], 10);
@@ -1487,27 +1636,33 @@
         }
       });
       (state.registrations.vargani || []).forEach(v => {
-        const m = String(v && v.receiptNo || '').trim().match(/(\d+)$/);
-        if (m) {
-          const n = parseInt(m[1], 10);
-          if (n > maxNum) maxNum = n;
+        const raw = String(v && v.receiptNo || '').trim().toUpperCase();
+        if (raw.startsWith(prefixUpper)) {
+          const m = raw.match(/(\d+)$/);
+          if (m) {
+            const n = parseInt(m[1], 10);
+            if (n > maxNum) maxNum = n;
+          }
         }
       });
       let candidateNum = maxNum + 1;
-      let candidate = `SMM-2027-${String(candidateNum).padStart(3, '0')}`;
+      let candidate = `${prefix}${String(candidateNum).padStart(3, '0')}`;
       while (used.has(candidate.toUpperCase())) {
         candidateNum++;
-        candidate = `SMM-2027-${String(candidateNum).padStart(3, '0')}`;
+        candidate = `${prefix}${String(candidateNum).padStart(3, '0')}`;
       }
       return candidate;
     }
 
     function getNextDonationReceiptNo(extraTakenSet = null) {
+      const sam = typeof getActiveSammelan === 'function' ? getActiveSammelan() : null;
+      const prefix = (sam && sam.donationPrefix) ? sam.donationPrefix : 'DON-2027-';
+      const prefixUpper = prefix.toUpperCase();
       const used = getAllUsedReceiptSet(null);
       if (extraTakenSet) extraTakenSet.forEach(x => used.add(x));
       let maxNum = 0;
       used.forEach(code => {
-        if (code.startsWith('DON-2027-')) {
+        if (code.startsWith(prefixUpper)) {
           const m = code.match(/(\d+)$/);
           if (m) {
             const n = parseInt(m[1], 10);
@@ -1516,37 +1671,45 @@
         }
       });
       (state.registrations.donations || []).forEach(d => {
-        const m = String(d && d.receiptNo || '').trim().match(/(\d+)$/);
-        if (m) {
-          const n = parseInt(m[1], 10);
-          if (n > maxNum) maxNum = n;
+        const raw = String(d && d.receiptNo || '').trim().toUpperCase();
+        if (raw.startsWith(prefixUpper)) {
+          const m = raw.match(/(\d+)$/);
+          if (m) {
+            const n = parseInt(m[1], 10);
+            if (n > maxNum) maxNum = n;
+          }
         }
       });
       let candidateNum = maxNum + 1;
-      let candidate = `DON-2027-${String(candidateNum).padStart(3, '0')}`;
+      let candidate = `${prefix}${String(candidateNum).padStart(3, '0')}`;
       while (used.has(candidate.toUpperCase())) {
         candidateNum++;
-        candidate = `DON-2027-${String(candidateNum).padStart(3, '0')}`;
+        candidate = `${prefix}${String(candidateNum).padStart(3, '0')}`;
       }
       return candidate;
     }
 
     function getNextPassCode(extraTakenSet = null) {
+      const sam = typeof getActiveSammelan === 'function' ? getActiveSammelan() : null;
+      const prefix = (sam && sam.passPrefix) ? sam.passPrefix : 'HK-SMM-2027-';
+      const prefixUpper = prefix.toUpperCase();
       const used = getAllUsedPassSet();
       if (extraTakenSet) extraTakenSet.forEach(x => used.add(x));
       let maxNum = 0;
       used.forEach(code => {
-        const m = String(code || '').match(/(\d+)$/);
-        if (m) {
-          const n = parseInt(m[1], 10);
-          if (n > maxNum) maxNum = n;
+        if (String(code || '').toUpperCase().startsWith(prefixUpper)) {
+          const m = String(code || '').match(/(\d+)$/);
+          if (m) {
+            const n = parseInt(m[1], 10);
+            if (n > maxNum) maxNum = n;
+          }
         }
       });
       let candidateNum = maxNum + 1;
-      let candidate = `HK-SMM-2027-${String(candidateNum).padStart(4, '0')}`;
+      let candidate = `${prefix}${String(candidateNum).padStart(4, '0')}`;
       while (used.has(candidate.toUpperCase())) {
         candidateNum++;
-        candidate = `HK-SMM-2027-${String(candidateNum).padStart(4, '0')}`;
+        candidate = `${prefix}${String(candidateNum).padStart(4, '0')}`;
       }
       return candidate;
     }
@@ -4420,7 +4583,8 @@
       { id: 2, title: 'कमिटी रचना', sub: 'Committees' },
       { id: 3, title: 'नोंदणी व यादी', sub: 'Registrations' },
       { id: 4, title: 'अंदाजपत्रक व हिशेब', sub: 'Budget & Hisheb' },
-      { id: 5, title: 'लाणी QR स्कॅनर', sub: 'Lani QR Module' }
+      { id: 5, title: 'लाणी QR स्कॅनर', sub: 'Lani QR Module' },
+      { id: 6, title: 'ट्रस्ट ऑडिट व प्रशासन', sub: 'Trust Pro & Audit' }
     ];
 
     const PHASES = [
@@ -4649,8 +4813,8 @@
           const parsed = JSON.parse(saved);
           const def = getDefaultState();
           let safePage = Number(parsed.currentPage) || 1;
-          if (safePage === 7 || safePage === 6) safePage = 5;
-          else if (safePage < 1 || safePage > 5) safePage = 1;
+          if (safePage === 7) safePage = 5;
+          else if (safePage < 1 || safePage > 6) safePage = 1;
           return {
             ...def,
             ...parsed,
@@ -4889,7 +5053,7 @@
       const desktopNav = document.getElementById('desktop-nav');
       const mobileNav = document.querySelector('#mobile-nav > div');
 
-      const PAGE_ICONS = { 1: '👥', 2: '🏛️', 3: '📝', 4: '💰', 5: '📷' };
+      const PAGE_ICONS = { 1: '👥', 2: '🏛️', 3: '📝', 4: '💰', 5: '📷', 6: '📊' };
       desktopNav.innerHTML = PAGES.map(p => {
         const active = state.currentPage === p.id;
         const icon = PAGE_ICONS[p.id] || '•';
@@ -4993,6 +5157,7 @@
         case 3: container.innerHTML = renderPage4Registrations(); break;
         case 4: container.innerHTML = renderPage5Budget(); break;
         case 5: container.innerHTML = renderPage7LaniScannerModule(); break;
+        case 6: container.innerHTML = renderPage6SammelansAndAudit(); break;
         default: container.innerHTML = renderPage1MemberDirectory(); break;
       }
       if (window._triggerPageAnim) {
@@ -6956,6 +7121,14 @@
                 <input id="don-receiver" type="text" value="${isKaryakartaRole() ? esc(userSession.name) : ''}" ${isKaryakartaRole() && userSession.name ? 'readonly' : ''} placeholder="पावती देणाऱ्याचे नाव *" onkeydown="if(event.key==='Enter') addDonation()" class="w-full px-2.5 py-2 text-xs ${isKaryakartaRole() && userSession.name ? 'bg-gray-100 text-gray-700' : 'bg-white'} border border-gray-300 rounded" />
               </div>
 
+              <div>
+                <label class="block text-[11px] font-medium text-gray-600 mb-1">देणगीदाराचा PAN क्र. (80G साठी पर्यायी)</label>
+                <input id="don-pan" type="text" placeholder="उदा. ABCDE1234F" onkeydown="if(event.key==='Enter') addDonation()" class="w-full px-2.5 py-2 text-xs font-mono uppercase bg-white border border-gray-300 rounded" />
+              </div>
+              <div class="sm:col-span-2 lg:col-span-2">
+                <label class="block text-[11px] font-medium text-gray-600 mb-1">देणगीदाराचा पत्ता (80G / Form 10BE साठी पर्यायी)</label>
+                <input id="don-address" type="text" placeholder="उदा. पालडी, अहमदाबाद" onkeydown="if(event.key==='Enter') addDonation()" class="w-full px-2.5 py-2 text-xs bg-white border border-gray-300 rounded" />
+              </div>
               <div class="sm:col-span-2 lg:col-span-3">
                 <label class="block text-[11px] font-medium text-gray-600 mb-1">विशेष तपशील / शेरा (Optional)</label>
                 <input id="don-notes" type="text" placeholder="उदा. १०वी विद्यार्थ्यांसाठी बक्षिसे / हळदीकुंकू लाणी प्रायोजकत्व..." onkeydown="if(event.key==='Enter') addDonation()" class="w-full px-2.5 py-2 text-xs bg-white border border-gray-300 rounded" />
@@ -7039,6 +7212,9 @@
                         <button type="button" onclick="openDonationReceiptModal('${d.id}')" class="px-2 py-1 text-xs font-semibold text-navy bg-navy-subtle border border-navy/20 rounded hover:bg-navy hover:text-white transition">
                           पावती
                         </button>
+                        <button type="button" onclick="open80GCertificateModal('${d.id}')" title="80G प्रमाणपत्र पहा व प्रिंट करा" class="px-2 py-1 text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-300 rounded hover:bg-amber-100 transition">
+                          80G
+                        </button>
                         <button type="button" onclick="sendDonationWhatsApp('${d.id}')" class="px-2 py-1 text-xs font-semibold text-white bg-emerald-600 rounded hover:bg-emerald-700 transition">
                           WhatsApp
                         </button>
@@ -7078,6 +7254,8 @@
       const mode = document.getElementById('don-mode').value;
       const status = document.getElementById('don-status').value;
       const notes = document.getElementById('don-notes').value.trim();
+      const donorPan = (document.getElementById('don-pan')?.value || '').trim().toUpperCase();
+      const donorAddress = (document.getElementById('don-address')?.value || '').trim();
 
       if (mode === 'UPI' && !donationReceiptUploadData) {
         showToast('UPI पेमेंटची पावती (Screenshot/Photo) अपलोड करणे अनिवार्य आहे!', true);
@@ -7117,7 +7295,10 @@
           status,
           receiverName,
           notes,
+          donorPan,
+          donorAddress,
           date: new Date().toLocaleDateString('mr-IN'),
+          isoDate: new Date().toISOString().slice(0, 10),
           createdAt: nowTs,
           updatedAt: nowTs
         };
@@ -7125,6 +7306,7 @@
         state.registrations.donations.push(newDon);
         donationReceiptUploadData = '';
         recordUsedNumbersFromState();
+        appendAuditLog('CREATE', 'Donation', `देणगी पावती ${receiptNo}: ${name} — ${formatINR(amount)} (${mode})`);
         saveState();
         renderAll();
         showToast(`✔ युनिक देणगी पावती (${receiptNo}) तयार झाली`);
@@ -7147,9 +7329,9 @@
             <img src="${OFFICIAL_LOGO_URL}" alt="अधिकृत लोगो" class="w-14 h-14 object-contain shrink-0" />
             <div class="flex-1 text-center sm:text-left">
               <div class="text-[10px] font-bold tracking-wider uppercase text-bhagwa-dark">॥ जय शिवाजी ॥ • अधिकृत देणगी पावती / OFFICIAL DONATION RECEIPT</div>
-              <h2 class="text-base sm:text-lg font-bold text-navy mt-0.5">Sindhudurg Mitra Mandal Trust</h2>
-              <div class="text-[11px] font-bold text-gray-800 mt-0.5">Trust Reg. No.: GUJ/23664/AHMEDABAD | Society Reg. No.: F/23245/Ahmedabad (Dt. 30/10/2026)</div>
-              <div class="text-[11px] font-medium text-gray-700 mt-0.5">वार्षिक संमेलन २०२७ • रविवार, २४ जानेवारी २०२७ • पालडी हॉल, अहमदाबाद</div>
+              <h2 class="text-base sm:text-lg font-bold text-navy mt-0.5">${esc((state.trustDetails && state.trustDetails.trustNameEnglish) || 'Sindhudurg Mitra Mandal Trust')}</h2>
+              <div class="text-[11px] font-bold text-gray-800 mt-0.5">Trust Reg. No.: ${esc((state.trustDetails && state.trustDetails.regNo) || 'GUJ/23664/AHMEDABAD')} | Society Reg. No.: ${esc((state.trustDetails && state.trustDetails.societyRegNo) || 'F/23245/Ahmedabad')} (Dt. ${esc((state.trustDetails && state.trustDetails.societyRegDate) || '30/10/2026')})${state.trustDetails && state.trustDetails.panNo ? ' | PAN: ' + esc(state.trustDetails.panNo) : ''}</div>
+              <div class="text-[11px] font-medium text-gray-700 mt-0.5">${esc(getActiveSammelan().title)} • ${esc(getActiveSammelan().eventDate)} • ${esc(getActiveSammelan().venue)}</div>
             </div>
           </div>
 
@@ -7167,10 +7349,15 @@
               <span class="text-gray-500 block">मोबाईल क्रमांक:</span>
               <span class="font-semibold text-gray-800">${esc(record.mobile || '-')}</span>
             </div>
-            <div class="col-span-2">
+            <div>
               <span class="text-gray-500 block">माध्यम व स्थिती:</span>
               <span class="font-semibold text-gray-800">${esc(record.mode)} — ${statusText}</span>
             </div>
+            <div>
+              <span class="text-gray-500 block">देणगीदाराचा PAN क्र. (80G):</span>
+              <span class="font-mono font-semibold text-gray-800">${esc(record.donorPan || '-')}</span>
+            </div>
+            ${record.donorAddress ? `<div class="col-span-2"><span class="text-gray-500 block">पत्ता (Address):</span><span class="font-medium text-gray-800">${esc(record.donorAddress)}</span></div>` : ''}
           </div>
 
           <table class="w-full text-xs border-collapse border border-gray-300 mb-4">
@@ -7272,7 +7459,7 @@
         `• *देणगी रक्कम: ${formatINR(record.amount)}* (${record.mode} — ${record.status === 'Paid' ? 'जमा / Paid' : 'बाकी / Pending'})`,
         `• स्वीकारणारे (Receiver): ${record.receiverName || '-'}`,
         ``,
-        `आपल्या या सहकार्यामुळे वार्षिक संमेलन २०२७ अधिक यशस्वी होईल.`,
+        `आपल्या या सहकार्यामुळे ${getActiveSammelan().title} अधिक यशस्वी होईल.`,
         `धन्यवाद!`,
         `— Sindhudurg Mitra Mandal Trust, अहमदाबाद`
       ].filter(line => line !== null).join('\n');
@@ -7340,6 +7527,14 @@
             <label class="block font-semibold text-gray-700 mb-1">स्वीकारणाऱ्याचे नाव (Receiver) *</label>
             <input id="edon-receiver" type="text" value="${esc(r.receiverName || '')}" class="w-full px-2.5 py-2 border border-gray-300 rounded" />
           </div>
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1">देणगीदाराचा PAN क्र. (80G)</label>
+            <input id="edon-pan" type="text" value="${esc(r.donorPan || '')}" class="w-full px-2.5 py-2 border border-gray-300 rounded font-mono uppercase" />
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1">देणगीदाराचा पत्ता</label>
+            <input id="edon-address" type="text" value="${esc(r.donorAddress || '')}" class="w-full px-2.5 py-2 border border-gray-300 rounded" />
+          </div>
           <div class="sm:col-span-2">
             <label class="block font-semibold text-gray-700 mb-1">विशेष तपशील / शेरा</label>
             <input id="edon-notes" type="text" value="${esc(r.notes || '')}" class="w-full px-2.5 py-2 border border-gray-300 rounded" />
@@ -7367,14 +7562,18 @@
         r.mode = document.getElementById('edon-mode').value;
         r.status = document.getElementById('edon-status').value;
         r.receiverName = receiverName;
+        r.donorPan = (document.getElementById('edon-pan')?.value || '').trim().toUpperCase();
+        r.donorAddress = (document.getElementById('edon-address')?.value || '').trim();
         r.notes = document.getElementById('edon-notes').value.trim();
         r.updatedAt = Date.now();
         recordUsedNumbersFromState();
+        appendAuditLog('UPDATE', 'Donation', `देणगी पावती ${r.receiptNo} अपडेट: ${r.name} — ${formatINR(r.amount)} (${r.mode}, ${r.status})`);
 
         saveState();
         renderAll();
         closeEditModal();
-        showToast('देणगी नोंद व पावती अपडेट झाली');
+        refreshOpenReceiptAndPassModals(r.id);
+        showToast('देणगी नोंद व पावती आपोआप अपडेट झाली');
       });
     }
 
@@ -7773,6 +7972,7 @@
           status,
           receiverName,
           date: new Date().toLocaleDateString('mr-IN'),
+          isoDate: new Date().toISOString().slice(0, 10),
           createdAt: nowTs,
           updatedAt: nowTs
         };
@@ -7781,6 +7981,7 @@
         state.registrations.vargani.push(newRecord);
         varganiReceiptUploadData = '';
         recordUsedNumbersFromState();
+        appendAuditLog('CREATE', 'Vargani', `वर्गणी पावती ${receiptNo}: ${name} — ${formatINR(totalAmount)} (${mode})`);
         saveState();
         renderAll();
         showToast(status === 'Paid'
@@ -7807,9 +8008,9 @@
             <img src="${OFFICIAL_LOGO_URL}" alt="अधिकृत लोगो" class="w-14 h-14 object-contain shrink-0" />
             <div class="flex-1 text-center sm:text-left">
               <div class="text-[10px] font-bold tracking-wider uppercase text-bhagwa-dark">॥ जय शिवाजी ॥ • अधिकृत पावती / OFFICIAL RECEIPT</div>
-              <h2 class="text-base sm:text-lg font-bold text-navy mt-0.5">Sindhudurg Mitra Mandal Trust</h2>
-              <div class="text-[11px] font-bold text-gray-800 mt-0.5">Trust Reg. No.: GUJ/23664/AHMEDABAD | Society Reg. No.: F/23245/Ahmedabad (Dt. 30/10/2026)</div>
-              <div class="text-[11px] font-medium text-gray-700 mt-0.5">वार्षिक संमेलन २०२७ • रविवार, २४ जानेवारी २०२७ • पालडी हॉल, अहमदाबाद</div>
+              <h2 class="text-base sm:text-lg font-bold text-navy mt-0.5">${esc((state.trustDetails && state.trustDetails.trustNameEnglish) || 'Sindhudurg Mitra Mandal Trust')}</h2>
+              <div class="text-[11px] font-bold text-gray-800 mt-0.5">Trust Reg. No.: ${esc((state.trustDetails && state.trustDetails.regNo) || 'GUJ/23664/AHMEDABAD')} | Society Reg. No.: ${esc((state.trustDetails && state.trustDetails.societyRegNo) || 'F/23245/Ahmedabad')} (Dt. ${esc((state.trustDetails && state.trustDetails.societyRegDate) || '30/10/2026')})${state.trustDetails && state.trustDetails.panNo ? ' | PAN: ' + esc(state.trustDetails.panNo) : ''}</div>
+              <div class="text-[11px] font-medium text-gray-700 mt-0.5">${esc(getActiveSammelan().title)} • ${esc(getActiveSammelan().eventDate)} • ${esc(getActiveSammelan().venue)}</div>
             </div>
           </div>
 
@@ -8009,7 +8210,7 @@
         totalAmt = Math.max(0, Number(document.getElementById('don-amount')?.value) || 0);
       }
 
-      const qrUrl = buildUpiPaymentQrDataURL(totalAmt, isVar ? 'Sammelan 2027 Vargani' : 'Sammelan 2027 Donation');
+      const qrUrl = buildUpiPaymentQrDataURL(totalAmt, isVar ? `Sammelan ${getActiveSammelan().year} Vargani` : `Sammelan ${getActiveSammelan().year} Donation`);
       const qrImg = document.getElementById(isVar ? 'v-upi-qr-img' : 'don-upi-qr-img');
       const amtLabel = document.getElementById(isVar ? 'v-upi-qr-amt' : 'don-upi-qr-amt');
       const prevEl = document.getElementById(isVar ? 'v-upi-receipt-preview' : 'don-upi-receipt-preview');
@@ -8113,8 +8314,8 @@
             <div class="flex items-center gap-2.5">
               <img src="${OFFICIAL_LOGO_URL}" alt="अधिकृत लोगो" class="w-11 h-11 object-contain shrink-0" />
               <div>
-                <div class="text-[11px] font-bold text-navy">Sindhudurg Mitra Mandal Trust — वार्षिक संमेलन २०२७</div>
-                <div class="text-[10px] font-bold text-gray-700">Trust Reg. No.: GUJ/23664/AHMEDABAD | Society Reg. No.: F/23245/Ahmedabad (Dt. 30/10/2026)</div>
+                <div class="text-[11px] font-bold text-navy">${esc((state.trustDetails && state.trustDetails.trustNameEnglish) || 'Sindhudurg Mitra Mandal Trust')} — ${esc(getActiveSammelan().title)}</div>
+                <div class="text-[10px] font-bold text-gray-700">Trust Reg. No.: ${esc((state.trustDetails && state.trustDetails.regNo) || 'GUJ/23664/AHMEDABAD')} | Society Reg. No.: ${esc((state.trustDetails && state.trustDetails.societyRegNo) || 'F/23245/Ahmedabad')} (Dt. ${esc((state.trustDetails && state.trustDetails.societyRegDate) || '30/10/2026')})</div>
                 <div class="text-base font-bold text-gray-900 mt-0.5">हळदीकुंकू व लाणी प्रवेश पास (HALDI KUNKU PASS)</div>
               </div>
             </div>
@@ -8290,7 +8491,7 @@
         `नमस्कार ${record.name} जी,`,
         ``,
         `Sindhudurg Mitra Mandal Trust, अहमदाबाद तर्फे आपले मनःपूर्वक आभार!`,
-        `आपली वार्षिक संमेलन २०२७ ची वर्गणी यशस्वीरित्या नोंदवली गेली आहे.`,
+        `आपली ${getActiveSammelan().title} ची वर्गणी यशस्वीरित्या नोंदवली गेली आहे.`,
         ``,
         `*अधिकृत पावती तपशील*`,
         `• पावती क्र.: ${record.receiptNo || '-'}`,
@@ -8678,8 +8879,10 @@
           }
           deleteSongBlob(id);
         }
+        const removedObj = (state.registrations[listKey] || []).find(x => x.id === id);
         markDeleted(id);
         state.registrations[listKey] = (state.registrations[listKey] || []).filter(x => x.id !== id);
+        appendAuditLog('DELETE', listKey, `नोंद हटवली: ${(removedObj && (removedObj.receiptNo || removedObj.name)) || id}`);
         saveState();
         renderAll();
         showToast('नोंद कायमची काढली गेली (Drive वर सिंक होत आहे)');
@@ -8847,11 +9050,13 @@
         }
         r.updatedAt = Date.now();
         recordUsedNumbersFromState();
+        appendAuditLog('UPDATE', 'Vargani', `वर्गणी पावती ${r.receiptNo} अपडेट: ${r.name} — ${formatINR(r.amount)} (${r.mode}, ${r.status})`);
 
         saveState();
         renderAll();
         closeEditModal();
-        showToast('वर्गणी नोंद, पावती व लाणी स्थिती अपडेट झाली');
+        refreshOpenReceiptAndPassModals(r.id);
+        showToast('वर्गणी नोंद, पावती व पास आपोआप अपडेट झाले');
       });
     }
 
@@ -9237,6 +9442,17 @@
                 class="w-full px-2 py-1 text-xs bg-white border border-gray-300 rounded" />
             </td>
             <td class="py-2.5 px-2.5 w-28">
+              <input type="text" value="${esc(ex.voucherNo || '')}" placeholder="बिल/व्हाउचर क्र."
+                oninput="updateExpense('${ex.id}', 'voucherNo', this.value, false)"
+                class="w-full px-2 py-1 text-xs font-mono bg-white border border-gray-300 rounded" />
+            </td>
+            <td class="py-2.5 px-2.5 w-28">
+              <select onchange="updateExpense('${ex.id}', 'paymentMode', this.value)"
+                class="w-full px-2 py-1 text-xs bg-white border border-gray-300 rounded">
+                ${['Cash', 'UPI', 'Bank Transfer', 'Cheque'].map(pm => `<option value="${pm}" ${(ex.paymentMode || 'Cash') === pm ? 'selected' : ''}>${pm}</option>`).join('')}
+              </select>
+            </td>
+            <td class="py-2.5 px-2.5 w-28">
               <input type="number" min="0" value="${ex.estimated}"
                 onchange="updateExpense('${ex.id}', 'estimated', Number(this.value) || 0)"
                 class="w-full px-2 py-1 text-xs text-right bg-white border border-gray-300 rounded" />
@@ -9260,7 +9476,14 @@
                 ${payStatuses.map(s => `<option value="${s}" ${ex.status === s ? 'selected' : ''}>${s}</option>`).join('')}
               </select>
             </td>
-            <td class="py-2.5 px-2 text-right">
+            <td class="py-2.5 px-2 text-right whitespace-nowrap space-x-1">
+              <label title="${ex.billImg ? 'बिल फोटो बदलवा (Uploaded)' : 'खर्चाचे बिल अपलोड करा'}" class="inline-block cursor-pointer px-2 py-1 text-[11px] font-semibold rounded border ${ex.billImg ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-gray-50 text-gray-700 border-gray-300 hover:bg-gray-100'}">
+                ${ex.billImg ? '📎 बिल ✔' : '📎 बिल'}
+                <input type="file" accept="image/*" class="hidden" onchange="uploadExpenseBillImage('${ex.id}', this)" />
+              </label>
+              <button type="button" onclick="openExpenseVoucherModal('${ex.id}')" title="डिजिटल पेमेंट व्हाउचर पहा व प्रिंट करा" class="px-2 py-1 text-[11px] font-semibold text-navy bg-navy-subtle border border-navy/25 rounded hover:bg-navy hover:text-white transition">
+                🧾 व्हाउचर
+              </button>
               <button type="button" onclick="deleteExpense('${ex.id}')" class="text-xs text-red-600 hover:bg-red-50 px-1.5 py-1 rounded">✕</button>
             </td>
           </tr>
@@ -9518,12 +9741,14 @@
                     <th class="py-2.5 px-2.5">#</th>
                     <th class="py-2.5 px-2.5">खर्चाचा विषय (Category)</th>
                     <th class="py-2.5 px-2.5">विक्रेता / तपशील</th>
+                    <th class="py-2.5 px-2.5">व्हाउचर/बिल क्र.</th>
+                    <th class="py-2.5 px-2.5">माध्यम</th>
                     <th class="py-2.5 px-2.5 text-right">अंदाजित (₹)</th>
                     <th class="py-2.5 px-2.5 text-right">प्रत्यक्ष (₹)</th>
                     <th class="py-2.5 px-2.5 text-right">आगाऊ (₹)</th>
                     <th class="py-2.5 px-2.5 text-right">देणे बाकी</th>
                     <th class="py-2.5 px-2.5">स्थिती</th>
-                    <th class="py-2.5 px-2"></th>
+                    <th class="py-2.5 px-2 text-right">बिल / व्हाउचर</th>
                   </tr>
                 </thead>
                 <tbody class="bg-white">
@@ -9531,7 +9756,7 @@
                 </tbody>
                 <tfoot class="bg-stone-100 border-t-2 border-stone-300 text-xs font-bold">
                   <tr>
-                    <td colspan="3" class="py-2.5 px-2.5 text-right text-gray-800">एकूण खर्च बेरीज (Total Expenses):</td>
+                    <td colspan="5" class="py-2.5 px-2.5 text-right text-gray-800">एकूण खर्च बेरीज (Total Expenses):</td>
                     <td class="py-2.5 px-2.5 text-right text-gray-800">${formatINR(m.totalEstimated)}</td>
                     <td class="py-2.5 px-2.5 text-right text-navy">${formatINR(m.totalActual)}</td>
                     <td class="py-2.5 px-2.5 text-right text-amber-900">${formatINR(m.totalAdvance)}</td>
@@ -9589,7 +9814,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `sammelan_2027_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `SMM_Trust_All_Sammelans_Backup_${new Date().toISOString().slice(0, 10)}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -10869,9 +11094,9 @@
         <div class="border-b-2 border-navy pb-3 mb-4 flex items-center gap-3">
           <img src="${OFFICIAL_LOGO_URL}" alt="अधिकृत लोगो" class="w-14 h-14 object-contain shrink-0" />
           <div>
-            <h1 class="text-xl font-bold text-navy">Sindhudurg Mitra Mandal Trust — वार्षिक संमेलन २०२७</h1>
+            <h1 class="text-xl font-bold text-navy">${esc((state.trustDetails && state.trustDetails.trustNameEnglish) || 'Sindhudurg Mitra Mandal Trust')} — ${esc(getActiveSammelan().title)}</h1>
             <p class="text-xs text-gray-700 mt-0.5">
-              Trust Reg. No.: GUJ/23664/AHMEDABAD | Society Reg. No.: F/23245/Ahmedabad (Dt. 30/10/2026) | संमेलन दिनांक: रविवार, २४ जानेवारी २०२७ | पालडी हॉल, अहमदाबाद
+              Trust Reg. No.: ${esc((state.trustDetails && state.trustDetails.regNo) || 'GUJ/23664/AHMEDABAD')} | Society Reg. No.: ${esc((state.trustDetails && state.trustDetails.societyRegNo) || 'F/23245/Ahmedabad')} (Dt. ${esc((state.trustDetails && state.trustDetails.societyRegDate) || '30/10/2026')}) | संमेलन दिनांक: ${esc(getActiveSammelan().eventDate)} | ${esc(getActiveSammelan().venue)}
             </p>
             <p class="text-[11px] text-gray-500 mt-0.5">
               अहवाल दिनांक: ${todayStr} | प्रिंट काढणारे: ${esc(userSession.name || userSession.role || 'Admin')}
@@ -10891,6 +11116,2043 @@
     window.addEventListener('afterprint', () => {
       printMode = 'report';
     });
+
+
+    // =========================================================================
+    // ==================== TRUST AUDIT & MULTI-SAMMELAN ENGINE (v7) ===========
+    // =========================================================================
+    let selectedAuditSammelanId = null;
+
+    function toMarathiDigits(val) {
+      const map = { '0':'०','1':'१','2':'२','3':'३','4':'४','5':'५','6':'६','7':'७','8':'८','9':'९' };
+      return String(val ?? '').replace(/[0-9]/g, d => map[d] || d);
+    }
+
+    function createDefaultExpenseList() {
+      return [
+        { id: uid('E'), category: 'पालडी हॉल भाडे', vendor: 'नरोत्तम झवेरी हॉल', voucherNo: '', paymentMode: 'Bank Transfer', estimated: 0, actual: 0, advance: 0, status: 'बाकी' },
+        { id: uid('E'), category: 'केटरिंग / भोजन', vendor: '', voucherNo: '', paymentMode: 'Cash', estimated: 0, actual: 0, advance: 0, status: 'बाकी' },
+        { id: uid('E'), category: 'साउंड सिस्टम', vendor: '', voucherNo: '', paymentMode: 'Cash', estimated: 0, actual: 0, advance: 0, status: 'बाकी' },
+        { id: uid('E'), category: 'पावतीबुक व दर्शिका छपाई', vendor: '', voucherNo: '', paymentMode: 'Cash', estimated: 0, actual: 0, advance: 0, status: 'बाकी' },
+        { id: uid('E'), category: 'स्वीट देणगीदार बॅनर', vendor: '', voucherNo: '', paymentMode: 'Cash', estimated: 0, actual: 0, advance: 0, status: 'बाकी' },
+        { id: uid('E'), category: 'फुलहार', vendor: '', voucherNo: '', paymentMode: 'Cash', estimated: 0, actual: 0, advance: 0, status: 'बाकी' },
+        { id: uid('E'), category: 'पिण्याचे पाणी', vendor: '', voucherNo: '', paymentMode: 'Cash', estimated: 0, actual: 0, advance: 0, status: 'बाकी' },
+        { id: uid('E'), category: 'हळदीकुंकू साहित्य', vendor: '', voucherNo: '', paymentMode: 'Cash', estimated: 0, actual: 0, advance: 0, status: 'बाकी' },
+        { id: uid('E'), category: 'लाणी', vendor: '', voucherNo: '', paymentMode: 'Cash', estimated: 0, actual: 0, advance: 0, status: 'बाकी' },
+        { id: uid('E'), category: 'इनाम व विद्यार्थी बक्षिसे', vendor: '', voucherNo: '', paymentMode: 'Cash', estimated: 0, actual: 0, advance: 0, status: 'बाकी' },
+        { id: uid('E'), category: 'इतर खर्च', vendor: '', voucherNo: '', paymentMode: 'Cash', estimated: 0, actual: 0, advance: 0, status: 'बाकी' }
+      ];
+    }
+
+    function createSammelanObject(opts = {}) {
+      const year = Number(opts.year) || 2027;
+      const editionNo = Number(opts.editionNo) || 20;
+      const defTitle = `${toMarathiDigits(editionNo)} वे वार्षिक स्नेहसंमेलन ${toMarathiDigits(year)}`;
+      return {
+        id: opts.id || `SMM_${year}_${Date.now()}`,
+        editionNo,
+        year,
+        title: opts.title || defTitle,
+        eventDate: opts.eventDate || (year === 2027 ? 'रविवार, २४ जानेवारी २०२७' : `जानेवारी ${toMarathiDigits(year)}`),
+        eventDateISO: opts.eventDateISO || `${year}-01-24T09:00:00+05:30`,
+        venue: opts.venue || 'नरोत्तम झवेरी हॉल, पालडी, अहमदाबाद',
+        varganiPrefix: opts.varganiPrefix || `SMM-${year}-`,
+        donationPrefix: opts.donationPrefix || `DON-${year}-`,
+        passPrefix: opts.passPrefix || `HK-SMM-${year}-`,
+        status: opts.status || 'active',
+        closedAt: opts.closedAt || '',
+        closedBy: opts.closedBy || '',
+        finalAuditSnapshot: opts.finalAuditSnapshot || null,
+        registrations: opts.registrations || {
+          vargani: [], donations: [], students: [], cultural: [], sweetDonors: [], seniorCitizens: []
+        },
+        karyakartaDeposits: Array.isArray(opts.karyakartaDeposits) ? opts.karyakartaDeposits : [],
+        budget: opts.budget || {
+          previousYearBalance: Number(opts.openingBalance) || 0,
+          otherDonations: 0,
+          expenses: createDefaultExpenseList()
+        },
+        tasks: Array.isArray(opts.tasks) ? opts.tasks : [],
+        runSheet: Array.isArray(opts.runSheet) ? opts.runSheet : [],
+        postEventReview: opts.postEventReview || { wentWell: '', mistakes: '', improvements: '' },
+        updatedAt: Date.now()
+      };
+    }
+
+    function ensureMultiSammelanState(targetState) {
+      if (!targetState || typeof targetState !== 'object') return;
+      if (!Array.isArray(targetState.auditLogs)) targetState.auditLogs = [];
+      if (!targetState.trustDetails) targetState.trustDetails = getDefaultState().trustDetails;
+
+      if (!Array.isArray(targetState.sammelans) || targetState.sammelans.length === 0) {
+        const sam2027 = createSammelanObject({
+          id: 'SMM_2027',
+          editionNo: 20,
+          year: 2027,
+          title: '२० वे वार्षिक स्नेहसंमेलन २०२७',
+          eventDate: 'रविवार, २४ जानेवारी २०२७',
+          venue: 'नरोत्तम झवेरी हॉल, पालडी, अहमदाबाद',
+          varganiPrefix: 'SMM-2027-',
+          donationPrefix: 'DON-2027-',
+          passPrefix: 'HK-SMM-2027-',
+          status: 'active',
+          registrations: targetState.registrations || getDefaultState().registrations,
+          karyakartaDeposits: targetState.karyakartaDeposits || [],
+          budget: targetState.budget || getDefaultState().budget,
+          tasks: targetState.tasks || getDefaultState().tasks,
+          runSheet: targetState.runSheet || getDefaultState().runSheet,
+          postEventReview: targetState.postEventReview || getDefaultState().postEventReview
+        });
+        targetState.sammelans = [sam2027];
+        targetState.activeSammelanId = sam2027.id;
+      }
+
+      if (!targetState.activeSammelanId || !targetState.sammelans.some(s => s.id === targetState.activeSammelanId)) {
+        targetState.activeSammelanId = targetState.sammelans[0].id;
+      }
+
+      const active = targetState.sammelans.find(s => s.id === targetState.activeSammelanId) || targetState.sammelans[0];
+      if (!active.registrations) active.registrations = { vargani: [], donations: [], students: [], cultural: [], sweetDonors: [], seniorCitizens: [] };
+      if (!active.budget) active.budget = { previousYearBalance: 0, otherDonations: 0, expenses: createDefaultExpenseList() };
+      if (!Array.isArray(active.karyakartaDeposits)) active.karyakartaDeposits = [];
+      if (!Array.isArray(active.tasks)) active.tasks = [];
+      if (!Array.isArray(active.runSheet)) active.runSheet = [];
+      if (!active.postEventReview) active.postEventReview = { wentWell: '', mistakes: '', improvements: '' };
+
+      targetState.registrations = active.registrations;
+      targetState.budget = active.budget;
+      targetState.karyakartaDeposits = active.karyakartaDeposits;
+      targetState.tasks = active.tasks;
+      targetState.runSheet = active.runSheet;
+      targetState.postEventReview = active.postEventReview;
+    }
+
+    function getActiveSammelan() {
+      ensureMultiSammelanState(state);
+      return state.sammelans.find(s => s.id === state.activeSammelanId) || state.sammelans[0];
+    }
+
+    function isActiveSammelanLocked() {
+      const sam = getActiveSammelan();
+      return sam && sam.status === 'completed';
+    }
+
+    function syncActiveSammelanBrandingUI() {
+      const sam = getActiveSammelan();
+      const subtitle = `${sam.title} • अहमदाबाद`;
+      const spEl = document.getElementById('splash-sammelan-subtitle');
+      if (spEl) spEl.textContent = subtitle;
+      const lgEl = document.getElementById('login-sammelan-subtitle');
+      if (lgEl) lgEl.textContent = subtitle;
+      const hdrBtn = document.getElementById('header-active-sammelan-btn');
+      if (hdrBtn) {
+        const lockIcon = sam.status === 'completed' ? '🔒 ' : '📅 ';
+        hdrBtn.textContent = `${lockIcon}${sam.title}`;
+        hdrBtn.className = sam.status === 'completed'
+          ? 'px-2.5 py-1.5 text-[11px] sm:text-xs font-bold text-emerald-950 bg-emerald-50 border border-emerald-300 rounded hover:bg-emerald-100 transition max-w-[65vw] truncate'
+          : 'px-2.5 py-1.5 text-[11px] sm:text-xs font-bold text-amber-950 bg-amber-50 border border-amber-300 rounded hover:bg-amber-100 transition max-w-[65vw] truncate';
+      }
+      document.title = `${(state.trustDetails && state.trustDetails.trustNameEnglish) || 'Sindhudurg Mitra Mandal Trust'} — ${sam.title}`;
+    }
+
+    function switchActiveSammelan(sammelanId) {
+      ensureMultiSammelanState(state);
+      const target = state.sammelans.find(s => s.id === sammelanId);
+      if (!target) return;
+      state.activeSammelanId = target.id;
+      ensureMultiSammelanState(state);
+      syncActiveSammelanBrandingUI();
+      saveState();
+      renderAll();
+      showToast(`✔ सक्रिय संमेलन बदलले: ${target.title}`);
+    }
+
+    function appendAuditLog(actionType, moduleName, summary) {
+      if (!Array.isArray(state.auditLogs)) state.auditLogs = [];
+      const sam = getActiveSammelan();
+      state.auditLogs.unshift({
+        id: uid('AUD'),
+        sammelanId: sam.id,
+        sammelanTitle: sam.title,
+        timestamp: new Date().toLocaleString('mr-IN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+        ts: Date.now(),
+        actorName: (typeof userSession !== 'undefined' && userSession.name) ? userSession.name : ((typeof userSession !== 'undefined' && userSession.role) || 'System'),
+        actorRole: (typeof userSession !== 'undefined' && userSession.role) || 'system',
+        actionType,
+        moduleName,
+        summary
+      });
+      if (state.auditLogs.length > 1000) state.auditLogs = state.auditLogs.slice(0, 1000);
+    }
+
+    function refreshOpenReceiptAndPassModals(recordId) {
+      if (!recordId) return;
+      const recModal = document.getElementById('receipt-modal');
+      if (recModal && !recModal.classList.contains('hidden')) {
+        if ((state.registrations.vargani || []).some(x => x.id === recordId)) {
+          openReceiptModal(recordId);
+        } else if ((state.registrations.donations || []).some(x => x.id === recordId)) {
+          openDonationReceiptModal(recordId);
+        }
+      }
+      const passModal = document.getElementById('haldi-pass-modal');
+      if (passModal && !passModal.classList.contains('hidden')) {
+        if ((state.registrations.vargani || []).some(x => x.id === recordId)) {
+          openHaldiPassModal(recordId);
+        }
+      }
+    }
+
+    // ==================== EXPENSE & BUDGET HANDLERS ====================
+    function updatePreviousYearBalance(val) {
+      if (isActiveSammelanLocked()) {
+        showToast('हे संमेलन ऑडिटसाठी लॉक आहे. बदल करण्यासाठी आधी अनलॉक करा.', true);
+        renderAll();
+        return;
+      }
+      state.budget.previousYearBalance = Number(val) || 0;
+      appendAuditLog('UPDATE', 'Budget', `मागील वर्षीची शिल्लक (Opening Balance) अपडेट: ${formatINR(state.budget.previousYearBalance)}`);
+      saveState();
+      renderAll();
+    }
+
+    function updateOtherDonations(val) {
+      if (isActiveSammelanLocked()) {
+        showToast('हे संमेलन ऑडिटसाठी लॉक आहे. बदल करण्यासाठी आधी अनलॉक करा.', true);
+        renderAll();
+        return;
+      }
+      state.budget.otherDonations = Math.max(0, Number(val) || 0);
+      appendAuditLog('UPDATE', 'Budget', `इतर प्रायोजकत्व / जमा अपडेट: ${formatINR(state.budget.otherDonations)}`);
+      saveState();
+      renderAll();
+    }
+
+    function updateExpense(id, field, value, shouldRender = true) {
+      if (isActiveSammelanLocked()) {
+        showToast('हे संमेलन ऑडिटसाठी लॉक आहे. बदल करण्यासाठी आधी अनलॉक करा.', true);
+        if (shouldRender) renderAll();
+        return;
+      }
+      const ex = (state.budget.expenses || []).find(x => x.id === id);
+      if (!ex) return;
+      ex[field] = value;
+      ex.updatedAt = Date.now();
+      if (shouldRender) {
+        appendAuditLog('UPDATE', 'Expense', `खर्च अपडेट (${ex.category}): ${field} = ${value}`);
+      }
+      saveState();
+      if (shouldRender) renderAll();
+    }
+
+    function addExpense() {
+      if (isActiveSammelanLocked()) {
+        showToast('हे संमेलन ऑडिटसाठी लॉक आहे. बदल करण्यासाठी आधी अनलॉक करा.', true);
+        return;
+      }
+      const cat = requireInput('ex-cat', 'खर्चाचा विषय');
+      if (!cat) return;
+      const vendor = (document.getElementById('ex-ven')?.value || '').trim();
+      const estimated = Math.max(0, Number(document.getElementById('ex-est')?.value) || 0);
+      const actual = Math.max(0, Number(document.getElementById('ex-act')?.value) || 0);
+      const newEx = {
+        id: uid('E'),
+        category: cat,
+        vendor,
+        voucherNo: '',
+        paymentMode: 'Cash',
+        estimated,
+        actual,
+        advance: 0,
+        status: actual > 0 ? 'पूर्ण भरले' : 'बाकी',
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+      };
+      if (!Array.isArray(state.budget.expenses)) state.budget.expenses = [];
+      state.budget.expenses.push(newEx);
+      appendAuditLog('CREATE', 'Expense', `नवीन खर्च जोडला: ${cat} — प्रत्यक्ष ${formatINR(actual)}`);
+      saveState();
+      renderAll();
+      showToast('✔ नवीन खर्च नोंदवला गेला');
+    }
+
+    function deleteExpense(id) {
+      if (isActiveSammelanLocked()) {
+        showToast('हे संमेलन ऑडिटसाठी लॉक आहे.', true);
+        return;
+      }
+      const ex = (state.budget.expenses || []).find(x => x.id === id);
+      openConfirmModal('खर्च नोंद काढायची का?', `"${ex ? ex.category : ''}" ही खर्च नोंद कायमची हटवायची का?`, () => {
+        markDeleted(id);
+        state.budget.expenses = (state.budget.expenses || []).filter(x => x.id !== id);
+        appendAuditLog('DELETE', 'Expense', `खर्च नोंद हटवली: ${ex ? ex.category : id}`);
+        saveState();
+        renderAll();
+        showToast('खर्च नोंद हटवली गेली');
+      });
+    }
+
+    // ==================== SAMMELAN METRICS FOR ANY SAMMELAN ====================
+    function computeSammelanMetrics(sam) {
+      const reg = (sam && sam.registrations) || {};
+      const bud = (sam && sam.budget) || {};
+      const vList = Array.isArray(reg.vargani) ? reg.vargani : [];
+      const dList = Array.isArray(reg.donations) ? reg.donations : [];
+      const eList = Array.isArray(bud.expenses) ? bud.expenses : [];
+
+      const varganiPaid = vList.filter(v => v.status === 'Paid').reduce((s, v) => s + getVarganiParts(v).totalAmt, 0);
+      const varganiPending = vList.filter(v => v.status !== 'Paid').reduce((s, v) => s + getVarganiParts(v).totalAmt, 0);
+      const donationsPaid = dList.filter(d => d.status === 'Paid').reduce((s, d) => s + (Number(d.amount) || 0), 0);
+      const donationsPending = dList.filter(d => d.status !== 'Paid').reduce((s, d) => s + (Number(d.amount) || 0), 0);
+      const previousYearBalance = Number(bud.previousYearBalance) || 0;
+      const otherDonations = Number(bud.otherDonations) || 0;
+      const currentYearIncome = varganiPaid + donationsPaid + otherDonations;
+      const totalIncome = previousYearBalance + currentYearIncome;
+      const totalEstimated = eList.reduce((s, e) => s + (Number(e.estimated) || 0), 0);
+      const totalActual = eList.reduce((s, e) => s + (Number(e.actual) || 0), 0);
+      const totalAdvance = eList.reduce((s, e) => s + (Number(e.advance) || 0), 0);
+      const netBalance = totalIncome - totalActual;
+      const totalHeadcount = vList.reduce((s, v) => s + (Number(v.familyCount) || 0), 0);
+
+      let upiTotal = 0, cashTotal = 0, bankTotal = 0;
+      vList.filter(v => v.status === 'Paid').forEach(v => {
+        const a = getVarganiParts(v).totalAmt;
+        const m = String(v.mode || 'Cash').toLowerCase();
+        if (m === 'upi') upiTotal += a;
+        else if (m === 'cash') cashTotal += a;
+        else bankTotal += a;
+      });
+      dList.filter(d => d.status === 'Paid').forEach(d => {
+        const a = Number(d.amount) || 0;
+        const m = String(d.mode || 'Cash').toLowerCase();
+        if (m === 'upi') upiTotal += a;
+        else if (m === 'cash') cashTotal += a;
+        else bankTotal += a;
+      });
+
+      return {
+        varganiCount: vList.length,
+        donationCount: dList.length,
+        expenseCount: eList.length,
+        varganiPaid, varganiPending, donationsPaid, donationsPending,
+        previousYearBalance, otherDonations, currentYearIncome, totalIncome,
+        totalEstimated, totalActual, totalAdvance, netBalance, totalHeadcount,
+        upiTotal, cashTotal, bankTotal
+      };
+    }
+
+    // ==================== NEW SAMMELAN & TRUST PROFILE MODALS ====================
+    function openNewSammelanModal() {
+      if (!isKhajindarOrAdmin()) {
+        showToast('फक्त अध्यक्ष किंवा खजिनदार नवीन संमेलन तयार करू शकतात.', true);
+        return;
+      }
+      ensureMultiSammelanState(state);
+      const sorted = [...state.sammelans].sort((a, b) => (b.year || 0) - (a.year || 0));
+      const latest = sorted[0];
+      const nextEd = latest ? (Number(latest.editionNo) || 20) + 1 : 21;
+      const nextYr = latest ? (Number(latest.year) || 2027) + 1 : 2028;
+      const latestMetrics = latest ? computeSammelanMetrics(latest) : { netBalance: 0 };
+
+      document.getElementById('ns-edition').value = nextEd;
+      document.getElementById('ns-year').value = nextYr;
+      document.getElementById('ns-title').value = `${toMarathiDigits(nextEd)} वे वार्षिक स्नेहसंमेलन ${toMarathiDigits(nextYr)}`;
+      document.getElementById('ns-date').value = `जानेवारी ${toMarathiDigits(nextYr)}`;
+      document.getElementById('ns-venue').value = latest ? latest.venue : 'नरोत्तम झवेरी हॉल, पालडी, अहमदाबाद';
+      document.getElementById('ns-vprefix').value = `SMM-${nextYr}-`;
+      document.getElementById('ns-dprefix').value = `DON-${nextYr}-`;
+      document.getElementById('ns-status').value = 'upcoming';
+      document.getElementById('ns-opening').value = Math.max(0, Math.round(latestMetrics.netBalance || 0));
+      document.getElementById('ns-set-active').checked = false;
+
+      const modal = document.getElementById('new-sammelan-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeNewSammelanModal() {
+      const modal = document.getElementById('new-sammelan-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function autoFillNewSammelanDefaults() {
+      const ed = Number(document.getElementById('ns-edition').value) || 0;
+      const yr = Number(document.getElementById('ns-year').value) || 0;
+      if (ed > 0 && yr > 2000) {
+        document.getElementById('ns-title').value = `${toMarathiDigits(ed)} वे वार्षिक स्नेहसंमेलन ${toMarathiDigits(yr)}`;
+        document.getElementById('ns-vprefix').value = `SMM-${yr}-`;
+        document.getElementById('ns-dprefix').value = `DON-${yr}-`;
+      }
+    }
+
+    function createNewSammelanFromModal() {
+      const editionNo = Number(document.getElementById('ns-edition').value) || 0;
+      const year = Number(document.getElementById('ns-year').value) || 0;
+      const title = requireInput('ns-title', 'संमेलनाचे नाव');
+      if (!title || !year) return;
+
+      const newSam = createSammelanObject({
+        id: `SMM_${year}_${Date.now().toString(36)}`,
+        editionNo: editionNo || 21,
+        year,
+        title,
+        eventDate: document.getElementById('ns-date').value.trim() || `जानेवारी ${toMarathiDigits(year)}`,
+        venue: document.getElementById('ns-venue').value.trim() || 'अहमदाबाद',
+        varganiPrefix: document.getElementById('ns-vprefix').value.trim() || `SMM-${year}-`,
+        donationPrefix: document.getElementById('ns-dprefix').value.trim() || `DON-${year}-`,
+        passPrefix: `HK-SMM-${year}-`,
+        status: document.getElementById('ns-status').value || 'upcoming',
+        openingBalance: Number(document.getElementById('ns-opening').value) || 0
+      });
+
+      state.sammelans.push(newSam);
+      if (document.getElementById('ns-set-active').checked) {
+        state.activeSammelanId = newSam.id;
+        ensureMultiSammelanState(state);
+        syncActiveSammelanBrandingUI();
+      }
+      selectedAuditSammelanId = newSam.id;
+      appendAuditLog('NEW_SAMMELAN', 'Sammelan', `नवीन संमेलन तयार केले: ${newSam.title} (Opening: ${formatINR(newSam.budget.previousYearBalance)})`);
+      saveState();
+      closeNewSammelanModal();
+      renderAll();
+      showToast(`✔ "${newSam.title}" यादीत जोडले गेले!`);
+    }
+
+    function openTrustProfileModal() {
+      if (!isAdminRole()) {
+        showToast('फक्त अध्यक्ष (Admin) ट्रस्टची अधिकृत माहिती बदलू शकतात.', true);
+        return;
+      }
+      const td = state.trustDetails || {};
+      document.getElementById('tp-name').value = td.trustNameEnglish || 'Sindhudurg Mitra Mandal Trust';
+      document.getElementById('tp-regno').value = td.regNo || 'GUJ/23664/AHMEDABAD';
+      document.getElementById('tp-socno').value = td.societyRegNo || 'F/23245/Ahmedabad';
+      document.getElementById('tp-regdate').value = td.societyRegDate || '30/10/2026';
+      document.getElementById('tp-pan').value = td.panNo || '';
+      document.getElementById('tp-80g').value = td.cert80G || '';
+      document.getElementById('tp-upi').value = td.upiId || TRUST_UPI_ID;
+      document.getElementById('tp-bank').value = td.bankDetails || '';
+      document.getElementById('tp-address').value = td.officeAddress || 'अहमदाबाद, गुजरात • malvanisamaj219@gmail.com';
+
+      const modal = document.getElementById('trust-profile-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTrustProfileModal() {
+      const modal = document.getElementById('trust-profile-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveTrustProfileFromModal() {
+      const name = requireInput('tp-name', 'ट्रस्टचे नाव');
+      if (!name) return;
+      state.trustDetails = {
+        ...(state.trustDetails || {}),
+        trustNameEnglish: name,
+        regNo: document.getElementById('tp-regno').value.trim() || 'GUJ/23664/AHMEDABAD',
+        societyRegNo: document.getElementById('tp-socno').value.trim() || 'F/23245/Ahmedabad',
+        societyRegDate: document.getElementById('tp-regdate').value.trim() || '30/10/2026',
+        panNo: document.getElementById('tp-pan').value.trim().toUpperCase(),
+        cert80G: document.getElementById('tp-80g').value.trim(),
+        upiId: document.getElementById('tp-upi').value.trim() || TRUST_UPI_ID,
+        bankDetails: document.getElementById('tp-bank').value.trim(),
+        officeAddress: document.getElementById('tp-address').value.trim()
+      };
+      appendAuditLog('TRUST_UPDATE', 'TrustProfile', `ट्रस्ट प्रोफाइल अपडेट: ${name} (${state.trustDetails.regNo})`);
+      saveState();
+      syncActiveSammelanBrandingUI();
+      closeTrustProfileModal();
+      renderAll();
+      showToast('✔ ट्रस्टची माहिती सेव्ह झाली — सर्व पावत्या व ऑडिटवर आपोआप दिसेल!');
+    }
+
+    function finalizeSammelanAudit(sammelanId) {
+      if (!isKhajindarOrAdmin()) {
+        showToast('फक्त अध्यक्ष किंवा खजिनदार संमेलन ऑडिट फायनल करू शकतात.', true);
+        return;
+      }
+      const sam = state.sammelans.find(s => s.id === sammelanId);
+      if (!sam) return;
+      openConfirmModal(
+        `"${sam.title}" पूर्ण व ऑडिट-रेडी म्हणून सेव्ह करायचे का?`,
+        'संमेलन पूर्ण केल्यावर त्याचा अंतिम हिशेब ऑडिटसाठी सेव्ह व लॉक केला जाईल. भविष्यात कधीही या नावावर क्लिक करून पूर्ण ऑडिट हिशेब पाहता व प्रिंट करता येईल.',
+        () => {
+          const metrics = computeSammelanMetrics(sam);
+          sam.status = 'completed';
+          sam.closedAt = new Date().toLocaleString('mr-IN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+          sam.closedBy = userSession.name || userSession.role || 'Admin';
+          sam.finalAuditSnapshot = {
+            savedName: sam.title,
+            finalizedAt: sam.closedAt,
+            finalizedBy: sam.closedBy,
+            trustRegNo: (state.trustDetails && state.trustDetails.regNo) || 'GUJ/23664/AHMEDABAD',
+            societyRegNo: (state.trustDetails && state.trustDetails.societyRegNo) || 'F/23245/Ahmedabad',
+            metrics
+          };
+          selectedAuditSammelanId = sam.id;
+          appendAuditLog('FINALIZE', 'Sammelan', `"${sam.title}" चा हिशेब ऑडिट-रेडी म्हणून फायनल व लॉक केला (निव्वळ शिल्लक: ${formatINR(metrics.netBalance)})`);
+          saveState();
+          syncActiveSammelanBrandingUI();
+          renderAll();
+          showToast(`✔ "${sam.title}" ऑडिट-रेडी म्हणून सेव्ह झाले!`);
+        }
+      );
+    }
+
+    function unlockSammelanAudit(sammelanId) {
+      if (!isAdminRole()) {
+        showToast('फक्त अध्यक्ष (Admin) लॉक केलेले संमेलन अनलॉक करू शकतात.', true);
+        return;
+      }
+      const sam = state.sammelans.find(s => s.id === sammelanId);
+      if (!sam) return;
+      sam.status = 'active';
+      appendAuditLog('UNLOCK', 'Sammelan', `"${sam.title}" ऑडिट एडिटसाठी अनलॉक केले.`);
+      saveState();
+      syncActiveSammelanBrandingUI();
+      renderAll();
+      showToast(`🔓 "${sam.title}" पुन्हा संपादनासाठी खुले झाले.`);
+    }
+
+    function selectAuditSammelan(sammelanId) {
+      selectedAuditSammelanId = sammelanId;
+      renderAll();
+      setTimeout(() => {
+        document.getElementById('sammelan-audit-detail-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
+
+    // ==================== AUDIT-READY REPORT HTML, PRINT & CSV EXPORT ====================
+    function buildSammelanAuditReportHTML(sam, isPrintMode = false) {
+      const td = state.trustDetails || {};
+      const m = computeSammelanMetrics(sam);
+      const vList = (sam.registrations && sam.registrations.vargani) || [];
+      const dList = (sam.registrations && sam.registrations.donations) || [];
+      const eList = (sam.budget && sam.budget.expenses) || [];
+      const logs = (state.auditLogs || []).filter(l => l.sammelanId === sam.id);
+      const todayStr = new Date().toLocaleDateString('mr-IN');
+
+      return `
+        <div class="space-y-5 bg-white ${isPrintMode ? 'p-1' : 'p-4 sm:p-6 rounded-2xl border-2 border-navy/25 shadow-sm'}">
+          <div class="border-b-2 border-navy pb-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <img src="${OFFICIAL_LOGO_URL}" alt="लोगो" class="w-14 h-14 object-contain shrink-0" />
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-bhagwa-dark">TRUST AUDIT-READY FINANCIAL STATEMENT • लेखापरीक्षण अहवाल</div>
+                <h2 class="text-lg sm:text-xl font-bold text-navy">${esc(td.trustNameEnglish || 'Sindhudurg Mitra Mandal Trust')}</h2>
+                <div class="text-[11px] font-semibold text-gray-700">
+                  Trust Reg. No.: ${esc(td.regNo || 'GUJ/23664/AHMEDABAD')} • Society Reg. No.: ${esc(td.societyRegNo || 'F/23245/Ahmedabad')} (Dt. ${esc(td.societyRegDate || '30/10/2026')})
+                  ${td.panNo ? ` • PAN: ${esc(td.panNo)}` : ''}${td.cert80G ? ` • 12A/80G: ${esc(td.cert80G)}` : ''}
+                </div>
+                <div class="text-xs font-bold text-emerald-800 mt-1">
+                  संमेलन: ${esc(sam.title)} • 📅 ${esc(sam.eventDate)} • 📍 ${esc(sam.venue)}
+                </div>
+                ${td.bankDetails ? `<div class="text-[11px] text-gray-600">बँक तपशील: ${esc(td.bankDetails)}</div>` : ''}
+              </div>
+            </div>
+            <div class="text-right text-xs">
+              <span class="inline-block px-2.5 py-1 rounded-full font-bold ${sam.status === 'completed' ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' : 'bg-amber-100 text-amber-900 border border-amber-300'}">
+                ${sam.status === 'completed' ? '✔ पूर्ण / Audit Locked' : '● चालू संमेलन (Draft Audit)'}
+              </span>
+              ${sam.closedAt ? `<div class="text-[10px] text-gray-500 mt-1">फायनल दिनांक: ${esc(sam.closedAt)}</div>` : `<div class="text-[10px] text-gray-500 mt-1">अहवाल दिनांक: ${todayStr}</div>`}
+            </div>
+          </div>
+
+          ${!isPrintMode ? `
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-navy-subtle/70 border border-navy/15 no-print">
+            <div class="text-xs font-semibold text-navy">या संमेलनाचा ऑडिट अहवाल प्रिंट करा किंवा Excel (CSV) डाउनलोड करा:</div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="printSingleSammelanAudit('${sam.id}')" class="px-3.5 py-1.5 text-xs font-bold text-white bg-navy rounded-full hover:bg-navy-light">
+                🖨️ ऑडिट अहवाल प्रिंट / PDF
+              </button>
+              <button type="button" onclick="exportSammelanAuditCSV('${sam.id}')" class="px-3.5 py-1.5 text-xs font-bold text-emerald-900 bg-emerald-100 border border-emerald-300 rounded-full hover:bg-emerald-200">
+                ⬇ Excel / CSV डाउनलोड
+              </button>
+              ${sam.status !== 'completed'
+                ? `<button type="button" onclick="finalizeSammelanAudit('${sam.id}')" class="px-3.5 py-1.5 text-xs font-bold text-white bg-emerald-700 rounded-full hover:bg-emerald-800">✔ संमेलन पूर्ण व ऑडिट लॉक करा</button>`
+                : (isAdminRole() ? `<button type="button" onclick="unlockSammelanAudit('${sam.id}')" class="px-3 py-1.5 text-xs font-semibold text-amber-900 bg-amber-100 border border-amber-300 rounded-full hover:bg-amber-200">🔓 अनलॉक (Admin)</button>` : '')
+              }
+            </div>
+          </div>` : ''}
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+            <div class="p-3 rounded-xl border border-amber-200 bg-amber-50/70">
+              <div class="text-amber-900 font-semibold">मागील शिल्लक (Opening)</div>
+              <div class="text-base font-bold text-amber-950 mt-0.5">${formatINR(m.previousYearBalance)}</div>
+            </div>
+            <div class="p-3 rounded-xl border border-emerald-200 bg-emerald-50/70">
+              <div class="text-emerald-900 font-semibold">एकूण जमा (Total Income)</div>
+              <div class="text-base font-bold text-emerald-900 mt-0.5">${formatINR(m.totalIncome)}</div>
+              <div class="text-[10px] text-emerald-700">वर्गणी: ${formatINR(m.varganiPaid)} • देणगी: ${formatINR(m.donationsPaid + m.otherDonations)}</div>
+            </div>
+            <div class="p-3 rounded-xl border border-red-200 bg-red-50/60">
+              <div class="text-red-900 font-semibold">एकूण प्रत्यक्ष खर्च (Expenses)</div>
+              <div class="text-base font-bold text-red-800 mt-0.5">${formatINR(m.totalActual)}</div>
+              <div class="text-[10px] text-red-700">अंदाजित: ${formatINR(m.totalEstimated)} • आगाऊ: ${formatINR(m.totalAdvance)}</div>
+            </div>
+            <div class="p-3 rounded-xl border border-navy/30 bg-navy-subtle/70">
+              <div class="text-navy font-semibold">अंतिम शिल्लक (Closing Balance)</div>
+              <div class="text-base font-bold ${m.netBalance >= 0 ? 'text-emerald-800' : 'text-red-700'} mt-0.5">${formatINR(m.netBalance)}</div>
+              <div class="text-[10px] text-gray-600">UPI: ${formatINR(m.upiTotal)} • Cash: ${formatINR(m.cashTotal)} • Bank: ${formatINR(m.bankTotal)}</div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <h3 class="text-sm font-bold text-navy">१. वर्गणी पावती रजिस्टर (Vargani Receipts — ${vList.length} नोंदी)</h3>
+            <div class="overflow-x-auto border border-gray-200 rounded-xl">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th class="py-2 px-2.5">पावती क्र.</th>
+                    <th class="py-2 px-2.5">दिनांक</th>
+                    <th class="py-2 px-2.5">सदस्याचे नाव</th>
+                    <th class="py-2 px-2.5">मोबाईल</th>
+                    <th class="py-2 px-2.5">माध्यम</th>
+                    <th class="py-2 px-2.5">स्थिती</th>
+                    <th class="py-2 px-2.5">स्वीकारणारे</th>
+                    <th class="py-2 px-2.5 text-right">रक्कम (₹)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                  ${vList.length ? vList.map(v => `
+                    <tr>
+                      <td class="py-1.5 px-2.5 font-mono font-semibold text-navy">${esc(v.receiptNo || '-')}</td>
+                      <td class="py-1.5 px-2.5">${esc(v.date || '-')}</td>
+                      <td class="py-1.5 px-2.5 font-medium">${esc(v.name)}</td>
+                      <td class="py-1.5 px-2.5">${esc(v.mobile || '-')}</td>
+                      <td class="py-1.5 px-2.5">${esc(v.mode || 'Cash')}</td>
+                      <td class="py-1.5 px-2.5">${v.status === 'Paid' ? 'जमा (Paid)' : 'बाकी (Pending)'}</td>
+                      <td class="py-1.5 px-2.5">${esc(v.receiverName || '-')}</td>
+                      <td class="py-1.5 px-2.5 text-right font-bold">${formatINR(getVarganiParts(v).totalAmt)}</td>
+                    </tr>`).join('') : '<tr><td colspan="8" class="py-3 text-center text-gray-400">या संमेलनात अद्याप वर्गणी नोंदी नाहीत.</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <h3 class="text-sm font-bold text-navy">२. देणगी पावती रजिस्टर (Donation Receipts — ${dList.length} नोंदी)</h3>
+            <div class="overflow-x-auto border border-gray-200 rounded-xl">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th class="py-2 px-2.5">पावती क्र.</th>
+                    <th class="py-2 px-2.5">दिनांक</th>
+                    <th class="py-2 px-2.5">देणगीदाराचे नाव</th>
+                    <th class="py-2 px-2.5">हेतू (Purpose)</th>
+                    <th class="py-2 px-2.5">माध्यम</th>
+                    <th class="py-2 px-2.5">स्थिती</th>
+                    <th class="py-2 px-2.5">स्वीकारणारे</th>
+                    <th class="py-2 px-2.5 text-right">रक्कम (₹)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                  ${dList.length ? dList.map(d => `
+                    <tr>
+                      <td class="py-1.5 px-2.5 font-mono font-semibold text-navy">${esc(d.receiptNo || '-')}</td>
+                      <td class="py-1.5 px-2.5">${esc(d.date || '-')}</td>
+                      <td class="py-1.5 px-2.5 font-medium">${esc(d.name)}</td>
+                      <td class="py-1.5 px-2.5">${esc(d.purpose || '-')}</td>
+                      <td class="py-1.5 px-2.5">${esc(d.mode || 'Cash')}</td>
+                      <td class="py-1.5 px-2.5">${d.status === 'Paid' ? 'जमा (Paid)' : 'बाकी (Pending)'}</td>
+                      <td class="py-1.5 px-2.5">${esc(d.receiverName || '-')}</td>
+                      <td class="py-1.5 px-2.5 text-right font-bold">${formatINR(d.amount || 0)}</td>
+                    </tr>`).join('') : '<tr><td colspan="8" class="py-3 text-center text-gray-400">या संमेलनात अद्याप देणगी नोंदी नाहीत.</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <h3 class="text-sm font-bold text-navy">३. खर्च व व्हाउचर रजिस्टर (Expenses & Vouchers — ${eList.length} नोंदी)</h3>
+            <div class="overflow-x-auto border border-gray-200 rounded-xl">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th class="py-2 px-2.5">#</th>
+                    <th class="py-2 px-2.5">खर्चाचा विषय</th>
+                    <th class="py-2 px-2.5">विक्रेता / तपशील</th>
+                    <th class="py-2 px-2.5">व्हाउचर/बिल क्र.</th>
+                    <th class="py-2 px-2.5">माध्यम</th>
+                    <th class="py-2 px-2.5 text-right">अंदाजित (₹)</th>
+                    <th class="py-2 px-2.5 text-right">प्रत्यक्ष खर्च (₹)</th>
+                    <th class="py-2 px-2.5">स्थिती</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                  ${eList.map((e, idx) => `
+                    <tr>
+                      <td class="py-1.5 px-2.5 text-gray-500">${idx + 1}</td>
+                      <td class="py-1.5 px-2.5 font-medium">${esc(e.category)}</td>
+                      <td class="py-1.5 px-2.5">${esc(e.vendor || '-')}</td>
+                      <td class="py-1.5 px-2.5 font-mono">${esc(e.voucherNo || '-')}</td>
+                      <td class="py-1.5 px-2.5">${esc(e.paymentMode || 'Cash')}</td>
+                      <td class="py-1.5 px-2.5 text-right">${formatINR(e.estimated || 0)}</td>
+                      <td class="py-1.5 px-2.5 text-right font-bold text-navy">${formatINR(e.actual || 0)}</td>
+                      <td class="py-1.5 px-2.5">${esc(e.status || 'बाकी')}</td>
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <h3 class="text-sm font-bold text-navy">४. ऑडिट बदल नोंद (Audit Trail / Change Log — ${logs.length} नोंदी)</h3>
+            <div class="overflow-x-auto border border-gray-200 rounded-xl max-h-64 overflow-y-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th class="py-2 px-2.5">दिनांक व वेळ</th>
+                    <th class="py-2 px-2.5">वापरकर्ता (रोल)</th>
+                    <th class="py-2 px-2.5">क्रिया</th>
+                    <th class="py-2 px-2.5">तपशील</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                  ${logs.length ? logs.slice(0, 60).map(l => `
+                    <tr>
+                      <td class="py-1.5 px-2.5 whitespace-nowrap text-gray-600">${esc(l.timestamp)}</td>
+                      <td class="py-1.5 px-2.5 font-medium">${esc(l.actorName)} <span class="text-[10px] text-gray-500">(${esc(l.actorRole)})</span></td>
+                      <td class="py-1.5 px-2.5 font-mono font-bold text-navy">${esc(l.actionType)}</td>
+                      <td class="py-1.5 px-2.5">${esc(l.summary)}</td>
+                    </tr>`).join('') : '<tr><td colspan="4" class="py-3 text-center text-gray-400">या संमेलनासाठी अद्याप बदल लॉग नाही.</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-8 mt-4 border-t border-dashed border-gray-300 text-center text-xs">
+            <div>
+              <div class="h-8"></div>
+              <div class="border-t border-gray-400 pt-1 font-bold text-navy">खजिनदार (Treasurer)</div>
+              <div class="text-[10px] text-gray-500">${esc(getOrgLeadership().treasurerName || '')}</div>
+            </div>
+            <div>
+              <div class="h-8"></div>
+              <div class="border-t border-gray-400 pt-1 font-bold text-navy">सेक्रेटरी (Secretary)</div>
+              <div class="text-[10px] text-gray-500">${esc(getOrgLeadership().secretaryName || '')}</div>
+            </div>
+            <div>
+              <div class="h-8"></div>
+              <div class="border-t border-gray-400 pt-1 font-bold text-navy">अध्यक्ष (President)</div>
+              <div class="text-[10px] text-gray-500">${esc(getOrgLeadership().presidentName || '')}</div>
+            </div>
+            <div>
+              <div class="h-8"></div>
+              <div class="border-t border-gray-400 pt-1 font-bold text-navy">लेखापरीक्षक (Auditor / CA)</div>
+              <div class="text-[10px] text-gray-500">शिक्का व स्वाक्षरी</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function printSingleSammelanAudit(sammelanId) {
+      const sam = state.sammelans.find(s => s.id === sammelanId);
+      if (!sam) return;
+      printMode = 'audit';
+      const printEl = document.getElementById('print-report-container');
+      printEl.innerHTML = buildSammelanAuditReportHTML(sam, true);
+      setTimeout(() => window.print(), 80);
+    }
+
+    function exportSammelanAuditCSV(sammelanId) {
+      const sam = state.sammelans.find(s => s.id === sammelanId);
+      if (!sam) return;
+      const csvEsc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const rows = [
+        ['Trust Name', (state.trustDetails && state.trustDetails.trustNameEnglish) || 'Sindhudurg Mitra Mandal Trust'],
+        ['Trust Reg No', (state.trustDetails && state.trustDetails.regNo) || 'GUJ/23664/AHMEDABAD'],
+        ['Society Reg No', (state.trustDetails && state.trustDetails.societyRegNo) || 'F/23245/Ahmedabad'],
+        ['Sammelan', sam.title],
+        ['Status', sam.status],
+        [],
+        ['Type', 'Receipt/Voucher No', 'Date', 'Party / Category', 'Mobile / Purpose / Vendor', 'Mode', 'Status', 'Receiver', 'Amount (INR)']
+      ];
+      ((sam.registrations && sam.registrations.vargani) || []).forEach(v => {
+        rows.push(['Vargani', v.receiptNo || '', v.date || '', v.name || '', v.mobile || '', v.mode || '', v.status || '', v.receiverName || '', getVarganiParts(v).totalAmt]);
+      });
+      ((sam.registrations && sam.registrations.donations) || []).forEach(d => {
+        rows.push(['Donation', d.receiptNo || '', d.date || '', d.name || '', d.purpose || '', d.mode || '', d.status || '', d.receiverName || '', Number(d.amount) || 0]);
+      });
+      ((sam.budget && sam.budget.expenses) || []).forEach(e => {
+        rows.push(['Expense', e.voucherNo || '', '', e.category || '', e.vendor || '', e.paymentMode || 'Cash', e.status || '', '', -(Number(e.actual) || 0)]);
+      });
+      const csvContent = '\uFEFF' + rows.map(r => r.map(csvEsc).join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const safeName = `Audit_${sam.year}_${sam.editionNo}`.replace(/[^a-zA-Z0-9_-]/g, '_');
+      triggerBlobDownload(blob, `${safeName}.csv`);
+      showToast('✔ ऑडिट CSV फाईल डाउनलोड झाली (Excel मध्ये उघडा)');
+    }
+
+    // ==================== PAGE 6: SAMMELANS ARCHIVE, FUTURE EVENTS & TRUST AUDIT ====================
+    function renderPage6SammelansAndAudit() {
+      ensureMultiSammelanState(state);
+      const td = state.trustDetails || {};
+      const activeId = state.activeSammelanId;
+      if (!selectedAuditSammelanId || !state.sammelans.some(s => s.id === selectedAuditSammelanId)) {
+        selectedAuditSammelanId = activeId;
+      }
+
+      const sortedSammelans = [...state.sammelans].sort((a, b) => (b.year || 0) - (a.year || 0));
+      const cardsHtml = sortedSammelans.map(sam => {
+        const m = computeSammelanMetrics(sam);
+        const isAct = sam.id === activeId;
+        const isSel = sam.id === selectedAuditSammelanId;
+        const statusBadge = sam.status === 'completed'
+          ? '<span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">✔ पूर्ण / Audit Ready</span>'
+          : sam.status === 'upcoming'
+          ? '<span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-amber-100 text-amber-800 border border-amber-200">भविष्यातील (Upcoming)</span>'
+          : '<span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-sky-100 text-sky-800 border border-sky-200">● चालू (Active)</span>';
+
+        return `
+          <div class="ufx-card p-4 bg-white border ${isSel ? 'border-navy ring-2 ring-navy/25' : 'border-gray-200'} transition">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="cursor-pointer flex-1" onclick="selectAuditSammelan('${sam.id}')">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-base sm:text-lg font-bold text-navy hover:underline">${esc(sam.title)}</h3>
+                  ${statusBadge}
+                  ${isAct ? '<span class="px-2 py-0.5 text-[10px] font-bold rounded bg-navy text-white">सध्याचे सक्रिय</span>' : ''}
+                </div>
+                <p class="text-xs text-gray-600 mt-1">📅 ${esc(sam.eventDate)} • 📍 ${esc(sam.venue)} • पावती सिरीज: <span class="font-mono font-semibold">${esc(sam.varganiPrefix)}</span></p>
+                <div class="text-[11px] text-navy font-semibold mt-1.5">👉 पूर्ण ऑडिट-रेडी हिशेब पाहण्यासाठी नावावर क्लिक करा</div>
+              </div>
+              <div class="flex flex-col items-start sm:items-end gap-2">
+                <div class="grid grid-cols-3 gap-2 text-center text-[11px] w-full sm:w-auto">
+                  <div class="px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200">
+                    <div class="text-emerald-700">जमा</div>
+                    <div class="font-bold text-emerald-900">${formatINR(m.totalIncome)}</div>
+                  </div>
+                  <div class="px-2.5 py-1.5 rounded-lg bg-red-50 border border-red-200">
+                    <div class="text-red-700">खर्च</div>
+                    <div class="font-bold text-red-900">${formatINR(m.totalActual)}</div>
+                  </div>
+                  <div class="px-2.5 py-1.5 rounded-lg bg-navy-subtle border border-navy/20">
+                    <div class="text-navy">शिल्लक</div>
+                    <div class="font-bold text-navy">${formatINR(m.netBalance)}</div>
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="selectAuditSammelan('${sam.id}')" class="px-3 py-1 text-xs font-bold text-navy bg-navy-subtle border border-navy/25 rounded-full hover:bg-navy hover:text-white">
+                    📊 ऑडिट हिशेब पहा
+                  </button>
+                  ${!isAct ? `<button type="button" onclick="switchActiveSammelan('${sam.id}')" class="px-3 py-1 text-xs font-semibold text-gray-800 bg-gray-100 border border-gray-300 rounded-full hover:bg-gray-200">या वर्षात काम करा</button>` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const selectedSam = state.sammelans.find(s => s.id === selectedAuditSammelanId) || state.sammelans[0];
+
+      return `
+        <div class="space-y-6">
+          <div class="mod-page-header">
+            <div class="flex items-center gap-3">
+              <span class="mod-icon-badge">📊</span>
+              <div>
+                <h2 class="text-lg sm:text-xl font-bold text-navy">६. सर्व वार्षिक संमेलने व ट्रस्ट ऑडिट केंद्र (Multi-Year Audit Hub)</h2>
+                <p class="text-xs text-gray-600 mt-0.5">कोणत्याही वर्षाच्या संमेलनाच्या नावावर क्लिक करा आणि संपूर्ण ऑडिट-रेडी हिशेब पहा, प्रिंट किंवा Excel डाउनलोड करा.</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${isAdminRole() ? `<button type="button" onclick="openTrustProfileModal()" class="px-3.5 py-2 text-xs font-semibold text-navy bg-white border border-navy/30 rounded-full hover:bg-navy-subtle">🏛️ ट्रस्ट माहिती एडिट</button>` : ''}
+              ${isKhajindarOrAdmin() ? `<button type="button" onclick="openNewSammelanModal()" class="px-4 py-2 text-xs font-bold text-white bg-navy rounded-full hover:bg-navy-light shadow-xs">+ नवीन संमेलन जोडा (२०२८ / पुढे)</button>` : ''}
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl border border-gold/40 bg-amber-50/50 text-xs flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="font-bold text-navy text-sm">${esc(td.trustNameEnglish || 'Sindhudurg Mitra Mandal Trust')}</div>
+              <div class="text-gray-700 mt-0.5">
+                Trust Reg. No.: <strong>${esc(td.regNo || 'GUJ/23664/AHMEDABAD')}</strong> • Society Reg. No.: <strong>${esc(td.societyRegNo || 'F/23245/Ahmedabad')}</strong> (Dt. ${esc(td.societyRegDate || '30/10/2026')})
+                ${td.panNo ? ` • PAN: <strong class="font-mono">${esc(td.panNo)}</strong>` : ''}
+              </div>
+              ${td.bankDetails ? `<div class="text-gray-600 mt-0.5">🏦 बँक: ${esc(td.bankDetails)}</div>` : ''}
+            </div>
+            <div class="text-[11px] font-semibold text-emerald-800 bg-emerald-100/80 border border-emerald-200 px-3 py-1.5 rounded-xl">
+              एकूण संमेलने: ${state.sammelans.length} • ऑडिट लॉग नोंदी: ${(state.auditLogs || []).length}
+            </div>
+          </div>
+
+          <section class="space-y-3">
+            <h3 class="text-sm font-bold text-navy">सर्व वार्षिक संमेलनांची यादी (Past, Current & Future Sammelans):</h3>
+            <div class="space-y-3">${cardsHtml}</div>
+          </section>
+
+          <section id="sammelan-audit-detail-panel" class="space-y-3 pt-2">
+            ${isKhajindarOrAdmin()
+              ? buildSammelanAuditReportHTML(selectedSam, false)
+              : `<div class="p-6 rounded-xl border border-amber-200 bg-amber-50 text-center text-xs text-gray-700">संपूर्ण आर्थिक ऑडिट तपशील पाहण्यासाठी <strong>खजिनदार</strong> किंवा <strong>अध्यक्ष</strong> लॉगिन आवश्यक आहे.</div>`
+            }
+          </section>
+        </div>
+      `;
+    }
+
+    ensureMultiSammelanState(state);
+
+    const _origApplyMergedDriveState = applyMergedDriveState;
+    applyMergedDriveState = function(remoteData) {
+      if (remoteData && Array.isArray(remoteData.sammelans) && remoteData.sammelans.length) {
+        ensureMultiSammelanState(state);
+        const delSet = getDeletedSet(remoteData.deletedIds);
+        state.sammelans = mergeById(remoteData.sammelans, state.sammelans, delSet);
+        if (Array.isArray(remoteData.auditLogs)) {
+          state.auditLogs = mergeById(remoteData.auditLogs, state.auditLogs || [], delSet)
+            .sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+        }
+        if (remoteData.trustDetails) {
+          state.trustDetails = { ...(state.trustDetails || {}), ...remoteData.trustDetails };
+        }
+      }
+      _origApplyMergedDriveState(remoteData);
+      ensureMultiSammelanState(state);
+      syncActiveSammelanBrandingUI();
+    };
+
+    const _origRenderAll = renderAll;
+    renderAll = function() {
+      ensureMultiSammelanState(state);
+      syncActiveSammelanBrandingUI();
+      _origRenderAll();
+    };
+
+
+    // =========================================================================
+    // ============== PROFESSIONAL REGISTERED TRUST SUITE (v8) =================
+    // =========================================================================
+    let page6SubTab = 'sammelans'; // 'sammelans' | 'fy' | 'bankcash' | 'assets' | 'mom' | 'compliance'
+    let selectedFY = '2026-27';
+
+    function getDefaultComplianceReminders() {
+      return [
+        { id: 'CMP_1', title: 'वार्षिक CA ऑडिट व फॉर्म 10B / 10BB (Annual Statutory Audit)', authority: 'Chartered Accountant / Income Tax', dueDate: '30 सप्टेंबर (दरवर्षी)', status: 'बाकी', notes: 'सर्व संमेलन व सामान्य ट्रस्ट पावत्या, व्हाउचर, बँक स्टेटमेंट तयार ठेवणे' },
+        { id: 'CMP_2', title: 'आयकर रिटर्न भरणे (ITR-7 Filing)', authority: 'Income Tax Department', dueDate: '31 ऑक्टोबर (दरवर्षी)', status: 'बाकी', notes: 'ऑडिट अहवालानंतर ITR-7 फाईल करणे' },
+        { id: 'CMP_3', title: 'चॅरिटी कमिशनर वार्षिक हिशेब सादर करणे (Schedule VIII / IX)', authority: 'Charity Commissioner, Ahmedabad (Gujarat)', dueDate: '30 सप्टेंबर (दरवर्षी)', status: 'बाकी', notes: 'GUJ/23664/AHMEDABAD नोंदणीनुसार ऑडिटेड हिशेब जमा करणे' },
+        { id: 'CMP_4', title: 'वार्षिक सर्वसाधारण सभा (AGM) व इतिवृत्त (Minutes)', authority: 'Trustees & Members', dueDate: 'दरवर्षी (संमेलनानंतर / मार्चपूर्वी)', status: 'बाकी', notes: 'वार्षिक हिशेब मंजुरी व पुढील वर्षाचे नियोजन ठराव' },
+        { id: 'CMP_5', title: 'पदाधिकारी बदल अहवाल (Change Report — असल्यास)', authority: 'Deputy Charity Commissioner, Ahmedabad', dueDate: 'बदल झाल्यापासून ९० दिवसांत', status: 'बाकी', notes: 'कमिटी/ट्रस्टी बदलल्यास ठरावासह Change Report सादर करणे' },
+        { id: 'CMP_6', title: '12A / 80G नोंदणी व नूतनीकरण / Form 10BD-10BE', authority: 'Income Tax Portal', dueDate: '31 मे (Form 10BD असल्यास)', status: 'बाकी', notes: '80G मंजूर झाल्यावर देणगीदार यादी Form 10BD अपलोड करणे' }
+      ];
+    }
+
+    function ensureTrustProState(targetState) {
+      if (!targetState || typeof targetState !== 'object') return;
+      if (!Array.isArray(targetState.trustGeneralTx)) targetState.trustGeneralTx = [];
+      if (!Array.isArray(targetState.bankCashLedger)) targetState.bankCashLedger = [];
+      if (!targetState.trustBankConfig || typeof targetState.trustBankConfig !== 'object') {
+        targetState.trustBankConfig = { openingBank: 0, openingCash: 0, bankName: '' };
+      }
+      if (!Array.isArray(targetState.trustAssets)) targetState.trustAssets = [];
+      if (!Array.isArray(targetState.meetingMinutes)) targetState.meetingMinutes = [];
+      if (!Array.isArray(targetState.complianceReminders) || targetState.complianceReminders.length === 0) {
+        targetState.complianceReminders = getDefaultComplianceReminders();
+      }
+    }
+
+    ensureTrustProState(state);
+
+    // Hook into Drive sync & renderAll
+    const _v7ApplyMergedDriveState = applyMergedDriveState;
+    applyMergedDriveState = function(remoteData) {
+      if (remoteData && typeof remoteData === 'object') {
+        ensureTrustProState(state);
+        const delSet = getDeletedSet(remoteData.deletedIds);
+        if (Array.isArray(remoteData.trustGeneralTx)) state.trustGeneralTx = mergeById(remoteData.trustGeneralTx, state.trustGeneralTx, delSet);
+        if (Array.isArray(remoteData.bankCashLedger)) state.bankCashLedger = mergeById(remoteData.bankCashLedger, state.bankCashLedger, delSet);
+        if (remoteData.trustBankConfig) state.trustBankConfig = { ...state.trustBankConfig, ...remoteData.trustBankConfig };
+        if (Array.isArray(remoteData.trustAssets)) state.trustAssets = mergeById(remoteData.trustAssets, state.trustAssets, delSet);
+        if (Array.isArray(remoteData.meetingMinutes)) state.meetingMinutes = mergeById(remoteData.meetingMinutes, state.meetingMinutes, delSet);
+        if (Array.isArray(remoteData.complianceReminders) && remoteData.complianceReminders.length) {
+          state.complianceReminders = mergeById(remoteData.complianceReminders, state.complianceReminders, delSet);
+        }
+      }
+      _v7ApplyMergedDriveState(remoteData);
+      ensureTrustProState(state);
+    };
+
+    // ==================== GENERIC PRO DOCUMENT MODAL (VOUCHER / 80G / THARAV) ====================
+    function openProDocModal(title, innerHtml, pngFileName) {
+      document.getElementById('pro-doc-modal-title').textContent = title;
+      document.getElementById('pro-doc-modal-body').innerHTML = innerHtml;
+      document.getElementById('pro-doc-print-btn').onclick = () => {
+        printMode = 'pro_doc';
+        document.getElementById('print-report-container').innerHTML = `<div class="max-w-2xl mx-auto mt-2">${innerHtml}</div>`;
+        setTimeout(() => window.print(), 80);
+      };
+      document.getElementById('pro-doc-png-btn').onclick = async () => {
+        try {
+          showToast('इमेज तयार होत आहे...');
+          const blob = await renderHtmlToBlob(innerHtml, 680);
+          triggerBlobDownload(blob, `${pngFileName || 'Trust_Document'}.png`);
+          showToast('✔ इमेज (PNG) डाउनलोड झाली');
+        } catch (err) {
+          showToast('इमेज तयार करताना अडचण आली', true);
+        }
+      };
+      const modal = document.getElementById('pro-doc-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeProDocModal() {
+      const modal = document.getElementById('pro-doc-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // ==================== 1. EXPENSE BILL PHOTO UPLOAD & DIGITAL PAYMENT VOUCHER ====================
+    function uploadExpenseBillImage(expenseId, inputEl, isGeneralTx = false) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      if (file.size > 3 * 1024 * 1024) {
+        showToast('कृपया ३ MB पेक्षा लहान बिल फोटो अपलोड करा.', true);
+        inputEl.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const dataUrl = e.target.result || '';
+        if (isGeneralTx) {
+          const tx = (state.trustGeneralTx || []).find(x => x.id === expenseId);
+          if (!tx) return;
+          tx.billImg = dataUrl;
+          tx.updatedAt = Date.now();
+          appendAuditLog('UPLOAD_BILL', 'GeneralTx', `सामान्य खर्च बिल अपलोड: ${tx.title}`);
+        } else {
+          const ex = (state.budget.expenses || []).find(x => x.id === expenseId);
+          if (!ex) return;
+          ex.billImg = dataUrl;
+          ex.updatedAt = Date.now();
+          appendAuditLog('UPLOAD_BILL', 'Expense', `संमेलन खर्च बिल अपलोड: ${ex.category}`);
+        }
+        saveState();
+        renderAll();
+        showToast('✔ खर्चाचे बिल सुरक्षितपणे जोडले गेले!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function buildPaymentVoucherHTML(vData) {
+      const td = state.trustDetails || {};
+      const org = getOrgLeadership();
+      return `
+        <div class="border-2 border-navy rounded-xl p-5 bg-white text-gray-900 relative overflow-hidden">
+          <div class="h-1.5 royal-bar -mx-5 -mt-5 mb-4"></div>
+          <div class="flex items-center gap-3 border-b-2 border-gold/60 pb-3 mb-4">
+            <img src="${OFFICIAL_LOGO_URL}" alt="लोगो" class="w-12 h-12 object-contain shrink-0" />
+            <div class="flex-1">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-bhagwa-dark">OFFICIAL PAYMENT VOUCHER • अधिकृत खर्च व्हाउचर</div>
+              <h2 class="text-base sm:text-lg font-bold text-navy">${esc(td.trustNameEnglish || 'Sindhudurg Mitra Mandal Trust')}</h2>
+              <div class="text-[10px] font-semibold text-gray-700">Trust Reg. No.: ${esc(td.regNo || 'GUJ/23664/AHMEDABAD')} | Society Reg. No.: ${esc(td.societyRegNo || 'F/23245/Ahmedabad')}${td.panNo ? ' | PAN: ' + esc(td.panNo) : ''}</div>
+            </div>
+            <div class="text-right text-xs">
+              <div class="font-mono font-bold text-navy bg-navy-subtle px-2.5 py-1 rounded border border-navy/20">Voucher: ${esc(vData.voucherNo || 'AUTO')}</div>
+              <div class="text-[11px] text-gray-600 mt-1">दिनांक: <strong>${esc(vData.date || new Date().toLocaleDateString('mr-IN'))}</strong></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-xs mb-4 bg-gray-50 p-3 rounded-lg border border-gray-200">
+            <div><span class="text-gray-500 block">पैसे प्राप्तकर्ते (Payee / Vendor):</span><strong class="text-sm text-gray-900">${esc(vData.vendor || '-')}</strong></div>
+            <div><span class="text-gray-500 block">पेमेंट माध्यम (Payment Mode):</span><strong class="text-gray-900">${esc(vData.paymentMode || 'Cash')}</strong></div>
+            <div><span class="text-gray-500 block">संमेलन / विभाग:</span><strong class="text-navy">${esc(vData.contextTitle || getActiveSammelan().title)}</strong></div>
+            <div><span class="text-gray-500 block">स्थिती (Status):</span><strong class="text-emerald-800">${esc(vData.status || 'पूर्ण भरले')}</strong></div>
+          </div>
+
+          <table class="w-full text-xs border-collapse border border-gray-300 mb-4">
+            <thead class="bg-gray-100">
+              <tr>
+                <th class="border border-gray-300 py-2 px-3 text-left">खर्चाचा तपशील (Expense Particulars)</th>
+                <th class="border border-gray-300 py-2 px-3 text-right w-32">रक्कम (₹)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="border border-gray-300 py-2.5 px-3 font-semibold">${esc(vData.category || '-')}</td>
+                <td class="border border-gray-300 py-2.5 px-3 text-right font-bold text-navy">${formatINR(vData.amount || 0)}</td>
+              </tr>
+              ${Number(vData.advance) > 0 ? `
+              <tr>
+                <td class="border border-gray-300 py-2 px-3 text-gray-600">आगाऊ दिलेली रक्कम (Advance Paid)</td>
+                <td class="border border-gray-300 py-2 px-3 text-right text-amber-800">${formatINR(vData.advance)}</td>
+              </tr>` : ''}
+              <tr class="bg-navy-subtle font-bold text-navy text-sm">
+                <td class="border border-gray-300 py-2.5 px-3">एकूण व्हाउचर रक्कम (Total Paid / Payable)</td>
+                <td class="border border-gray-300 py-2.5 px-3 text-right">${formatINR(vData.amount || 0)}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          ${vData.billImg ? `
+          <div class="mb-4 p-2.5 rounded-lg border border-gray-200 bg-gray-50">
+            <div class="text-[11px] font-bold text-navy mb-1.5">📎 संलग्न बिल / पावती प्रत (Attached Bill Proof):</div>
+            <img src="${vData.billImg}" alt="Attached Bill" class="max-h-64 mx-auto rounded border border-gray-300 object-contain" />
+          </div>` : `<div class="mb-4 text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded p-2">टिप: या व्हाउचरला अद्याप बिल फोटो जोडलेला नाही. खर्च तक्त्यातील '📎 बिल' वर क्लिक करून बिल अपलोड करू शकता.</div>`}
+
+          <div class="grid grid-cols-3 gap-4 pt-8 mt-4 border-t border-dashed border-gray-300 text-center text-xs">
+            <div>
+              <div class="h-6"></div>
+              <div class="border-t border-gray-400 pt-1 font-bold text-navy">खजिनदार / तयार करणारे</div>
+              <div class="text-[10px] text-gray-500">${esc(org.treasurerName || '')}</div>
+            </div>
+            <div>
+              <div class="h-6"></div>
+              <div class="border-t border-gray-400 pt-1 font-bold text-navy">अध्यक्ष / सेक्रेटरी मंजुरी</div>
+              <div class="text-[10px] text-gray-500">${esc(org.presidentName || '')}</div>
+            </div>
+            <div>
+              <div class="h-6"></div>
+              <div class="border-t border-gray-400 pt-1 font-bold text-navy">रक्कम घेणाऱ्याची स्वाक्षरी</div>
+              <div class="text-[10px] text-gray-500">Receiver's Signature</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openExpenseVoucherModal(expenseId, isGeneralTx = false) {
+      let vData = null;
+      if (isGeneralTx) {
+        const tx = (state.trustGeneralTx || []).find(x => x.id === expenseId);
+        if (!tx) return;
+        vData = {
+          voucherNo: tx.refNo || `TR-VCH-${tx.id.slice(-4)}`,
+          date: tx.date,
+          vendor: tx.party || '-',
+          paymentMode: tx.mode || 'Cash',
+          contextTitle: `सामान्य ट्रस्ट खर्च (FY ${getFinancialYearFromDate(tx.date)})`,
+          status: 'पूर्ण भरले',
+          category: `${tx.category}: ${tx.title}`,
+          amount: Number(tx.amount) || 0,
+          advance: 0,
+          billImg: tx.billImg || ''
+        };
+      } else {
+        const ex = (state.budget.expenses || []).find(x => x.id === expenseId);
+        if (!ex) return;
+        const sam = getActiveSammelan();
+        vData = {
+          voucherNo: ex.voucherNo || `VCH-${sam.year}-${String(ex.id).slice(-3)}`,
+          date: ex.billDate || new Date().toLocaleDateString('mr-IN'),
+          vendor: ex.vendor || '-',
+          paymentMode: ex.paymentMode || 'Cash',
+          contextTitle: sam.title,
+          status: ex.status || 'बाकी',
+          category: ex.category,
+          amount: Number(ex.actual) || Number(ex.estimated) || 0,
+          advance: Number(ex.advance) || 0,
+          billImg: ex.billImg || ''
+        };
+      }
+      openProDocModal('🧾 अधिकृत पेमेंट व्हाउचर (Payment Voucher)', buildPaymentVoucherHTML(vData), `Voucher_${vData.voucherNo}`);
+    }
+
+    // ==================== 2. 80G CERTIFICATE & FORM 10BE EXPORT ====================
+    function open80GCertificateModal(donationId) {
+      const record = (state.registrations.donations || []).find(x => x.id === donationId);
+      if (!record) return;
+      const td = state.trustDetails || {};
+      const sam = getActiveSammelan();
+      const org = getOrgLeadership();
+
+      const certHtml = `
+        <div class="border-2 border-navy rounded-xl p-5 bg-white text-gray-900 relative overflow-hidden">
+          <div class="h-1.5 royal-bar -mx-5 -mt-5 mb-4"></div>
+          <div class="flex items-center gap-3 border-b-2 border-gold/60 pb-3 mb-4">
+            <img src="${OFFICIAL_LOGO_URL}" alt="लोगो" class="w-14 h-14 object-contain shrink-0" />
+            <div class="flex-1">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-bhagwa-dark">DONATION & SECTION 80G TAX EXEMPTION CERTIFICATE</div>
+              <h2 class="text-lg font-bold text-navy">${esc(td.trustNameEnglish || 'Sindhudurg Mitra Mandal Trust')}</h2>
+              <div class="text-[11px] font-semibold text-gray-700">
+                Trust Reg. No.: ${esc(td.regNo || 'GUJ/23664/AHMEDABAD')} • Society Reg. No.: ${esc(td.societyRegNo || 'F/23245/Ahmedabad')} (Dt. ${esc(td.societyRegDate || '30/10/2026')})
+              </div>
+              <div class="text-[11px] font-bold text-emerald-800 mt-0.5">
+                Trust PAN: ${esc(td.panNo || 'अद्याप प्रविष्ट नाही')} • 12A / 80G Reg. No.: ${esc(td.cert80G || 'अद्याप प्रविष्ट नाही')}
+              </div>
+              ${td.officeAddress ? `<div class="text-[10px] text-gray-600">${esc(td.officeAddress)}</div>` : ''}
+            </div>
+          </div>
+
+          <div class="flex justify-between text-xs bg-navy-subtle px-3 py-2 rounded-lg border border-navy/15 mb-4">
+            <div>प्रमाणपत्र / पावती क्र.: <strong class="font-mono text-navy">${esc(record.receiptNo || '-')}</strong></div>
+            <div>दिनांक: <strong>${esc(record.date || new Date().toLocaleDateString('mr-IN'))}</strong></div>
+          </div>
+
+          <div class="space-y-2.5 text-xs leading-relaxed mb-4">
+            <p>प्रमाणित करण्यात येते की, खालील देणगीदाराकडून <strong>${esc(td.trustNameEnglish || 'Sindhudurg Mitra Mandal Trust')}</strong> ला खालीलप्रमाणे स्वेच्छा देणगी प्राप्त झाली आहे:</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3 rounded-lg bg-gray-50 border border-gray-200">
+              <div><span class="text-gray-500 block">देणगीदाराचे नाव (Donor Name):</span><strong class="text-sm">${esc(record.name)}</strong></div>
+              <div><span class="text-gray-500 block">देणगीदाराचा PAN क्र. (Donor PAN):</span><strong class="font-mono text-navy">${esc(record.donorPan || 'Not Provided')}</strong></div>
+              <div><span class="text-gray-500 block">मोबाईल क्र.:</span><strong>${esc(record.mobile || '-')}</strong></div>
+              <div><span class="text-gray-500 block">पेमेंट माध्यम व स्थिती:</span><strong>${esc(record.mode)} — ${record.status === 'Paid' ? 'प्राप्त (Paid)' : 'बाकी (Pending)'}</strong></div>
+              <div class="sm:col-span-2"><span class="text-gray-500 block">पत्ता (Donor Address):</span><strong>${esc(record.donorAddress || '-')}</strong></div>
+              <div class="sm:col-span-2"><span class="text-gray-500 block">देणगीचा हेतू व संमेलन:</span><strong>${esc(record.purpose)} (${esc(sam.title)})</strong></div>
+            </div>
+            <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+              <span class="font-bold text-emerald-900">प्राप्त देणगी रक्कम (Donation Amount):</span>
+              <span class="text-lg font-bold text-emerald-900">${formatINR(record.amount)}</span>
+            </div>
+            <p class="text-[11px] text-gray-600 italic">
+              * आयकर कायदा कलम 80G अंतर्गत कर सवलत ही ट्रस्टच्या वैध 80G नोंदणी व Form 10BE (Income Tax Portal) च्या अधीन राहील.
+            </p>
+          </div>
+
+          <div class="flex items-end justify-between pt-6 mt-4 border-t border-dashed border-gray-300 text-xs">
+            <div>
+              <div class="text-[11px] text-gray-500">स्वीकारणारे: <strong>${esc(record.receiverName || '-')}</strong></div>
+            </div>
+            <div class="text-right">
+              <div class="h-6"></div>
+              <div class="border-t border-gray-400 pt-1 font-bold text-navy">अधिकृत स्वाक्षरी (अध्यक्ष / खजिनदार)</div>
+              <div class="text-[10px] text-gray-500">${esc(org.presidentName || '')} / ${esc(org.treasurerName || '')}</div>
+            </div>
+          </div>
+        </div>
+      `;
+      openProDocModal('📜 80G देणगी प्रमाणपत्र (80G Certificate)', certHtml, `80G_Cert_${record.receiptNo || 'DON'}`);
+    }
+
+    function exportForm10BECSV(fyStr = 'ALL') {
+      ensureMultiSammelanState(state);
+      const csvEsc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const rows = [
+        ['Form 10BD / 10BE Donor Data Export', (state.trustDetails && state.trustDetails.trustNameEnglish) || 'Sindhudurg Mitra Mandal Trust', 'FY: ' + fyStr],
+        ['Receipt No', 'Date', 'Financial Year', 'Sammelan / Source', 'Donor Name', 'Donor PAN', 'Donor Address', 'Mobile', 'Donation Type / Purpose', 'Mode', 'Amount (INR)']
+      ];
+      (state.sammelans || []).forEach(sam => {
+        ((sam.registrations && sam.registrations.donations) || []).filter(d => d.status === 'Paid').forEach(d => {
+          const fy = getFinancialYearFromDate(d.isoDate || d.date, sam.year);
+          if (fyStr !== 'ALL' && fy !== fyStr) return;
+          rows.push([d.receiptNo || '', d.date || '', fy, sam.title, d.name || '', d.donorPan || '', d.donorAddress || '', d.mobile || '', d.purpose || '', d.mode || '', Number(d.amount) || 0]);
+        });
+      });
+      (state.trustGeneralTx || []).filter(t => t.type === 'income' && String(t.category || '').includes('देणगी')).forEach(t => {
+        const fy = getFinancialYearFromDate(t.date);
+        if (fyStr !== 'ALL' && fy !== fyStr) return;
+        rows.push([t.refNo || '', t.date || '', fy, 'सामान्य ट्रस्ट देणगी', t.party || '', t.pan || '', t.address || '', '', t.title || '', t.mode || '', Number(t.amount) || 0]);
+      });
+      const csvContent = '\uFEFF' + rows.map(r => r.map(csvEsc).join(',')).join('\n');
+      triggerBlobDownload(new Blob([csvContent], { type: 'text/csv;charset=utf-8;' }), `Form_10BE_Donors_${fyStr}.csv`);
+      showToast('✔ Form 10BD / 10BE साठी देणगीदार CSV फाईल डाउनलोड झाली!');
+    }
+
+    // ==================== 3. FINANCIAL YEAR (FY) CONSOLIDATED REPORT ENGINE ====================
+    function getFinancialYearFromDate(dateStr, fallbackYear = 2027) {
+      let y = 0, m = 0;
+      const s = String(dateStr || '').trim();
+      const isoM = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (isoM) {
+        y = parseInt(isoM[1], 10);
+        m = parseInt(isoM[2], 10);
+      } else {
+        const dmy = s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+        if (dmy) {
+          m = parseInt(dmy[2], 10);
+          y = parseInt(dmy[3], 10);
+        }
+      }
+      if (!y) {
+        // Fallback: January sammelan of year Y falls in FY (Y-1)-Y
+        const fyStart = (Number(fallbackYear) || 2027) - 1;
+        return `${fyStart}-${String((fyStart + 1) % 100).padStart(2, '0')}`;
+      }
+      const startYr = m >= 4 ? y : (y - 1);
+      return `${startYr}-${String((startYr + 1) % 100).padStart(2, '0')}`;
+    }
+
+    function getAllAvailableFYs() {
+      const set = new Set(['2026-27', '2027-28', '2028-29']);
+      (state.sammelans || []).forEach(sam => {
+        set.add(getFinancialYearFromDate(sam.eventDateISO, sam.year));
+      });
+      (state.trustGeneralTx || []).forEach(tx => {
+        if (tx.date) set.add(getFinancialYearFromDate(tx.date));
+      });
+      return Array.from(set).sort().reverse();
+    }
+
+    function computeFYConsolidatedData(fy) {
+      let samVargani = 0, samDonations = 0, samOther = 0, samExpenses = 0;
+      let genIncome = 0, genExpenses = 0;
+      const samBreakdown = [];
+
+      (state.sammelans || []).forEach(sam => {
+        const samFY = getFinancialYearFromDate(sam.eventDateISO, sam.year);
+        if (fy !== 'ALL' && samFY !== fy) return;
+        const m = computeSammelanMetrics(sam);
+        samVargani += m.varganiPaid;
+        samDonations += m.donationsPaid;
+        samOther += m.otherDonations;
+        samExpenses += m.totalActual;
+        samBreakdown.push({ id: sam.id, title: sam.title, status: sam.status, income: m.currentYearIncome, expense: m.totalActual, net: m.currentYearIncome - m.totalActual });
+      });
+
+      const genList = (state.trustGeneralTx || []).filter(tx => fy === 'ALL' || getFinancialYearFromDate(tx.date) === fy);
+      genList.forEach(tx => {
+        const amt = Number(tx.amount) || 0;
+        if (tx.type === 'income') genIncome += amt;
+        else genExpenses += amt;
+      });
+
+      const totalIncome = samVargani + samDonations + samOther + genIncome;
+      const totalExpense = samExpenses + genExpenses;
+      const surplus = totalIncome - totalExpense;
+      return { fy, samVargani, samDonations, samOther, samExpenses, genIncome, genExpenses, totalIncome, totalExpense, surplus, samBreakdown, genList };
+    }
+
+    function addTrustGeneralTx() {
+      if (!isKhajindarOrAdmin()) { showToast('फक्त अध्यक्ष किंवा खजिनदार नोंद करू शकतात.', true); return; }
+      const title = requireInput('gtx-title', 'व्यवहाराचा तपशील');
+      if (!title) return;
+      const amount = Math.max(0, Number(document.getElementById('gtx-amount')?.value) || 0);
+      if (amount <= 0) { showToast('कृपया योग्य रक्कम टाका.', true); return; }
+
+      const newTx = {
+        id: uid('GTX'),
+        type: document.getElementById('gtx-type')?.value || 'expense',
+        category: document.getElementById('gtx-cat')?.value || 'कार्यालयीन खर्च',
+        date: document.getElementById('gtx-date')?.value || new Date().toISOString().slice(0, 10),
+        title,
+        party: (document.getElementById('gtx-party')?.value || '').trim(),
+        mode: document.getElementById('gtx-mode')?.value || 'Bank Transfer',
+        refNo: (document.getElementById('gtx-ref')?.value || '').trim(),
+        amount,
+        billImg: '',
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+      };
+      ensureTrustProState(state);
+      state.trustGeneralTx.unshift(newTx);
+      appendAuditLog('CREATE', 'GeneralTx', `सामान्य ट्रस्ट व्यवहार (${newTx.type === 'income' ? 'जमा' : 'खर्च'}): ${title} — ${formatINR(amount)}`);
+      saveState();
+      renderAll();
+      showToast('✔ सामान्य ट्रस्ट व्यवहार नोंदवला गेला');
+    }
+
+    function deleteTrustGeneralTx(id) {
+      if (!isAdminRole()) { showToast('फक्त अध्यक्ष (Admin) व्यवहार हटवू शकतात.', true); return; }
+      openConfirmModal('व्यवहार हटवायचा का?', 'हा सामान्य ट्रस्ट व्यवहार कायमचा काढायचा का?', () => {
+        markDeleted(id);
+        state.trustGeneralTx = (state.trustGeneralTx || []).filter(x => x.id !== id);
+        appendAuditLog('DELETE', 'GeneralTx', `सामान्य ट्रस्ट व्यवहार हटवला: ${id}`);
+        saveState();
+        renderAll();
+        showToast('व्यवहार हटवला गेला');
+      });
+    }
+
+    function printFYConsolidatedReport(fy) {
+      const data = computeFYConsolidatedData(fy);
+      const td = state.trustDetails || {};
+      const org = getOrgLeadership();
+      const repHtml = `
+        <div class="p-2 space-y-4 bg-white text-gray-900">
+          <div class="border-b-2 border-navy pb-3 flex items-center gap-3">
+            <img src="${OFFICIAL_LOGO_URL}" class="w-14 h-14 object-contain" />
+            <div>
+              <div class="text-[10px] font-bold uppercase text-bhagwa-dark">FINANCIAL YEAR CONSOLIDATED INCOME & EXPENDITURE STATEMENT</div>
+              <h1 class="text-lg font-bold text-navy">${esc(td.trustNameEnglish || 'Sindhudurg Mitra Mandal Trust')}</h1>
+              <div class="text-xs text-gray-700">Trust Reg. No.: ${esc(td.regNo || 'GUJ/23664/AHMEDABAD')} | Society Reg. No.: ${esc(td.societyRegNo || 'F/23245/Ahmedabad')}${td.panNo ? ' | PAN: ' + esc(td.panNo) : ''}</div>
+              <div class="text-xs font-bold text-emerald-800 mt-0.5">आर्थिक वर्ष (Financial Year): ${fy === 'ALL' ? 'सर्व आर्थिक वर्षे एकत्रित' : 'FY ' + esc(fy) + ' (1 April – 31 March)'}</div>
+            </div>
+          </div>
+          <table class="w-full text-xs border-collapse border border-gray-300">
+            <thead class="bg-gray-100">
+              <tr><th class="border border-gray-300 py-2 px-3 text-left">विभाग / तपशील (Head of Account)</th><th class="border border-gray-300 py-2 px-3 text-right">जमा (Income ₹)</th><th class="border border-gray-300 py-2 px-3 text-right">खर्च (Expenditure ₹)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="border border-gray-300 py-2 px-3">१. संमेलन वर्गणी संकलन (Sammelan Vargani)</td><td class="border border-gray-300 py-2 px-3 text-right">${formatINR(data.samVargani)}</td><td class="border border-gray-300 py-2 px-3 text-right">—</td></tr>
+              <tr><td class="border border-gray-300 py-2 px-3">२. संमेलन देणगी व प्रायोजकत्व (Sammelan Donations & Other)</td><td class="border border-gray-300 py-2 px-3 text-right">${formatINR(data.samDonations + data.samOther)}</td><td class="border border-gray-300 py-2 px-3 text-right">—</td></tr>
+              <tr><td class="border border-gray-300 py-2 px-3">३. सामान्य ट्रस्ट जमा (बँक व्याज, इतर देणग्या इ.)</td><td class="border border-gray-300 py-2 px-3 text-right">${formatINR(data.genIncome)}</td><td class="border border-gray-300 py-2 px-3 text-right">—</td></tr>
+              <tr><td class="border border-gray-300 py-2 px-3">४. वार्षिक संमेलन प्रत्यक्ष खर्च (Sammelan Expenses)</td><td class="border border-gray-300 py-2 px-3 text-right">—</td><td class="border border-gray-300 py-2 px-3 text-right">${formatINR(data.samExpenses)}</td></tr>
+              <tr><td class="border border-gray-300 py-2 px-3">५. सामान्य ट्रस्ट / कार्यालयीन / ऑडिट खर्च (General Trust Expenses)</td><td class="border border-gray-300 py-2 px-3 text-right">—</td><td class="border border-gray-300 py-2 px-3 text-right">${formatINR(data.genExpenses)}</td></tr>
+              <tr class="bg-navy-subtle font-bold text-navy text-sm">
+                <td class="border border-gray-300 py-2.5 px-3">एकूण बेरीज (Grand Total)</td>
+                <td class="border border-gray-300 py-2.5 px-3 text-right">${formatINR(data.totalIncome)}</td>
+                <td class="border border-gray-300 py-2.5 px-3 text-right">${formatINR(data.totalExpense)}</td>
+              </tr>
+              <tr class="bg-emerald-50 font-bold text-sm">
+                <td colspan="2" class="border border-gray-300 py-2.5 px-3 text-right">${data.surplus >= 0 ? 'निव्वळ शिल्लक (Net Surplus):' : 'निव्वळ तूट (Net Deficit):'}</td>
+                <td class="border border-gray-300 py-2.5 px-3 text-right ${data.surplus >= 0 ? 'text-emerald-800' : 'text-red-700'}">${formatINR(data.surplus)}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="grid grid-cols-4 gap-4 pt-10 text-center text-xs">
+            <div><div class="border-t border-gray-400 pt-1 font-bold">खजिनदार</div><div class="text-[10px]">${esc(org.treasurerName || '')}</div></div>
+            <div><div class="border-t border-gray-400 pt-1 font-bold">सेक्रेटरी</div><div class="text-[10px]">${esc(org.secretaryName || '')}</div></div>
+            <div><div class="border-t border-gray-400 pt-1 font-bold">अध्यक्ष</div><div class="text-[10px]">${esc(org.presidentName || '')}</div></div>
+            <div><div class="border-t border-gray-400 pt-1 font-bold">लेखापरीक्षक (CA)</div><div class="text-[10px]">शिक्का व स्वाक्षरी</div></div>
+          </div>
+        </div>
+      `;
+      printMode = 'pro_doc';
+      document.getElementById('print-report-container').innerHTML = repHtml;
+      setTimeout(() => window.print(), 80);
+    }
+
+    // ==================== 4. BANK VS. CASH-IN-HAND RECONCILIATION ====================
+    function computeBankVsCashSummary() {
+      ensureTrustProState(state);
+      const cfg = state.trustBankConfig || { openingBank: 0, openingCash: 0 };
+      let bankIncome = 0, cashIncome = 0, bankExpense = 0, cashExpense = 0;
+
+      (state.sammelans || []).forEach(sam => {
+        const reg = sam.registrations || {};
+        (reg.vargani || []).filter(v => v.status === 'Paid').forEach(v => {
+          const a = getVarganiParts(v).totalAmt;
+          if (String(v.mode || 'Cash').toLowerCase() === 'cash') cashIncome += a;
+          else bankIncome += a;
+        });
+        (reg.donations || []).filter(d => d.status === 'Paid').forEach(d => {
+          const a = Number(d.amount) || 0;
+          if (String(d.mode || 'Cash').toLowerCase() === 'cash') cashIncome += a;
+          else bankIncome += a;
+        });
+        ((sam.budget && sam.budget.expenses) || []).forEach(e => {
+          const a = Number(e.actual) || 0;
+          if (a <= 0) return;
+          if (String(e.paymentMode || 'Cash').toLowerCase() === 'cash') cashExpense += a;
+          else bankExpense += a;
+        });
+      });
+
+      (state.trustGeneralTx || []).forEach(tx => {
+        const a = Number(tx.amount) || 0;
+        const isCash = String(tx.mode || 'Cash').toLowerCase() === 'cash';
+        if (tx.type === 'income') {
+          if (isCash) cashIncome += a; else bankIncome += a;
+        } else {
+          if (isCash) cashExpense += a; else bankExpense += a;
+        }
+      });
+
+      let cashDepositedToBank = 0, cashWithdrawnFromBank = 0, bankInterest = 0, bankCharges = 0;
+      (state.bankCashLedger || []).forEach(entry => {
+        const a = Number(entry.amount) || 0;
+        if (entry.entryType === 'deposit_to_bank') cashDepositedToBank += a;
+        else if (entry.entryType === 'withdraw_to_cash') cashWithdrawnFromBank += a;
+        else if (entry.entryType === 'bank_interest') bankInterest += a;
+        else if (entry.entryType === 'bank_charges') bankCharges += a;
+      });
+
+      const openingBank = Number(cfg.openingBank) || 0;
+      const openingCash = Number(cfg.openingCash) || 0;
+      const currentBankBalance = openingBank + bankIncome + cashDepositedToBank + bankInterest - bankExpense - cashWithdrawnFromBank - bankCharges;
+      const currentCashBalance = openingCash + cashIncome + cashWithdrawnFromBank - cashExpense - cashDepositedToBank;
+
+      return {
+        openingBank, openingCash, bankIncome, cashIncome, bankExpense, cashExpense,
+        cashDepositedToBank, cashWithdrawnFromBank, bankInterest, bankCharges,
+        currentBankBalance, currentCashBalance,
+        totalLiquidFunds: currentBankBalance + currentCashBalance
+      };
+    }
+
+    function updateTrustOpeningBalances() {
+      if (!isKhajindarOrAdmin()) return;
+      ensureTrustProState(state);
+      state.trustBankConfig.openingBank = Number(document.getElementById('bc-open-bank')?.value) || 0;
+      state.trustBankConfig.openingCash = Number(document.getElementById('bc-open-cash')?.value) || 0;
+      appendAuditLog('UPDATE', 'BankCash', `आरंभिक शिल्लक अपडेट: बँक ${formatINR(state.trustBankConfig.openingBank)}, रोख ${formatINR(state.trustBankConfig.openingCash)}`);
+      saveState();
+      renderAll();
+      showToast('✔ आरंभिक बँक व रोख शिल्लक सेव्ह झाली');
+    }
+
+    function addBankCashEntry() {
+      if (!isKhajindarOrAdmin()) { showToast('फक्त अध्यक्ष किंवा खजिनदार नोंद करू शकतात.', true); return; }
+      const amount = Math.max(0, Number(document.getElementById('bc-amount')?.value) || 0);
+      if (amount <= 0) { showToast('कृपया योग्य रक्कम टाका.', true); return; }
+      const entry = {
+        id: uid('BCL'),
+        entryType: document.getElementById('bc-type')?.value || 'deposit_to_bank',
+        date: document.getElementById('bc-date')?.value || new Date().toISOString().slice(0, 10),
+        amount,
+        refNo: (document.getElementById('bc-ref')?.value || '').trim(),
+        notes: (document.getElementById('bc-notes')?.value || '').trim(),
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+      };
+      ensureTrustProState(state);
+      state.bankCashLedger.unshift(entry);
+      appendAuditLog('CREATE', 'BankCash', `बँक-रोकड व्यवहार (${entry.entryType}): ${formatINR(amount)}`);
+      saveState();
+      renderAll();
+      showToast('✔ बँक / रोकड नोंद सेव्ह झाली');
+    }
+
+    function deleteBankCashEntry(id) {
+      if (!isAdminRole()) { showToast('फक्त अध्यक्ष (Admin) नोंद हटवू शकतात.', true); return; }
+      markDeleted(id);
+      state.bankCashLedger = (state.bankCashLedger || []).filter(x => x.id !== id);
+      appendAuditLog('DELETE', 'BankCash', `बँक-रोकड नोंद हटवली: ${id}`);
+      saveState();
+      renderAll();
+      showToast('नोंद हटवली गेली');
+    }
+
+    // ==================== 5. TRUST ASSETS & INVENTORY REGISTER ====================
+    function addTrustAsset() {
+      if (!isKhajindarOrAdmin()) { showToast('फक्त अध्यक्ष किंवा खजिनदार मालमत्ता जोडू शकतात.', true); return; }
+      const name = requireInput('ast-name', 'वस्तूचे नाव');
+      if (!name) return;
+      const item = {
+        id: uid('AST'),
+        name,
+        category: document.getElementById('ast-cat')?.value || 'कार्यक्रम साहित्य',
+        qty: Math.max(1, Number(document.getElementById('ast-qty')?.value) || 1),
+        purchaseDate: document.getElementById('ast-date')?.value || new Date().toISOString().slice(0, 10),
+        value: Math.max(0, Number(document.getElementById('ast-val')?.value) || 0),
+        custodian: (document.getElementById('ast-cust')?.value || '').trim(),
+        location: (document.getElementById('ast-loc')?.value || '').trim(),
+        condition: document.getElementById('ast-cond')?.value || 'चांगली स्थिती',
+        updatedAt: Date.now()
+      };
+      ensureTrustProState(state);
+      state.trustAssets.unshift(item);
+      appendAuditLog('CREATE', 'Assets', `मालमत्ता जोडली: ${name} (Qty: ${item.qty}, मूल्य: ${formatINR(item.value)})`);
+      saveState();
+      renderAll();
+      showToast('✔ ट्रस्ट मालमत्ता नोंदवहीत जोडली गेली');
+    }
+
+    function deleteTrustAsset(id) {
+      if (!isAdminRole()) { showToast('फक्त अध्यक्ष (Admin) मालमत्ता हटवू शकतात.', true); return; }
+      markDeleted(id);
+      state.trustAssets = (state.trustAssets || []).filter(x => x.id !== id);
+      appendAuditLog('DELETE', 'Assets', `मालमत्ता नोंद हटवली: ${id}`);
+      saveState();
+      renderAll();
+      showToast('मालमत्ता नोंद हटवली');
+    }
+
+    // ==================== 6. MEETING MINUTES & THARAV NONDVAHI ====================
+    function addMeetingMinute() {
+      if (!isKhajindarOrAdmin()) { showToast('फक्त अध्यक्ष किंवा खजिनदार ठराव नोंदवू शकतात.', true); return; }
+      const title = requireInput('mom-title', 'ठरावाचा विषय');
+      if (!title) return;
+      const details = requireInput('mom-details', 'ठरावाचा सविस्तर मजकूर');
+      if (!details) return;
+      const count = (state.meetingMinutes || []).length + 1;
+      const mom = {
+        id: uid('MOM'),
+        resolutionNo: (document.getElementById('mom-resno')?.value || '').trim() || `THARAV-${new Date().getFullYear()}-${String(count).padStart(2, '0')}`,
+        meetingType: document.getElementById('mom-type')?.value || 'कार्यकारिणी सभा (Committee Meeting)',
+        date: document.getElementById('mom-date')?.value || new Date().toISOString().slice(0, 10),
+        venue: (document.getElementById('mom-venue')?.value || '').trim() || 'अहमदाबाद',
+        attendees: (document.getElementById('mom-attendees')?.value || '').trim(),
+        title,
+        details,
+        status: document.getElementById('mom-status')?.value || 'मंजूर (Approved)',
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+      };
+      ensureTrustProState(state);
+      state.meetingMinutes.unshift(mom);
+      appendAuditLog('CREATE', 'MOM', `नवीन ठराव नोंदवला (${mom.resolutionNo}): ${title}`);
+      saveState();
+      renderAll();
+      showToast('✔ सभा इतिवृत्त व ठराव सेव्ह झाला');
+    }
+
+    function deleteMeetingMinute(id) {
+      if (!isAdminRole()) { showToast('फक्त अध्यक्ष (Admin) ठराव हटवू शकतात.', true); return; }
+      markDeleted(id);
+      state.meetingMinutes = (state.meetingMinutes || []).filter(x => x.id !== id);
+      appendAuditLog('DELETE', 'MOM', `ठराव हटवला: ${id}`);
+      saveState();
+      renderAll();
+      showToast('ठराव हटवला गेला');
+    }
+
+    function openTharavPrintModal(id) {
+      const mom = (state.meetingMinutes || []).find(x => x.id === id);
+      if (!mom) return;
+      const td = state.trustDetails || {};
+      const org = getOrgLeadership();
+      const tharavHtml = `
+        <div class="border-2 border-navy rounded-xl p-6 bg-white text-gray-900">
+          <div class="flex items-center gap-3 border-b-2 border-navy pb-3 mb-4">
+            <img src="${OFFICIAL_LOGO_URL}" class="w-14 h-14 object-contain" />
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-bhagwa-dark">CERTIFIED TRUE COPY OF RESOLUTION • अधिकृत ठराव प्रत</div>
+              <h2 class="text-lg font-bold text-navy">${esc(td.trustNameEnglish || 'Sindhudurg Mitra Mandal Trust')}</h2>
+              <div class="text-[11px] text-gray-700">Trust Reg. No.: ${esc(td.regNo || 'GUJ/23664/AHMEDABAD')} • Society Reg. No.: ${esc(td.societyRegNo || 'F/23245/Ahmedabad')}</div>
+            </div>
+          </div>
+          <div class="flex justify-between text-xs bg-navy-subtle px-3 py-2 rounded border border-navy/15 mb-4">
+            <div>ठराव क्र.: <strong class="font-mono text-navy">${esc(mom.resolutionNo)}</strong></div>
+            <div>सभा दिनांक: <strong>${esc(mom.date)}</strong></div>
+          </div>
+          <div class="space-y-3 text-xs leading-relaxed">
+            <div><strong>सभेचा प्रकार:</strong> ${esc(mom.meetingType)} • <strong>स्थळ:</strong> ${esc(mom.venue)}</div>
+            <div><strong>विषय:</strong> <span class="text-sm font-bold text-navy">${esc(mom.title)}</span></div>
+            <div class="p-3.5 rounded-lg bg-gray-50 border border-gray-200 whitespace-pre-line">${esc(mom.details)}</div>
+            ${mom.attendees ? `<div><strong>उपस्थित पदाधिकारी / सदस्य:</strong> ${esc(mom.attendees)}</div>` : ''}
+            <div><strong>ठराव स्थिती:</strong> <span class="font-bold text-emerald-800">${esc(mom.status)}</span></div>
+          </div>
+          <div class="grid grid-cols-3 gap-4 pt-10 mt-6 border-t border-dashed border-gray-300 text-center text-xs">
+            <div><div class="border-t border-gray-400 pt-1 font-bold text-navy">सेक्रेटरी (Secretary)</div><div class="text-[10px]">${esc(org.secretaryName || '')}</div></div>
+            <div><div class="border-t border-gray-400 pt-1 font-bold text-navy">खजिनदार (Treasurer)</div><div class="text-[10px]">${esc(org.treasurerName || '')}</div></div>
+            <div><div class="border-t border-gray-400 pt-1 font-bold text-navy">अध्यक्ष (President)</div><div class="text-[10px]">${esc(org.presidentName || '')}</div></div>
+          </div>
+        </div>
+      `;
+      openProDocModal(`📜 अधिकृत ठराव प्रत (${mom.resolutionNo})`, tharavHtml, `Tharav_${mom.resolutionNo}`);
+    }
+
+    // ==================== 7. ANNUAL COMPLIANCE & AUDIT REMINDERS ====================
+    function updateComplianceStatus(id, statusVal) {
+      ensureTrustProState(state);
+      const item = state.complianceReminders.find(x => x.id === id);
+      if (!item) return;
+      item.status = statusVal;
+      item.updatedAt = Date.now();
+      appendAuditLog('UPDATE', 'Compliance', `कायदेशीर स्मरणपत्र स्थिती (${item.title}): ${statusVal}`);
+      saveState();
+      renderAll();
+    }
+
+    function addComplianceReminder() {
+      if (!isKhajindarOrAdmin()) return;
+      const title = requireInput('cmp-title', 'कार्याचा विषय');
+      if (!title) return;
+      ensureTrustProState(state);
+      state.complianceReminders.push({
+        id: uid('CMP'),
+        title,
+        authority: (document.getElementById('cmp-auth')?.value || '').trim() || 'Trust Compliance',
+        dueDate: (document.getElementById('cmp-due')?.value || '').trim() || '-',
+        status: 'बाकी',
+        notes: (document.getElementById('cmp-notes')?.value || '').trim(),
+        updatedAt: Date.now()
+      });
+      saveState();
+      renderAll();
+      showToast('✔ नवीन स्मरणपत्र जोडले गेले');
+    }
+
+    function deleteComplianceReminder(id) {
+      if (!isAdminRole()) return;
+      markDeleted(id);
+      state.complianceReminders = (state.complianceReminders || []).filter(x => x.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    // ==================== OVERRIDE PAGE 6 WITH FULL 6-TAB TRUST PRO & AUDIT HUB ====================
+    const _v7RenderPage6SammelansOnly = renderPage6SammelansAndAudit;
+
+    function setPage6SubTab(tabKey) {
+      page6SubTab = tabKey;
+      renderAll();
+    }
+
+    function renderPage6FYTab() {
+      const fys = getAllAvailableFYs();
+      if (selectedFY !== 'ALL' && !fys.includes(selectedFY)) selectedFY = fys[0] || '2026-27';
+      const data = computeFYConsolidatedData(selectedFY);
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-xl bg-navy-subtle/70 border border-navy/20">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <strong class="text-navy">आर्थिक वर्ष निवडा (Financial Year):</strong>
+              <select onchange="selectedFY=this.value; renderAll();" class="px-3 py-1.5 bg-white border border-gray-300 rounded-lg font-bold text-navy">
+                ${fys.map(f => `<option value="${f}" ${selectedFY === f ? 'selected' : ''}>FY ${f} (1 Apr – 31 Mar)</option>`).join('')}
+                <option value="ALL" ${selectedFY === 'ALL' ? 'selected' : ''}>सर्व आर्थिक वर्षे एकत्रित (All FYs)</option>
+              </select>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="printFYConsolidatedReport('${selectedFY}')" class="px-3.5 py-1.5 text-xs font-bold text-white bg-navy rounded-full hover:bg-navy-light">
+                🖨️ FY ऑडिट अहवाल प्रिंट / PDF
+              </button>
+              <button type="button" onclick="exportForm10BECSV('${selectedFY}')" class="px-3.5 py-1.5 text-xs font-bold text-emerald-900 bg-emerald-100 border border-emerald-300 rounded-full hover:bg-emerald-200">
+                ⬇ Form 10BD/10BE (80G) CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+            <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+              <div class="text-emerald-800 font-semibold">एकूण FY उत्पन्न (Total Income)</div>
+              <div class="text-lg font-bold text-emerald-900 mt-0.5">${formatINR(data.totalIncome)}</div>
+              <div class="text-[10px] text-emerald-700">संमेलन: ${formatINR(data.samVargani + data.samDonations + data.samOther)} • सामान्य: ${formatINR(data.genIncome)}</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-red-50 border border-red-200">
+              <div class="text-red-800 font-semibold">एकूण FY खर्च (Total Expense)</div>
+              <div class="text-lg font-bold text-red-900 mt-0.5">${formatINR(data.totalExpense)}</div>
+              <div class="text-[10px] text-red-700">संमेलन: ${formatINR(data.samExpenses)} • सामान्य: ${formatINR(data.genExpenses)}</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-navy-subtle border border-navy/20">
+              <div class="text-navy font-semibold">FY निव्वळ शिल्लक / तूट</div>
+              <div class="text-lg font-bold ${data.surplus >= 0 ? 'text-emerald-800' : 'text-red-700'} mt-0.5">${formatINR(data.surplus)}</div>
+              <div class="text-[10px] text-gray-600">CA Audit Surplus / Deficit</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+              <div class="text-amber-900 font-semibold">या FY मधील संमेलने</div>
+              <div class="text-lg font-bold text-amber-950 mt-0.5">${data.samBreakdown.length} संमेलन</div>
+              <div class="text-[10px] text-amber-800">सामान्य व्यवहार: ${data.genList.length} नोंदी</div>
+            </div>
+          </div>
+
+          <!-- Add General Non-Sammelan Trust Transaction -->
+          <div class="p-4 rounded-xl border border-gray-200 bg-gray-50 space-y-2.5">
+            <h3 class="text-sm font-bold text-navy">+ संमेलनाशिवाय सामान्य ट्रस्ट जमा / खर्च जोडा (Non-Sammelan Trust Entry)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+              <select id="gtx-type" class="px-2.5 py-2 bg-white border border-gray-300 rounded-lg font-semibold">
+                <option value="expense">🔴 सामान्य ट्रस्ट खर्च (Expense)</option>
+                <option value="income">🟢 सामान्य ट्रस्ट जमा (Income)</option>
+              </select>
+              <select id="gtx-cat" class="px-2.5 py-2 bg-white border border-gray-300 rounded-lg">
+                <option value="कार्यालयीन / स्टेशनरी खर्च">कार्यालयीन / स्टेशनरी खर्च</option>
+                <option value="CA ऑडिट / कायदेशीर शुल्क">CA ऑडिट / कायदेशीर शुल्क</option>
+                <option value="बँक व्याज (Bank Interest)">बँक व्याज (Bank Interest)</option>
+                <option value="सामान्य ट्रस्ट देणगी">सामान्य ट्रस्ट देणगी</option>
+                <option value="सामाजिक उपक्रम / मदत">सामाजिक उपक्रम / मदत</option>
+                <option value="इतर ट्रस्ट व्यवहार">इतर ट्रस्ट व्यवहार</option>
+              </select>
+              <input id="gtx-date" type="date" value="${new Date().toISOString().slice(0, 10)}" class="px-2.5 py-2 bg-white border border-gray-300 rounded-lg" />
+              <input id="gtx-amount" type="number" min="0" placeholder="रक्कम (₹) *" class="px-2.5 py-2 bg-white border border-gray-300 rounded-lg" />
+              <input id="gtx-title" type="text" placeholder="तपशील (उदा. CA ऑडिट फी / बँक व्याज) *" class="sm:col-span-2 px-2.5 py-2 bg-white border border-gray-300 rounded-lg" />
+              <input id="gtx-party" type="text" placeholder="व्यक्ती / बँक / संस्था नाव" class="px-2.5 py-2 bg-white border border-gray-300 rounded-lg" />
+              <div class="flex gap-1.5">
+                <select id="gtx-mode" class="w-1/2 px-2 py-2 bg-white border border-gray-300 rounded-lg">
+                  <option value="Bank Transfer">Bank</option>
+                  <option value="UPI">UPI</option>
+                  <option value="Cash">Cash</option>
+                  <option value="Cheque">Cheque</option>
+                </select>
+                <input id="gtx-ref" type="text" placeholder="Ref/बिल क्र." class="w-1/2 px-2 py-2 bg-white border border-gray-300 rounded-lg font-mono" />
+              </div>
+              <button type="button" onclick="addTrustGeneralTx()" class="sm:col-span-2 lg:col-span-4 py-2 text-xs font-bold text-white bg-navy rounded-full hover:bg-navy-light">
+                + सामान्य ट्रस्ट व्यवहार सेव्ह करा
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto border border-gray-200 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-gray-50 border-b border-gray-200">
+                <tr>
+                  <th class="py-2 px-2.5">दिनांक</th>
+                  <th class="py-2 px-2.5">प्रकार</th>
+                  <th class="py-2 px-2.5">विभाग व तपशील</th>
+                  <th class="py-2 px-2.5">पार्टी / रेफरन्स</th>
+                  <th class="py-2 px-2.5">माध्यम</th>
+                  <th class="py-2 px-2.5 text-right">रक्कम (₹)</th>
+                  <th class="py-2 px-2.5 text-right">बिल / व्हाउचर</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                ${data.genList.length ? data.genList.map(tx => `
+                  <tr>
+                    <td class="py-2 px-2.5 whitespace-nowrap">${esc(tx.date)}</td>
+                    <td class="py-2 px-2.5"><span class="px-2 py-0.5 rounded font-bold ${tx.type === 'income' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">${tx.type === 'income' ? 'जमा' : 'खर्च'}</span></td>
+                    <td class="py-2 px-2.5"><div class="font-semibold">${esc(tx.title)}</div><div class="text-[10px] text-gray-500">${esc(tx.category)}</div></td>
+                    <td class="py-2 px-2.5">${esc(tx.party || '-')} ${tx.refNo ? `<span class="font-mono text-[10px] text-navy">(${esc(tx.refNo)})</span>` : ''}</td>
+                    <td class="py-2 px-2.5">${esc(tx.mode)}</td>
+                    <td class="py-2 px-2.5 text-right font-bold ${tx.type === 'income' ? 'text-emerald-700' : 'text-red-700'}">${formatINR(tx.amount)}</td>
+                    <td class="py-2 px-2.5 text-right whitespace-nowrap space-x-1">
+                      ${tx.type === 'expense' ? `
+                        <label class="inline-block cursor-pointer px-2 py-0.5 text-[11px] rounded border ${tx.billImg ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-gray-50 text-gray-700 border-gray-300'}">
+                          ${tx.billImg ? '📎 ✔' : '📎 बिल'}
+                          <input type="file" accept="image/*" class="hidden" onchange="uploadExpenseBillImage('${tx.id}', this, true)" />
+                        </label>
+                        <button type="button" onclick="openExpenseVoucherModal('${tx.id}', true)" class="px-2 py-0.5 text-[11px] font-semibold text-navy bg-navy-subtle border border-navy/20 rounded">🧾 व्हाउचर</button>
+                      ` : ''}
+                      ${isAdminRole() ? `<button type="button" onclick="deleteTrustGeneralTx('${tx.id}')" class="text-red-600 px-1">✕</button>` : ''}
+                    </td>
+                  </tr>`).join('') : '<tr><td colspan="7" class="py-4 text-center text-gray-400">या आर्थिक वर्षात अद्याप सामान्य ट्रस्ट व्यवहार नाहीत.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPage6BankCashTab() {
+      const bc = computeBankVsCashSummary();
+      const typeLabels = {
+        deposit_to_bank: '🏦 रोख बँकेत भरले (Cash → Bank)',
+        withdraw_to_cash: '💵 बँकेतून रोख काढले (Bank → Cash)',
+        bank_interest: '📈 बँक व्याज जमा (Bank Interest)',
+        bank_charges: '📉 बँक शुल्क वजा (Bank Charges)'
+      };
+      return `
+        <div class="space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div class="p-4 rounded-xl bg-indigo-50 border-2 border-indigo-200">
+              <div class="text-indigo-900 font-bold">🏦 सध्याची बँक शिल्लक (Current Bank Balance)</div>
+              <div class="text-2xl font-bold text-indigo-950 mt-1">${formatINR(bc.currentBankBalance)}</div>
+              <div class="text-[11px] text-indigo-700 mt-1">UPI/बँक जमा: ${formatINR(bc.bankIncome)} • बँक जमा रोख: ${formatINR(bc.cashDepositedToBank)} • बँक खर्च: ${formatINR(bc.bankExpense)}</div>
+            </div>
+            <div class="p-4 rounded-xl bg-amber-50 border-2 border-amber-200">
+              <div class="text-amber-900 font-bold">💵 सध्याची हातातील रोकड (Cash-in-Hand)</div>
+              <div class="text-2xl font-bold text-amber-950 mt-1">${formatINR(bc.currentCashBalance)}</div>
+              <div class="text-[11px] text-amber-800 mt-1">रोख जमा: ${formatINR(bc.cashIncome)} • रोख खर्च: ${formatINR(bc.cashExpense)} • बँकेत भरले: ${formatINR(bc.cashDepositedToBank)}</div>
+            </div>
+            <div class="p-4 rounded-xl bg-emerald-50 border-2 border-emerald-200">
+              <div class="text-emerald-900 font-bold">💰 एकूण उपलब्ध ट्रस्ट निधी (Bank + Cash)</div>
+              <div class="text-2xl font-bold text-emerald-900 mt-1">${formatINR(bc.totalLiquidFunds)}</div>
+              <div class="text-[11px] text-emerald-700 mt-1">बँक व्याज: ${formatINR(bc.bankInterest)} • बँक शुल्क: ${formatINR(bc.bankCharges)}</div>
+            </div>
+          </div>
+
+          <!-- Opening Bank & Cash Setup -->
+          <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/40 flex flex-wrap items-end gap-3 text-xs">
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">आरंभिक बँक शिल्लक (Opening Bank ₹)</label>
+              <input id="bc-open-bank" type="number" value="${bc.openingBank}" class="px-3 py-1.5 bg-white border border-gray-300 rounded-lg font-bold w-40" />
+            </div>
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">आरंभिक रोख शिल्लक (Opening Cash ₹)</label>
+              <input id="bc-open-cash" type="number" value="${bc.openingCash}" class="px-3 py-1.5 bg-white border border-gray-300 rounded-lg font-bold w-40" />
+            </div>
+            <button type="button" onclick="updateTrustOpeningBalances()" class="px-4 py-2 text-xs font-bold text-white bg-navy rounded-full hover:bg-navy-light">
+              ✔ आरंभिक शिल्लक अपडेट करा
+            </button>
+          </div>
+
+          <!-- Add Bank <-> Cash Entry -->
+          <div class="p-4 rounded-xl border border-gray-200 bg-gray-50 space-y-2.5 text-xs">
+            <h3 class="text-sm font-bold text-navy">+ बँक-रोकड व्यवहार जोडा (Cash Deposit / Withdrawal / Bank Interest)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+              <select id="bc-type" class="lg:col-span-2 px-2.5 py-2 bg-white border border-gray-300 rounded-lg font-semibold">
+                <option value="deposit_to_bank">🏦 रोख बँकेत भरले (Cash → Bank)</option>
+                <option value="withdraw_to_cash">💵 बँकेतून रोख काढले (Bank → Cash)</option>
+                <option value="bank_interest">📈 बँक व्याज जमा (Bank Interest)</option>
+                <option value="bank_charges">📉 बँक शुल्क वजा (Bank Charges)</option>
+              </select>
+              <input id="bc-date" type="date" value="${new Date().toISOString().slice(0, 10)}" class="px-2.5 py-2 bg-white border border-gray-300 rounded-lg" />
+              <input id="bc-amount" type="number" min="0" placeholder="रक्कम (₹) *" class="px-2.5 py-2 bg-white border border-gray-300 rounded-lg" />
+              <input id="bc-ref" type="text" placeholder="स्लिप / UTR क्र." class="px-2.5 py-2 bg-white border border-gray-300 rounded-lg font-mono" />
+              <input id="bc-notes" type="text" placeholder="शेरा / तपशील (उदा. खजिनदारांनी बँकेत रोख जमा केली)" class="sm:col-span-2 lg:col-span-4 px-2.5 py-2 bg-white border border-gray-300 rounded-lg" />
+              <button type="button" onclick="addBankCashEntry()" class="py-2 font-bold text-white bg-navy rounded-full hover:bg-navy-light">+ नोंद सेव्ह करा</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto border border-gray-200 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-gray-50 border-b border-gray-200">
+                <tr><th class="py-2 px-2.5">दिनांक</th><th class="py-2 px-2.5">व्यवहार प्रकार</th><th class="py-2 px-2.5">स्लिप / Ref</th><th class="py-2 px-2.5">शेरा</th><th class="py-2 px-2.5 text-right">रक्कम (₹)</th><th class="py-2 px-2"></th></tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                ${(state.bankCashLedger || []).length ? state.bankCashLedger.map(e => `
+                  <tr>
+                    <td class="py-2 px-2.5">${esc(e.date)}</td>
+                    <td class="py-2 px-2.5 font-semibold">${typeLabels[e.entryType] || esc(e.entryType)}</td>
+                    <td class="py-2 px-2.5 font-mono">${esc(e.refNo || '-')}</td>
+                    <td class="py-2 px-2.5">${esc(e.notes || '-')}</td>
+                    <td class="py-2 px-2.5 text-right font-bold text-navy">${formatINR(e.amount)}</td>
+                    <td class="py-2 px-2 text-right">${isAdminRole() ? `<button type="button" onclick="deleteBankCashEntry('${e.id}')" class="text-red-600">✕</button>` : ''}</td>
+                  </tr>`).join('') : '<tr><td colspan="6" class="py-4 text-center text-gray-400">अद्याप कोणतीही बँक-रोकड हस्तांतरण नोंद नाही.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPage6AssetsTab() {
+      const assets = state.trustAssets || [];
+      const totalVal = assets.reduce((s, a) => s + (Number(a.value) || 0), 0);
+      return `
+        <div class="space-y-5">
+          <div class="p-4 rounded-xl bg-navy-subtle/70 border border-navy/20 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div><strong class="text-sm text-navy">📦 ट्रस्ट मालमत्ता व साहित्य नोंदवही (Assets & Inventory Register)</strong><div class="text-gray-600">ट्रस्टच्या मालकीच्या कायमस्वरूपी वस्तू, खरेदी मूल्य व ताब्याचा तपशील.</div></div>
+            <div class="text-right"><div class="text-gray-600">एकूण मालमत्ता मूल्य</div><div class="text-lg font-bold text-navy">${formatINR(totalVal)} (${assets.length} वस्तू)</div></div>
+          </div>
+
+          <div class="p-4 rounded-xl border border-gray-200 bg-gray-50 space-y-2.5 text-xs">
+            <h3 class="text-sm font-bold text-navy">+ नवीन ट्रस्ट मालमत्ता / साहित्य जोडा</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+              <input id="ast-name" type="text" placeholder="वस्तूचे नाव (उदा. स्टेज बॅनर / माईक सेट) *" class="px-2.5 py-2 bg-white border border-gray-300 rounded-lg" />
+              <select id="ast-cat" class="px-2.5 py-2 bg-white border border-gray-300 rounded-lg">
+                <option value="कार्यक्रम साहित्य">कार्यक्रम साहित्य</option>
+                <option value="फर्निचर व भांडी">फर्निचर व भांडी</option>
+                <option value="इलेक्ट्रॉनिक / साउंड">इलेक्ट्रॉनिक / साउंड</option>
+                <option value="कार्यालयीन साहित्य">कार्यालयीन साहित्य</option>
+              </select>
+              <input id="ast-qty" type="number" min="1" value="1" placeholder="संख्या (Qty)" class="px-2.5 py-2 bg-white border border-gray-300 rounded-lg" />
+              <input id="ast-val" type="number" min="0" placeholder="खरेदी किंमत (₹)" class="px-2.5 py-2 bg-white border border-gray-300 rounded-lg" />
+              <input id="ast-date" type="date" value="${new Date().toISOString().slice(0, 10)}" class="px-2.5 py-2 bg-white border border-gray-300 rounded-lg" />
+              <input id="ast-cust" type="text" placeholder="कोणाकडे ठेवले आहे (Custodian नाव व मो.)" class="px-2.5 py-2 bg-white border border-gray-300 rounded-lg" />
+              <input id="ast-loc" type="text" placeholder="ठिकाण (उदा. ऑफिस / पालडी)" class="px-2.5 py-2 bg-white border border-gray-300 rounded-lg" />
+              <select id="ast-cond" class="px-2.5 py-2 bg-white border border-gray-300 rounded-lg">
+                <option value="चांगली स्थिती">चांगली स्थिती (Good)</option>
+                <option value="दुरुस्ती आवश्यक">दुरुस्ती आवश्यक</option>
+                <option value="निरुपयोगी / बाद">निरुपयोगी / बाद</option>
+              </select>
+              <button type="button" onclick="addTrustAsset()" class="sm:col-span-2 lg:col-span-4 py-2 font-bold text-white bg-navy rounded-full hover:bg-navy-light">+ मालमत्ता सेव्ह करा</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto border border-gray-200 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-gray-50 border-b border-gray-200">
+                <tr><th class="py-2 px-2.5">वस्तू व प्रकार</th><th class="py-2 px-2.5">संख्या</th><th class="py-2 px-2.5">खरेदी दिनांक</th><th class="py-2 px-2.5">ताबा (Custodian) व ठिकाण</th><th class="py-2 px-2.5">स्थिती</th><th class="py-2 px-2.5 text-right">मूल्य (₹)</th><th class="py-2 px-2"></th></tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                ${assets.length ? assets.map(a => `
+                  <tr>
+                    <td class="py-2 px-2.5"><div class="font-semibold">${esc(a.name)}</div><div class="text-[10px] text-gray-500">${esc(a.category)}</div></td>
+                    <td class="py-2 px-2.5 font-semibold">${a.qty}</td>
+                    <td class="py-2 px-2.5">${esc(a.purchaseDate || '-')}</td>
+                    <td class="py-2 px-2.5">${esc(a.custodian || '-')} ${a.location ? `(${esc(a.location)})` : ''}</td>
+                    <td class="py-2 px-2.5">${esc(a.condition)}</td>
+                    <td class="py-2 px-2.5 text-right font-bold text-navy">${formatINR(a.value)}</td>
+                    <td class="py-2 px-2 text-right">${isAdminRole() ? `<button type="button" onclick="deleteTrustAsset('${a.id}')" class="text-red-600">✕</button>` : ''}</td>
+                  </tr>`).join('') : '<tr><td colspan="7" class="py-4 text-center text-gray-400">अद्याप कोणतीही ट्रस्ट मालमत्ता नोंदवलेली नाही.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPage6MOMTab() {
+      const list = state.meetingMinutes || [];
+      return `
+        <div class="space-y-5">
+          <div class="p-4 rounded-xl border border-gray-200 bg-gray-50 space-y-2.5 text-xs">
+            <h3 class="text-sm font-bold text-navy">+ नवीन सभा इतिवृत्त व अधिकृत ठराव नोंदवा (Meeting Minutes & Resolution)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+              <select id="mom-type" class="px-2.5 py-2 bg-white border border-gray-300 rounded-lg font-semibold">
+                <option value="कार्यकारिणी सभा (Committee Meeting)">कार्यकारिणी सभा (Committee)</option>
+                <option value="वार्षिक सर्वसाधारण सभा (AGM)">वार्षिक सर्वसाधारण सभा (AGM)</option>
+                <option value="विशेष सभा (Special Meeting)">विशेष सभा (Special)</option>
+              </select>
+              <input id="mom-date" type="date" value="${new Date().toISOString().slice(0, 10)}" class="px-2.5 py-2 bg-white border border-gray-300 rounded-lg" />
+              <input id="mom-resno" type="text" placeholder="ठराव क्र. (रिकामे = Auto)" class="px-2.5 py-2 bg-white border border-gray-300 rounded-lg font-mono" />
+              <select id="mom-status" class="px-2.5 py-2 bg-white border border-gray-300 rounded-lg">
+                <option value="सर्वानुमते मंजूर (Approved)">✔ सर्वानुमते मंजूर</option>
+                <option value="प्रलंबित (Pending)">⏳ प्रलंबित</option>
+              </select>
+              <input id="mom-title" type="text" placeholder="ठरावाचा विषय (उदा. बँक खाते संचालन अधिकार / वार्षिक हिशेब मंजुरी) *" class="sm:col-span-2 px-2.5 py-2 bg-white border border-gray-300 rounded-lg font-semibold" />
+              <input id="mom-venue" type="text" placeholder="सभेचे ठिकाण" class="px-2.5 py-2 bg-white border border-gray-300 rounded-lg" />
+              <input id="mom-attendees" type="text" placeholder="उपस्थित सदस्य नावे" class="px-2.5 py-2 bg-white border border-gray-300 rounded-lg" />
+              <textarea id="mom-details" rows="3" placeholder="ठरावाचा सविस्तर मजकूर येथे लिहा *" class="sm:col-span-2 lg:col-span-4 px-2.5 py-2 bg-white border border-gray-300 rounded-lg"></textarea>
+              <button type="button" onclick="addMeetingMinute()" class="sm:col-span-2 lg:col-span-4 py-2 font-bold text-white bg-navy rounded-full hover:bg-navy-light">+ ठराव सेव्ह करा</button>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            ${list.length ? list.map(m => `
+              <div class="ufx-card p-4 bg-white border border-gray-200 text-xs space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span class="font-mono font-bold text-navy bg-navy-subtle px-2 py-0.5 rounded">${esc(m.resolutionNo)}</span>
+                    <strong class="text-sm text-gray-900 ml-1.5">${esc(m.title)}</strong>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="openTharavPrintModal('${m.id}')" class="px-3 py-1 text-xs font-bold text-white bg-navy rounded-full hover:bg-navy-light">🖨️ अधिकृत ठराव प्रत</button>
+                    ${isAdminRole() ? `<button type="button" onclick="deleteMeetingMinute('${m.id}')" class="text-red-600 px-1.5">✕</button>` : ''}
+                  </div>
+                </div>
+                <div class="text-gray-600">📅 ${esc(m.date)} • ${esc(m.meetingType)} • 📍 ${esc(m.venue)} • <strong class="text-emerald-700">${esc(m.status)}</strong></div>
+                <div class="p-2.5 rounded bg-gray-50 border border-gray-200 whitespace-pre-line">${esc(m.details)}</div>
+              </div>`).join('') : '<div class="p-6 text-center text-xs text-gray-400 border border-dashed border-gray-300 rounded-xl">अद्याप कोणताही सभा ठराव नोंदवलेला नाही.</div>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPage6ComplianceTab() {
+      const list = state.complianceReminders || [];
+      return `
+        <div class="space-y-5">
+          <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950">
+            <strong>⏰ नोंदणीकृत गुजरात ट्रस्ट वार्षिक कायदेशीर व ऑडिट स्मरणपत्रे:</strong> दरवर्षी Charity Commissioner व Income Tax विभागाची सर्व कायदेशीर पूर्तता वेळेत पूर्ण करण्यासाठी हा ट्रॅकर वापरा.
+          </div>
+
+          <div class="overflow-x-auto border border-gray-200 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-gray-50 border-b border-gray-200">
+                <tr><th class="py-2 px-3">कायदेशीर कार्य (Compliance Task)</th><th class="py-2 px-3">विभाग (Authority)</th><th class="py-2 px-3">अंतिम मुदत (Due Date)</th><th class="py-2 px-3">स्थिती</th><th class="py-2 px-2"></th></tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                ${list.map(c => `
+                  <tr>
+                    <td class="py-2.5 px-3"><div class="font-bold text-navy">${esc(c.title)}</div>${c.notes ? `<div class="text-[11px] text-gray-500 mt-0.5">${esc(c.notes)}</div>` : ''}</td>
+                    <td class="py-2.5 px-3 text-gray-700">${esc(c.authority)}</td>
+                    <td class="py-2.5 px-3 font-semibold text-amber-900 whitespace-nowrap">${esc(c.dueDate)}</td>
+                    <td class="py-2.5 px-3 w-36">
+                      <select onchange="updateComplianceStatus('${c.id}', this.value)" class="w-full px-2 py-1 text-xs font-bold rounded border ${getStatusBadgeClass(c.status)}">
+                        ${['बाकी', 'सुरू आहे', 'पूर्ण'].map(s => `<option value="${s}" ${c.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                      </select>
+                    </td>
+                    <td class="py-2.5 px-2 text-right">${isAdminRole() ? `<button type="button" onclick="deleteComplianceReminder('${c.id}')" class="text-red-600">✕</button>` : ''}</td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="p-4 rounded-xl border border-gray-200 bg-gray-50 text-xs space-y-2">
+            <h3 class="font-bold text-navy">+ नवीन स्मरणपत्र जोडा (Add Custom Reminder)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+              <input id="cmp-title" type="text" placeholder="कार्याचा विषय *" class="sm:col-span-2 px-2.5 py-2 bg-white border border-gray-300 rounded-lg" />
+              <input id="cmp-auth" type="text" placeholder="विभाग / संस्था" class="px-2.5 py-2 bg-white border border-gray-300 rounded-lg" />
+              <input id="cmp-due" type="text" placeholder="अंतिम तारीख (उदा. 30 सप्टेंबर)" class="px-2.5 py-2 bg-white border border-gray-300 rounded-lg" />
+              <input id="cmp-notes" type="text" placeholder="तपशील / टिप (Optional)" class="sm:col-span-3 px-2.5 py-2 bg-white border border-gray-300 rounded-lg" />
+              <button type="button" onclick="addComplianceReminder()" class="py-2 font-bold text-white bg-navy rounded-full hover:bg-navy-light">+ जोडा</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    renderPage6SammelansAndAudit = function() {
+      ensureMultiSammelanState(state);
+      ensureTrustProState(state);
+
+      const tabs = [
+        { id: 'sammelans', label: '📅 संमेलने व ऑडिट' },
+        { id: 'fy', label: '📆 आर्थिक वर्ष (FY)' },
+        { id: 'bankcash', label: '🏦 बँक व रोकड' },
+        { id: 'assets', label: '📦 मालमत्ता (Assets)' },
+        { id: 'mom', label: '📜 सभा व ठराव' },
+        { id: 'compliance', label: '⏰ ऑडिट स्मरणपत्रे' }
+      ];
+
+      const tabsBar = `
+        <div class="flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-[#F4EFE8] border border-[#E6DDD0] mb-5">
+          ${tabs.map(t => `
+            <button type="button" onclick="setPage6SubTab('${t.id}')"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${page6SubTab === t.id ? 'bg-navy text-white shadow-sm' : 'text-gray-700 hover:bg-white'}">
+              ${t.label}
+            </button>`).join('')}
+        </div>
+      `;
+
+      let inner = '';
+      if (page6SubTab === 'sammelans') {
+        inner = _v7RenderPage6SammelansOnly();
+      } else if (!isKhajindarOrAdmin()) {
+        inner = `<div class="p-8 rounded-xl border border-amber-200 bg-amber-50 text-center space-y-3 text-xs text-gray-700">
+          <div class="text-base font-bold text-navy">मर्यादित प्रवेश (Khajindar / Admin Only)</div>
+          <p>हा ट्रस्ट प्रशासन व ऑडिट विभाग फक्त <strong>खजिनदार</strong> किंवा <strong>अध्यक्ष / Admin</strong> यांच्यासाठी आहे.</p>
+          <button type="button" onclick="openRoleModal()" class="px-4 py-2 text-xs font-bold text-white bg-navy rounded-full">खजिनदार / अध्यक्ष लॉगिन करा</button>
+        </div>`;
+      } else if (page6SubTab === 'fy') {
+        inner = renderPage6FYTab();
+      } else if (page6SubTab === 'bankcash') {
+        inner = renderPage6BankCashTab();
+      } else if (page6SubTab === 'assets') {
+        inner = renderPage6AssetsTab();
+      } else if (page6SubTab === 'mom') {
+        inner = renderPage6MOMTab();
+      } else if (page6SubTab === 'compliance') {
+        inner = renderPage6ComplianceTab();
+      }
+
+      return `<div>${tabsBar}${inner}</div>`;
+    };
 
     // ==================== INITIALIZE ====================
     window.addEventListener('DOMContentLoaded', () => {

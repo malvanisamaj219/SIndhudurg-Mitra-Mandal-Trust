@@ -4138,12 +4138,9 @@
     }
 
     function renderMemberPortalView() {
-      ensureTrustProState(state);
       const isNew = memberModeTab === 'new';
       const isReg = memberModeTab === 'registered';
-      const isMom = memberModeTab === 'mom';
       const totalRegCount = Array.isArray(state.memberProfiles) ? state.memberProfiles.length : 0;
-      const totalMomCount = Array.isArray(state.meetingMinutes) ? state.meetingMinutes.length : 0;
       return `
         <div class="max-w-5xl mx-auto space-y-5">
           <div class="heritage-hero-bg rounded-2xl p-4 sm:p-5 text-white relative overflow-hidden shadow-md border border-gold/40">
@@ -4162,7 +4159,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <button type="button" onclick="setMemberModeTab('new')" title="नवीन सदस्य नोंदणी फॉर्म उघडा (New Registration)"
               class="ufx-card p-4 sm:p-5 text-left rounded-2xl border-2 transition ${
                 isNew
@@ -4170,7 +4167,7 @@
                   : 'border-[#EAE4DC] bg-[#FAF7F3] hover:bg-white'
               }">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-sm sm:text-base font-bold ${isNew ? 'text-white' : 'text-navy'}">➕ New Registration</span>
+                <span class="text-sm sm:text-base font-bold ${isNew ? 'text-white' : 'text-navy'}">➕ New Registration (नवीन नोंदणी)</span>
                 <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs ${isNew ? 'bg-white/20 text-white' : 'bg-white text-navy'}">→</span>
               </div>
               <div class="text-xs ${isNew ? 'text-white/90' : 'text-gray-600'} mt-1.5">नवीन सदस्य व कुटुंबाची माहिती नोंदवण्यासाठी क्लिक करा</div>
@@ -4186,24 +4183,11 @@
                 <span class="text-sm sm:text-base font-bold ${isReg ? 'text-white' : 'text-navy'}">📖 Registered Member (${totalRegCount})</span>
                 <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs ${isReg ? 'bg-white/20 text-white' : 'bg-white text-navy'}">→</span>
               </div>
-              <div class="text-xs ${isReg ? 'text-white/90' : 'text-gray-600'} mt-1.5">एकूण समाजाची दर्शिका पहा व स्वतःची माहिती Edit करा</div>
-            </button>
-
-            <button type="button" onclick="setMemberModeTab('mom')" title="ट्रस्टचे अधिकृत सभा इतिवृत्त व ठराव पहा (MOM)"
-              class="ufx-card p-4 sm:p-5 text-left rounded-2xl border-2 transition ${
-                isMom
-                  ? 'bg-navy text-white border-navy shadow-md'
-                  : 'border-[#EAE4DC] bg-[#FAF7F3] hover:bg-white'
-              }">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-sm sm:text-base font-bold ${isMom ? 'text-white' : 'text-navy'}">📜 सभा व ठराव MOM (${totalMomCount})</span>
-                <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs ${isMom ? 'bg-white/20 text-white' : 'bg-white text-navy'}">→</span>
-              </div>
-              <div class="text-xs ${isMom ? 'text-white/90' : 'text-gray-600'} mt-1.5">मंडळाच्या सर्व सभांचे इतिवृत्त, मंजूर ठराव व कामाचे वाटप पहा</div>
+              <div class="text-xs ${isReg ? 'text-white/90' : 'text-gray-600'} mt-1.5">एकूण समाजाची दर्शिका पहा व स्वतःच्या कुटुंबाची माहिती Edit करा</div>
             </button>
           </div>
 
-          ${isNew ? renderNewMemberRegistrationForm() : (isReg ? renderRegisteredMemberLookupView() : (isMom ? renderPage6MOMTab() : ''))}
+          ${isNew ? renderNewMemberRegistrationForm() : (isReg ? renderRegisteredMemberLookupView() : '')}
         </div>
       `;
     }

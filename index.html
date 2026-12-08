@@ -4138,9 +4138,12 @@
     }
 
     function renderMemberPortalView() {
+      ensureTrustProState(state);
       const isNew = memberModeTab === 'new';
       const isReg = memberModeTab === 'registered';
+      const isMom = memberModeTab === 'mom';
       const totalRegCount = Array.isArray(state.memberProfiles) ? state.memberProfiles.length : 0;
+      const totalMomCount = Array.isArray(state.meetingMinutes) ? state.meetingMinutes.length : 0;
       return `
         <div class="max-w-5xl mx-auto space-y-5">
           <div class="heritage-hero-bg rounded-2xl p-4 sm:p-5 text-white relative overflow-hidden shadow-md border border-gold/40">
@@ -4159,7 +4162,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <button type="button" onclick="setMemberModeTab('new')" title="नवीन सदस्य नोंदणी फॉर्म उघडा (New Registration)"
               class="ufx-card p-4 sm:p-5 text-left rounded-2xl border-2 transition ${
                 isNew
@@ -4167,7 +4170,7 @@
                   : 'border-[#EAE4DC] bg-[#FAF7F3] hover:bg-white'
               }">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-sm sm:text-base font-bold ${isNew ? 'text-white' : 'text-navy'}">➕ New Registration (नवीन नोंदणी)</span>
+                <span class="text-sm sm:text-base font-bold ${isNew ? 'text-white' : 'text-navy'}">➕ New Registration</span>
                 <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs ${isNew ? 'bg-white/20 text-white' : 'bg-white text-navy'}">→</span>
               </div>
               <div class="text-xs ${isNew ? 'text-white/90' : 'text-gray-600'} mt-1.5">नवीन सदस्य व कुटुंबाची माहिती नोंदवण्यासाठी क्लिक करा</div>
@@ -4183,11 +4186,24 @@
                 <span class="text-sm sm:text-base font-bold ${isReg ? 'text-white' : 'text-navy'}">📖 Registered Member (${totalRegCount})</span>
                 <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs ${isReg ? 'bg-white/20 text-white' : 'bg-white text-navy'}">→</span>
               </div>
-              <div class="text-xs ${isReg ? 'text-white/90' : 'text-gray-600'} mt-1.5">एकूण समाजाची दर्शिका पहा व स्वतःच्या कुटुंबाची माहिती Edit करा</div>
+              <div class="text-xs ${isReg ? 'text-white/90' : 'text-gray-600'} mt-1.5">एकूण समाजाची दर्शिका पहा व स्वतःची माहिती Edit करा</div>
+            </button>
+
+            <button type="button" onclick="setMemberModeTab('mom')" title="ट्रस्टचे अधिकृत सभा इतिवृत्त व ठराव पहा (MOM)"
+              class="ufx-card p-4 sm:p-5 text-left rounded-2xl border-2 transition ${
+                isMom
+                  ? 'bg-navy text-white border-navy shadow-md'
+                  : 'border-[#EAE4DC] bg-[#FAF7F3] hover:bg-white'
+              }">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm sm:text-base font-bold ${isMom ? 'text-white' : 'text-navy'}">📜 सभा व ठराव MOM (${totalMomCount})</span>
+                <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs ${isMom ? 'bg-white/20 text-white' : 'bg-white text-navy'}">→</span>
+              </div>
+              <div class="text-xs ${isMom ? 'text-white/90' : 'text-gray-600'} mt-1.5">मंडळाच्या सर्व सभांचे इतिवृत्त, मंजूर ठराव व कामाचे वाटप पहा</div>
             </button>
           </div>
 
-          ${isNew ? renderNewMemberRegistrationForm() : (isReg ? renderRegisteredMemberLookupView() : '')}
+          ${isNew ? renderNewMemberRegistrationForm() : (isReg ? renderRegisteredMemberLookupView() : (isMom ? renderPage6MOMTab() : ''))}
         </div>
       `;
     }
@@ -12835,7 +12851,7 @@
     }
 
     function editMeetingMinute(id) {
-      if (!isKhajindarOrAdmin()) { showToast('फक्त अध्यक्ष किंवा खजिनदार MOM एडिट करू शकतात.', true); return; }
+      if (!isAdminRole()) { showToast('फक्त अध्यक्ष / Admin सभा इतिवृत्त (MOM) एडिट करू शकतात.', true); return; }
       const mom = (state.meetingMinutes || []).find(x => x.id === id);
       if (!mom) return;
       momFormDraft = {
@@ -12870,7 +12886,7 @@
     }
 
     function addMeetingMinute() {
-      if (!isKhajindarOrAdmin()) { showToast('फक्त अध्यक्ष किंवा खजिनदार सभा इतिवृत्त (MOM) नोंदवू शकतात.', true); return; }
+      if (!isAdminRole()) { showToast('फक्त अध्यक्ष / Admin सभा इतिवृत्त (MOM) जोडू किंवा एडिट करू शकतात.', true); return; }
       syncMomDraftFromDOM();
       const org = getOrgLeadership();
       const dateVal = document.getElementById('mom-date')?.value || new Date().toISOString().slice(0, 10);
@@ -13447,12 +13463,12 @@
       const org = getOrgLeadership();
       const todayIso = new Date().toISOString().slice(0, 10);
       const defaultRef = `MOM/2026-27 / ${todayIso.slice(8,10)}-${todayIso.slice(5,7)}-${todayIso.slice(2,4)}`;
+      const canEditMom = isAdminRole();
 
-      return `
-        <div class="space-y-5">
+      const adminFormHtml = canEditMom ? `
           <!-- Audit Importance Notice Banner -->
           <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 leading-relaxed">
-            <strong>⚖️ ट्रस्ट ऑडिटसाठी महत्त्वपूर्ण (Trust Audit Compliance):</strong> ट्रस्ट नोंदणी (<span class="font-mono font-bold">GUJ/23664/AHMEDABAD</span>) झाल्यानंतर वार्षिक CA ऑडिट, बँक खाते संचालन, खर्चाची मंजुरी व चॅरिटी कमिशनर अहवालासाठी <strong>अधिकृत सभा इतिवृत्त व ठराव (MOM &amp; Resolutions)</strong> अनिवार्य असतात. खालील फॉर्ममधून सर्व ठराव व कामाचे वाटप भरून थेट अधिकृत PDF / प्रिंट स्वरूपात सेव्ह करा.
+            <strong>⚖️ ट्रस्ट ऑडिटसाठी महत्त्वपूर्ण (Trust Audit Compliance):</strong> ट्रस्ट नोंदणी (<span class="font-mono font-bold">GUJ/23664/AHMEDABAD</span>) झाल्यानंतर वार्षिक CA ऑडिट, बँक खाते संचालन, खर्चाची मंजुरी व चॅरिटी कमिशनर अहवालासाठी <strong>अधिकृत सभा इतिवृत्त व ठराव (MOM &amp; Resolutions)</strong> अनिवार्य असतात. फक्त <strong>अध्यक्ष / Admin</strong> नवीन MOM जोडू किंवा एडिट करू शकतात.
           </div>
 
           <!-- Structured MOM Form matching Sindhudurg_Trust_MOM___2026-27___06-12-26.pdf -->
@@ -13460,9 +13476,9 @@
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 pb-2.5">
               <div>
                 <h3 class="text-sm sm:text-base font-bold text-navy">
-                  ${momFormDraft.editingId ? '✏️ सभा इतिवृत्त एडिट करा (Edit Official MOM)' : '+ नवीन अधिकृत सभा इतिवृत्त व ठराव नोंदवा (Official MOM Form)'}
+                  ${momFormDraft.editingId ? '✏️ सभा इतिवृत्त एडिट करा (Edit Official MOM)' : '+ नवीन अधिकृत सभा इतिवृत्त व ठराव नोंदवा (Admin Only)'}
                 </h3>
-                <p class="text-[11px] text-gray-500">सेव्ह केल्यावर आपोआप अधिकृत लेटरहेड व ३ स्वाक्षरींसह प्रिंट/PDF प्रत तयार होईल.</p>
+                <p class="text-[11px] text-gray-500">सेव्ह केल्यावर सर्व सदस्य, कार्यकर्ता व खजिनदार यांना ही अधिकृत प्रत पाहता येईल.</p>
               </div>
               ${momFormDraft.editingId ? `<button type="button" onclick="resetMomFormDraft(); renderAll();" class="px-3 py-1 text-xs font-semibold text-gray-700 bg-white border border-gray-300 rounded-full">नवीन फॉर्म उघडा</button>` : ''}
             </div>
@@ -13622,10 +13638,19 @@
               ✔ अधिकृत सभा इतिवृत्त व ठराव (MOM) सेव्ह करा व प्रत पहा
             </button>
           </div>
+      ` : `
+          <div class="p-3.5 rounded-xl bg-navy-subtle border border-navy/20 text-xs text-navy flex flex-wrap items-center justify-between gap-2">
+            <span>📜 <strong>अधिकृत सभा इतिवृत्ते व ठराव (MOM):</strong> सर्व सदस्य व कार्यकर्त्यांना पाहण्यासाठी आणि प्रिंट/PDF डाउनलोड करण्यासाठी उपलब्ध (फक्त अध्यक्ष / Admin नवीन MOM जोडू किंवा एडिट करू शकतात).</span>
+          </div>
+      `;
 
-          <!-- Saved MOM Records List -->
+      return `
+        <div class="space-y-5">
+          ${adminFormHtml}
+
+          <!-- Saved MOM Records List (Visible to All Roles) -->
           <div class="space-y-3">
-            <h4 class="text-sm font-bold text-navy">📚 सेव्ह केलेली सभा इतिवृत्ते व ठराव (${list.length})</h4>
+            <h4 class="text-sm font-bold text-navy">📚 अधिकृत सभा इतिवृत्ते व ठराव (${list.length})</h4>
             ${list.length ? list.map(m => {
               const tCount = Array.isArray(m.agendaTopics) ? m.agendaTopics.length : 1;
               const wCount = Array.isArray(m.workItems) ? m.workItems.length : 0;
@@ -13638,8 +13663,8 @@
                   </div>
                   <div class="flex flex-wrap items-center gap-1.5">
                     <button type="button" onclick="openTharavPrintModal('${m.id}')" class="px-3 py-1 text-xs font-bold text-white bg-navy rounded-full hover:bg-navy-light">🖨️ अधिकृत MOM प्रत / PDF</button>
-                    ${isKhajindarOrAdmin() ? `<button type="button" onclick="editMeetingMinute('${m.id}')" class="px-2.5 py-1 text-xs font-semibold text-navy bg-navy-subtle border border-navy/20 rounded-full hover:bg-navy hover:text-white">✏️ एडिट</button>` : ''}
-                    ${isAdminRole() ? `<button type="button" onclick="deleteMeetingMinute('${m.id}')" class="text-red-600 px-1.5 py-1 hover:bg-red-50 rounded">✕</button>` : ''}
+                    ${canEditMom ? `<button type="button" onclick="editMeetingMinute('${m.id}')" class="px-2.5 py-1 text-xs font-semibold text-navy bg-navy-subtle border border-navy/20 rounded-full hover:bg-navy hover:text-white">✏️ एडिट</button>` : ''}
+                    ${canEditMom ? `<button type="button" onclick="deleteMeetingMinute('${m.id}')" class="text-red-600 px-1.5 py-1 hover:bg-red-50 rounded">✕</button>` : ''}
                   </div>
                 </div>
                 <div class="text-gray-600">
@@ -13724,11 +13749,16 @@
       let inner = '';
       if (page6SubTab === 'sammelans') {
         inner = _v7RenderPage6SammelansOnly();
+      } else if (page6SubTab === 'mom') {
+        inner = renderPage6MOMTab();
       } else if (!isKhajindarOrAdmin()) {
         inner = `<div class="p-8 rounded-xl border border-amber-200 bg-amber-50 text-center space-y-3 text-xs text-gray-700">
           <div class="text-base font-bold text-navy">मर्यादित प्रवेश (Khajindar / Admin Only)</div>
-          <p>हा ट्रस्ट प्रशासन व ऑडिट विभाग फक्त <strong>खजिनदार</strong> किंवा <strong>अध्यक्ष / Admin</strong> यांच्यासाठी आहे.</p>
-          <button type="button" onclick="openRoleModal()" class="px-4 py-2 text-xs font-bold text-white bg-navy rounded-full">खजिनदार / अध्यक्ष लॉगिन करा</button>
+          <p>हा आर्थिक ऑडिट विभाग फक्त <strong>खजिनदार</strong> किंवा <strong>अध्यक्ष / Admin</strong> यांच्यासाठी आहे. सभा इतिवृत्त व ठराव पाहण्यासाठी <strong>'📜 सभा व ठराव'</strong> टॅब निवडा.</p>
+          <div class="flex flex-wrap justify-center gap-2">
+            <button type="button" onclick="setPage6SubTab('mom')" class="px-4 py-2 text-xs font-bold text-navy bg-white border border-navy rounded-full">📜 सभा व ठराव पहा</button>
+            <button type="button" onclick="openRoleModal()" class="px-4 py-2 text-xs font-bold text-white bg-navy rounded-full">खजिनदार / अध्यक्ष लॉगिन करा</button>
+          </div>
         </div>`;
       } else if (page6SubTab === 'fy') {
         inner = renderPage6FYTab();
@@ -13736,8 +13766,6 @@
         inner = renderPage6BankCashTab();
       } else if (page6SubTab === 'assets') {
         inner = renderPage6AssetsTab();
-      } else if (page6SubTab === 'mom') {
-        inner = renderPage6MOMTab();
       } else if (page6SubTab === 'compliance') {
         inner = renderPage6ComplianceTab();
       }

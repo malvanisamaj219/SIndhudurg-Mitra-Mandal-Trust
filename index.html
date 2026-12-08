@@ -10175,6 +10175,23 @@
     }
 
     function buildPrintSectionHTML(secId, opts) {
+      if (secId === 'mom') {
+        const moms = state.meetingMinutes || [];
+        return `
+          <div class="mb-6">
+            <h2 class="text-base font-bold text-navy border-b border-navy pb-1 mb-2">📜 अधिकृत सभा इतिवृत्ते व ठराव (Minutes of Meeting — ${moms.length})</h2>
+            ${moms.map(m => `
+              <div class="border border-gray-300 rounded p-3 mb-3 text-xs print-break-inside-avoid">
+                <div class="font-bold text-navy">${esc(m.resolutionNo)} | दिनांक: ${esc(formatMomDisplayDate(m.date))} | स्थळ: ${esc(m.venue)}</div>
+                <div class="text-gray-700 mt-0.5"><strong>सभेचा प्रकार:</strong> ${esc(m.meetingType)} | <strong>अध्यक्ष:</strong> ${esc(m.chairperson || '')}</div>
+                <div class="mt-1"><strong>उपस्थित:</strong> ${esc(m.attendees || '')}</div>
+                <div class="mt-1.5 whitespace-pre-line bg-gray-50 p-2 rounded border border-gray-200">${esc(m.details || '')}</div>
+              </div>
+            `).join('') || '<p class="text-xs text-gray-500">नोंद उपलब्ध नाही.</p>'}
+          </div>
+        `;
+      }
+
       const { krkFilter, statusFilter, modeFilter } = opts;
       const matchStatus = (st) => {
         if (statusFilter === 'ALL') return true;
@@ -12049,7 +12066,91 @@
         targetState.trustBankConfig = { openingBank: 0, openingCash: 0, bankName: '' };
       }
       if (!Array.isArray(targetState.trustAssets)) targetState.trustAssets = [];
-      if (!Array.isArray(targetState.meetingMinutes)) targetState.meetingMinutes = [];
+
+    function getDefaultSeededMOM() {
+      return [
+        {
+          id: 'MOM_2026_27_06_12_26',
+          resolutionNo: 'MOM/2026-27 / 06-12-26',
+          meetingType: 'साधारण सभा / कार्यकारिणी सभा (General / Committee Meeting)',
+          date: '2026-12-06',
+          timeText: 'वेळः रविवार, संध्याकाळी ५:०० वाजता',
+          venue: 'श्री गणपती मंदिर, मेघाणी नगर, अहमदाबाद',
+          chairperson: 'श्री रविकांत गावडे',
+          attendees: '१. रविकांत गावडे, २. सुधीर पेडणेकर, ३. हेमंत राणे, ४. कृणाल परब, ५. प्रणय हिंडलेकर, ६. रुपेश राऊळ, ७. सुरज सावंत, ८. मनीष खानोलकर, ९. अमित दाभोलकर, १०. देवेन्द्र कोरगावकर, ११. राम दळवी, १२. दिगंबर बुधावलेकर, १३. दत्ताराम परब, १४. हेतल जोशी, १५. धिरेंद्र आरेकर (एकूण उपस्थितीः 15 सदस्य)',
+          absentNote: 'नोंदवहीप्रमाणे',
+          condolenceTitle: '२. मागील मीटिंग (१/३/२६) पासून शोक व श्रद्धांजली',
+          condolenceIntro: 'मागील मीटिंग १/३/२६ रोजी झाली. त्या दिवसापासून ते आजपर्यंत समाजाचे निधन पावलेले सभासद व आप्तः',
+          condolences: [
+            'ग.भा. आरती राणे (कृष्णनगर)',
+            'स्व. श्री लक्ष्मण परब (मेघाणी नगर)',
+            'स्व. श्री कार्तिक परब यांच्या आई (कलापीनगर, अस्लाली)',
+            'दिलीप तुकाराम राणे (सत्यम नगर, आंबामियम परब)',
+            'प्रभाकर परब (वस्त्राल)',
+            'ग.भा. प्रतिभा परशुराम परब (कृष्णनगर)',
+            'चंद्रकांत गणपत तिळवे (बापूनगर)',
+            'स्व. श्री केतन नाईक (ईदगाह)'
+          ],
+          agendaTopics: [
+            {
+              topicTitle: 'विषय 1: समाजासाठी व या वर्षाच्या कार्यक्रमासाठी पूर्ण झालेली कामे',
+              details: '१) हॉल बुक झालेला आहे. २) पावती बुक प्रिंट झालेली आहे. ३) पावती बुक व्हॉट्सअॅपवर उपलब्ध / शेअर करणे. ४) जेवणाचा मेन्यू आणि जेवणाचे नक्की करणे. ५) समाजाचे रजिस्ट्रेशन झालेले आहे.',
+              resolutionNo: 'ठराव क्र. ०१',
+              resolutionText: '"पूर्ण झालेल्या कामांची नोंद घेऊन पुढील कार्यवाही त्वरित सुरू करण्याचा ठराव सर्वानुमते मंजूर करण्यात आला."',
+              proposer: 'रविकांत गावडे',
+              seconder: 'हेमंत राणे',
+              status: 'सर्वानुमते मंजूर'
+            },
+            {
+              topicTitle: 'विषय 2: जेवणाचा मेन्यू नक्की करणे',
+              details: '१) भात, २) डाळ, ३) पुरी, ४) मिक्स भाजी, ५) गाजरचा हलवा, ६) रमकडा, ७) पाणी जग.',
+              resolutionNo: 'ठराव क्र. ०२',
+              resolutionText: '"ठरविलेला जेवणाचा मेन्यू सर्वानुमते मंजूर करण्यात आला."',
+              proposer: 'सुधीर पेडणेकर',
+              seconder: 'कृणाल परब',
+              status: 'सर्वानुमते मंजूर'
+            },
+            {
+              topicTitle: 'विषय 3: कार्यक्रमासाठी स्पॉन्सर (Sponsors) नोंद',
+              details: '१) श्री बाबाजी परब : शालेय विद्यार्थ्यांसाठी. २) श्री कल्पना लाड : सांस्कृतिक कार्यक्रमासाठी.',
+              resolutionNo: 'ठराव क्र. ०३',
+              resolutionText: '"स्पॉन्सरशिपचे सहकार्य स्वीकारून संबंधित विभागासाठी विनियोग करण्याचा ठराव मंजूर करण्यात आला."',
+              proposer: 'मनीष खानोलकर',
+              seconder: 'हेतल जोशी',
+              status: 'सर्वानुमते मंजूर'
+            }
+          ],
+          workItems: [
+            { task: 'पावती बुक आणि समाजाची दर्शिका कार्यकर्त्यांना देऊन, नंतर वर्गणी करून झाल्यावर कार्यकर्त्यांकडून परत घेऊन हिशेब करण्याची जबाबदारी', responsible: '१) सुधीर पेडणेकर, २) कृणाल परब, ३) धिरेंद्र आरेकर', dueDate: '', status: 'सुरू आहे' },
+            { task: 'समाजाची दर्शिका आणि पावती बुक प्रिंट करणे, त्यात जे काही बदल (change) करायचे आहेत वगैरे काम', responsible: '१) प्रणय हिंडलेकर, २) राम दळवी, ३) सुरज सावंत', dueDate: '', status: 'सुरू आहे' },
+            { task: 'जेवणाचा संपूर्ण कार्यभार म्हणजे मेन्यू, वेळ वगैरे काम', responsible: '१) कृणाल परब, २) हेमंत राणे', dueDate: '', status: 'सुरू आहे' },
+            { task: 'हळदी कुंकू कार्यक्रमाचा पूर्ण कार्यभार', responsible: '१) हेतल जोशी, २) मिलन दळवी, ३) मनीषा सावंत वगैरे', dueDate: '', status: 'सुरू आहे' },
+            { task: 'हॉलवर लागणारे फुलहार पाहणे', responsible: '१) सतीश परब', dueDate: '', status: 'बाकी' },
+            { task: 'सांस्कृतिक कार्यक्रमात भाग घेणाऱ्यांचे लिस्ट बनवणे वगैरे काम', responsible: '१) रुपेश राऊळ', dueDate: '', status: 'बाकी' },
+            { task: 'शालेय विद्यार्थ्यांचे मार्कशीट जमा करण्याचे काम', responsible: '१) मनीष खानोलकर, २) कृणाल परब, ३) अमित दाभोलकर', dueDate: '', status: 'बाकी' },
+            { task: 'वर्गणी जमा करणे महत्त्वाचे काम सर्व कार्यकर्त्यांनी स्वतःची जबाबदारी समजून पूर्ण करणे', responsible: 'सर्व कार्यकर्ते', dueDate: '', status: 'सुरू आहे' }
+          ],
+          closingNote: 'अध्यक्षांच्या परवानगीने आभार प्रदर्शन करून सभा समाप्त झाल्याचे जाहीर करण्यात आले.',
+          signSecretary: 'श्री हेमंत राणे',
+          signTreasurer: 'श्री सुधीर पेडणेकर',
+          signPresident: 'श्री संतोष विश्वास गावडे',
+          title: 'साधारण सभा / कार्यकारिणी सभा इतिवृत्त व ठराव (०६/१२/२०२६)',
+          details: 'पूर्ण झालेली कामे, जेवणाचा मेन्यू, स्पॉन्सर नोंद ठराव क्र. ०१ ते ०३ आणि ८ कामांचे वाटप मंजूर.',
+          status: 'सर्वानुमते मंजूर (Approved)',
+          createdAt: 1765035000000,
+          updatedAt: 1765035000000
+        }
+      ];
+    }
+
+      if (!Array.isArray(targetState.meetingMinutes)) {
+        targetState.meetingMinutes = getDefaultSeededMOM();
+      } else {
+        const delSet = getDeletedSet(targetState.deletedIds);
+        if (!delSet.has('MOM_2026_27_06_12_26') && !targetState.meetingMinutes.some(x => x.id === 'MOM_2026_27_06_12_26')) {
+          targetState.meetingMinutes.push(...getDefaultSeededMOM());
+        }
+      }
       if (!Array.isArray(targetState.complianceReminders) || targetState.complianceReminders.length === 0) {
         targetState.complianceReminders = getDefaultComplianceReminders();
       }
@@ -12632,42 +12733,257 @@
     }
 
     // ==================== 6. MEETING MINUTES & THARAV NONDVAHI ====================
+    let momFormDraft = {
+      condolences: [''],
+      topics: [
+        { topicTitle: 'विषय 1: ', details: '', resolutionNo: 'ठराव क्र. ०१', resolutionText: '', proposer: '', seconder: '', status: 'सर्वानुमते मंजूर' }
+      ],
+      workItems: [
+        { task: '', responsible: '', dueDate: '', status: 'सुरू आहे' }
+      ],
+      editingId: null
+    };
+
+    function syncMomDraftFromDOM() {
+      const condInputs = document.querySelectorAll('.mom-cond-input');
+      if (condInputs.length) {
+        momFormDraft.condolences = Array.from(condInputs).map(el => el.value);
+      }
+      const topicCards = document.querySelectorAll('.mom-topic-card');
+      if (topicCards.length) {
+        momFormDraft.topics = Array.from(topicCards).map(card => ({
+          topicTitle: card.querySelector('.mom-t-title')?.value || '',
+          details: card.querySelector('.mom-t-details')?.value || '',
+          resolutionNo: card.querySelector('.mom-t-resno')?.value || '',
+          resolutionText: card.querySelector('.mom-t-restext')?.value || '',
+          proposer: card.querySelector('.mom-t-proposer')?.value || '',
+          seconder: card.querySelector('.mom-t-seconder')?.value || '',
+          status: card.querySelector('.mom-t-status')?.value || 'सर्वानुमते मंजूर'
+        }));
+      }
+      const workRows = document.querySelectorAll('.mom-work-row');
+      if (workRows.length) {
+        momFormDraft.workItems = Array.from(workRows).map(row => ({
+          task: row.querySelector('.mom-w-task')?.value || '',
+          responsible: row.querySelector('.mom-w-resp')?.value || '',
+          dueDate: row.querySelector('.mom-w-due')?.value || '',
+          status: row.querySelector('.mom-w-status')?.value || 'सुरू आहे'
+        }));
+      }
+    }
+
+    function addMomCondolenceRow() {
+      syncMomDraftFromDOM();
+      momFormDraft.condolences.push('');
+      renderAll();
+    }
+
+    function removeMomCondolenceRow(idx) {
+      syncMomDraftFromDOM();
+      momFormDraft.condolences.splice(idx, 1);
+      if (!momFormDraft.condolences.length) momFormDraft.condolences.push('');
+      renderAll();
+    }
+
+    function addMomTopicRow() {
+      syncMomDraftFromDOM();
+      const nextNum = String(momFormDraft.topics.length + 1).padStart(2, '0');
+      const marathiDigits = nextNum.replace(/0/g,'०').replace(/1/g,'१').replace(/2/g,'२').replace(/3/g,'३').replace(/4/g,'४').replace(/5/g,'५').replace(/6/g,'६').replace(/7/g,'७').replace(/8/g,'८').replace(/9/g,'९');
+      momFormDraft.topics.push({
+        topicTitle: `विषय ${momFormDraft.topics.length + 1}: `,
+        details: '',
+        resolutionNo: `ठराव क्र. ${marathiDigits}`,
+        resolutionText: '',
+        proposer: '',
+        seconder: '',
+        status: 'सर्वानुमते मंजूर'
+      });
+      renderAll();
+    }
+
+    function removeMomTopicRow(idx) {
+      syncMomDraftFromDOM();
+      if (momFormDraft.topics.length <= 1) { showToast('किमान १ विषय / ठराव आवश्यक आहे.', true); return; }
+      momFormDraft.topics.splice(idx, 1);
+      renderAll();
+    }
+
+    function addMomWorkRow() {
+      syncMomDraftFromDOM();
+      momFormDraft.workItems.push({ task: '', responsible: '', dueDate: '', status: 'सुरू आहे' });
+      renderAll();
+    }
+
+    function removeMomWorkRow(idx) {
+      syncMomDraftFromDOM();
+      if (momFormDraft.workItems.length <= 1) { showToast('किमान १ काम नोंद आवश्यक आहे.', true); return; }
+      momFormDraft.workItems.splice(idx, 1);
+      renderAll();
+    }
+
+    function resetMomFormDraft() {
+      momFormDraft = {
+        condolences: [''],
+        topics: [
+          { topicTitle: 'विषय 1: ', details: '', resolutionNo: 'ठराव क्र. ०१', resolutionText: '', proposer: '', seconder: '', status: 'सर्वानुमते मंजूर' }
+        ],
+        workItems: [
+          { task: '', responsible: '', dueDate: '', status: 'सुरू आहे' }
+        ],
+        editingId: null
+      };
+    }
+
+    function editMeetingMinute(id) {
+      if (!isKhajindarOrAdmin()) { showToast('फक्त अध्यक्ष किंवा खजिनदार MOM एडिट करू शकतात.', true); return; }
+      const mom = (state.meetingMinutes || []).find(x => x.id === id);
+      if (!mom) return;
+      momFormDraft = {
+        editingId: mom.id,
+        condolences: Array.isArray(mom.condolences) && mom.condolences.length ? [...mom.condolences] : [''],
+        topics: Array.isArray(mom.agendaTopics) && mom.agendaTopics.length
+          ? mom.agendaTopics.map(t => ({ ...t }))
+          : [{ topicTitle: mom.title || 'विषय 1: ', details: mom.details || '', resolutionNo: 'ठराव क्र. ०१', resolutionText: mom.details || '', proposer: '', seconder: '', status: mom.status || 'सर्वानुमते मंजूर' }],
+        workItems: Array.isArray(mom.workItems) && mom.workItems.length
+          ? mom.workItems.map(w => ({ ...w }))
+          : [{ task: '', responsible: '', dueDate: '', status: 'सुरू आहे' }]
+      };
+      renderAll();
+      setTimeout(() => {
+        if (document.getElementById('mom-type')) document.getElementById('mom-type').value = mom.meetingType || 'साधारण सभा / कार्यकारिणी सभा (General / Committee Meeting)';
+        if (document.getElementById('mom-resno')) document.getElementById('mom-resno').value = mom.resolutionNo || '';
+        if (document.getElementById('mom-date')) document.getElementById('mom-date').value = mom.date || '';
+        if (document.getElementById('mom-time')) document.getElementById('mom-time').value = mom.timeText || '';
+        if (document.getElementById('mom-venue')) document.getElementById('mom-venue').value = mom.venue || '';
+        if (document.getElementById('mom-chairperson')) document.getElementById('mom-chairperson').value = mom.chairperson || '';
+        if (document.getElementById('mom-attendees')) document.getElementById('mom-attendees').value = mom.attendees || '';
+        if (document.getElementById('mom-absent')) document.getElementById('mom-absent').value = mom.absentNote || 'नोंदवहीप्रमाणे';
+        if (document.getElementById('mom-cond-title')) document.getElementById('mom-cond-title').value = mom.condolenceTitle || '२. मागील मीटिंग पासून शोक व श्रद्धांजली';
+        if (document.getElementById('mom-cond-intro')) document.getElementById('mom-cond-intro').value = mom.condolenceIntro || '';
+        if (document.getElementById('mom-closing')) document.getElementById('mom-closing').value = mom.closingNote || 'अध्यक्षांच्या परवानगीने आभार प्रदर्शन करून सभा समाप्त झाल्याचे जाहीर करण्यात आले.';
+        if (document.getElementById('mom-sign-sec')) document.getElementById('mom-sign-sec').value = mom.signSecretary || '';
+        if (document.getElementById('mom-sign-treas')) document.getElementById('mom-sign-treas').value = mom.signTreasurer || '';
+        if (document.getElementById('mom-sign-pres')) document.getElementById('mom-sign-pres').value = mom.signPresident || '';
+        document.getElementById('mom-form-box')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 40);
+      showToast('MOM एडिट मोड सुरू झाला — बदल करून सेव्ह करा');
+    }
+
     function addMeetingMinute() {
-      if (!isKhajindarOrAdmin()) { showToast('फक्त अध्यक्ष किंवा खजिनदार ठराव नोंदवू शकतात.', true); return; }
-      const title = requireInput('mom-title', 'ठरावाचा विषय');
-      if (!title) return;
-      const details = requireInput('mom-details', 'ठरावाचा सविस्तर मजकूर');
-      if (!details) return;
-      const count = (state.meetingMinutes || []).length + 1;
-      const mom = {
-        id: uid('MOM'),
-        resolutionNo: (document.getElementById('mom-resno')?.value || '').trim() || `THARAV-${new Date().getFullYear()}-${String(count).padStart(2, '0')}`,
-        meetingType: document.getElementById('mom-type')?.value || 'कार्यकारिणी सभा (Committee Meeting)',
-        date: document.getElementById('mom-date')?.value || new Date().toISOString().slice(0, 10),
-        venue: (document.getElementById('mom-venue')?.value || '').trim() || 'अहमदाबाद',
-        attendees: (document.getElementById('mom-attendees')?.value || '').trim(),
-        title,
-        details,
-        status: document.getElementById('mom-status')?.value || 'मंजूर (Approved)',
-        createdAt: Date.now(),
+      if (!isKhajindarOrAdmin()) { showToast('फक्त अध्यक्ष किंवा खजिनदार सभा इतिवृत्त (MOM) नोंदवू शकतात.', true); return; }
+      syncMomDraftFromDOM();
+      const org = getOrgLeadership();
+      const dateVal = document.getElementById('mom-date')?.value || new Date().toISOString().slice(0, 10);
+      const ddMMyy = dateVal.includes('-') ? `${dateVal.slice(8,10)}-${dateVal.slice(5,7)}-${dateVal.slice(2,4)}` : dateVal;
+      const venue = requireInput('mom-venue', 'सभेचे ठिकाण');
+      if (!venue) return;
+      const attendees = requireInput('mom-attendees', 'उपस्थित कार्यकारिणी मंडळी व कार्यकर्ते');
+      if (!attendees) return;
+
+      const cleanCondolences = momFormDraft.condolences.map(s => s.trim()).filter(Boolean);
+      const cleanTopics = momFormDraft.topics
+        .map(t => ({
+          topicTitle: (t.topicTitle || '').trim(),
+          details: (t.details || '').trim(),
+          resolutionNo: (t.resolutionNo || '').trim(),
+          resolutionText: (t.resolutionText || '').trim(),
+          proposer: (t.proposer || '').trim(),
+          seconder: (t.seconder || '').trim(),
+          status: (t.status || 'सर्वानुमते मंजूर').trim()
+        }))
+        .filter(t => t.topicTitle || t.details || t.resolutionText);
+
+      if (!cleanTopics.length) {
+        showToast('किमान १ विषय व ठराव भरणे आवश्यक आहे.', true);
+        return;
+      }
+
+      const cleanWorkItems = momFormDraft.workItems
+        .map(w => ({
+          task: (w.task || '').trim(),
+          responsible: (w.responsible || '').trim(),
+          dueDate: (w.dueDate || '').trim(),
+          status: (w.status || 'सुरू आहे').trim()
+        }))
+        .filter(w => w.task || w.responsible);
+
+      const resolutionNo = (document.getElementById('mom-resno')?.value || '').trim() || `MOM/2026-27 / ${ddMMyy}`;
+      const meetingType = document.getElementById('mom-type')?.value || 'साधारण सभा / कार्यकारिणी सभा (General / Committee Meeting)';
+      const timeText = (document.getElementById('mom-time')?.value || '').trim() || 'वेळः संध्याकाळी ५:०० वाजता';
+      const chairperson = (document.getElementById('mom-chairperson')?.value || '').trim() || org.presidentName || '';
+      const absentNote = (document.getElementById('mom-absent')?.value || '').trim() || 'नोंदवहीप्रमाणे';
+      const condolenceTitle = (document.getElementById('mom-cond-title')?.value || '').trim() || '२. मागील मीटिंग पासून शोक व श्रद्धांजली';
+      const condolenceIntro = (document.getElementById('mom-cond-intro')?.value || '').trim();
+      const closingNote = (document.getElementById('mom-closing')?.value || '').trim() || 'अध्यक्षांच्या परवानगीने आभार प्रदर्शन करून सभा समाप्त झाल्याचे जाहीर करण्यात आले.';
+      const signSecretary = (document.getElementById('mom-sign-sec')?.value || '').trim() || org.secretaryName || 'श्री हेमंत राणे';
+      const signTreasurer = (document.getElementById('mom-sign-treas')?.value || '').trim() || org.treasurerName || 'श्री सुधीर पेडणेकर';
+      const signPresident = (document.getElementById('mom-sign-pres')?.value || '').trim() || org.presidentName || 'श्री संतोष विश्वास गावडे';
+
+      const summaryTitle = `${meetingType.split('(')[0].trim()} इतिवृत्त (${ddMMyy})`;
+      const summaryDetails = cleanTopics.map(t => `${t.topicTitle} — ${t.resolutionNo}: ${t.resolutionText || t.details}`).join('\n');
+
+      ensureTrustProState(state);
+      const isEdit = Boolean(momFormDraft.editingId);
+      const existing = isEdit ? state.meetingMinutes.find(x => x.id === momFormDraft.editingId) : null;
+
+      const momObj = {
+        id: isEdit && existing ? existing.id : uid('MOM'),
+        resolutionNo,
+        meetingType,
+        date: dateVal,
+        timeText,
+        venue,
+        chairperson,
+        attendees,
+        absentNote,
+        condolenceTitle,
+        condolenceIntro,
+        condolences: cleanCondolences,
+        agendaTopics: cleanTopics,
+        workItems: cleanWorkItems,
+        closingNote,
+        signSecretary,
+        signTreasurer,
+        signPresident,
+        title: summaryTitle,
+        details: summaryDetails,
+        status: 'सर्वानुमते मंजूर (Approved)',
+        createdAt: existing ? existing.createdAt : Date.now(),
         updatedAt: Date.now()
       };
-      ensureTrustProState(state);
-      state.meetingMinutes.unshift(mom);
-      appendAuditLog('CREATE', 'MOM', `नवीन ठराव नोंदवला (${mom.resolutionNo}): ${title}`);
+
+      if (isEdit && existing) {
+        state.meetingMinutes = state.meetingMinutes.map(x => x.id === existing.id ? momObj : x);
+        appendAuditLog('UPDATE', 'MOM', `सभा इतिवृत्त अपडेट केले (${momObj.resolutionNo})`);
+      } else {
+        state.meetingMinutes.unshift(momObj);
+        appendAuditLog('CREATE', 'MOM', `नवीन सभा इतिवृत्त व ठराव नोंदवला (${momObj.resolutionNo})`);
+      }
+
+      resetMomFormDraft();
       saveState();
       renderAll();
-      showToast('✔ सभा इतिवृत्त व ठराव सेव्ह झाला');
+      showToast(isEdit ? '✔ सभा इतिवृत्त अपडेट झाले' : '✔ अधिकृत सभा इतिवृत्त (MOM) सेव्ह झाले');
+      openTharavPrintModal(momObj.id);
     }
 
     function deleteMeetingMinute(id) {
       if (!isAdminRole()) { showToast('फक्त अध्यक्ष (Admin) ठराव हटवू शकतात.', true); return; }
       markDeleted(id);
       state.meetingMinutes = (state.meetingMinutes || []).filter(x => x.id !== id);
-      appendAuditLog('DELETE', 'MOM', `ठराव हटवला: ${id}`);
+      appendAuditLog('DELETE', 'MOM', `सभा इतिवृत्त हटवले: ${id}`);
       saveState();
       renderAll();
-      showToast('ठराव हटवला गेला');
+      showToast('सभा इतिवृत्त हटवले गेले');
+    }
+
+    function formatMomDisplayDate(dStr) {
+      if (!dStr) return '';
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dStr)) {
+        const [y, m, d] = dStr.split('-');
+        return `${d}/${m}/${y}`;
+      }
+      return dStr;
     }
 
     function openTharavPrintModal(id) {
@@ -12675,35 +12991,145 @@
       if (!mom) return;
       const td = state.trustDetails || {};
       const org = getOrgLeadership();
+      const dispDate = formatMomDisplayDate(mom.date);
+      const condolences = Array.isArray(mom.condolences) ? mom.condolences : [];
+      const topics = Array.isArray(mom.agendaTopics) && mom.agendaTopics.length
+        ? mom.agendaTopics
+        : [{ topicTitle: mom.title || 'विषय', details: mom.details || '', resolutionNo: 'ठराव क्र. ०१', resolutionText: mom.details || '', proposer: '', seconder: '', status: mom.status || 'सर्वानुमते मंजूर' }];
+      const workItems = Array.isArray(mom.workItems) ? mom.workItems : [];
+
       const tharavHtml = `
-        <div class="border-2 border-navy rounded-xl p-6 bg-white text-gray-900">
-          <div class="flex items-center gap-3 border-b-2 border-navy pb-3 mb-4">
-            <img src="${OFFICIAL_LOGO_URL}" class="w-14 h-14 object-contain" />
-            <div>
-              <div class="text-[10px] font-bold uppercase tracking-wider text-bhagwa-dark">CERTIFIED TRUE COPY OF RESOLUTION • अधिकृत ठराव प्रत</div>
-              <h2 class="text-lg font-bold text-navy">${esc(td.trustNameEnglish || 'Sindhudurg Mitra Mandal Trust')}</h2>
-              <div class="text-[11px] text-gray-700">Trust Reg. No.: ${esc(td.regNo || 'GUJ/23664/AHMEDABAD')} • Society Reg. No.: ${esc(td.societyRegNo || 'F/23245/Ahmedabad')}</div>
+        <div class="border-2 border-navy rounded-xl p-5 sm:p-6 bg-white text-gray-900 space-y-4 text-xs leading-relaxed">
+          <!-- Official Letterhead Header matching Sindhudurg_Trust_MOM PDF -->
+          <div class="text-center border-b-2 border-navy pb-3">
+            <div class="text-[11px] font-bold text-bhagwa-dark tracking-wide">॥ जय शिवाजी ॥ OFFICIAL MINUTES OF MEETING &amp; RESOLUTIONS</div>
+            <div class="flex items-center justify-center gap-3 mt-1">
+              <img src="${OFFICIAL_LOGO_URL}" class="w-12 h-12 object-contain shrink-0" />
+              <div class="text-left sm:text-center">
+                <h2 class="text-base sm:text-lg font-bold text-navy uppercase">${esc(td.trustNameEnglish || 'SINDHUDURG MITRA MANDAL TRUST, AHMEDABAD')}</h2>
+                <div class="text-[11px] text-gray-700 font-semibold">
+                  Trust Reg. No.: ${esc(td.regNo || 'GUJ/23664/AHMEDABAD')} | Society Reg. No.: ${esc(td.societyRegNo || 'F/23245/Ahmedabad')} (Dt. ${esc(td.societyRegDate || '30/10/2026')})
+                </div>
+              </div>
             </div>
           </div>
-          <div class="flex justify-between text-xs bg-navy-subtle px-3 py-2 rounded border border-navy/15 mb-4">
-            <div>ठराव क्र.: <strong class="font-mono text-navy">${esc(mom.resolutionNo)}</strong></div>
-            <div>सभा दिनांक: <strong>${esc(mom.date)}</strong></div>
+
+          <!-- Metadata Grid Table -->
+          <table class="w-full border-collapse border border-gray-300 text-xs">
+            <tbody>
+              <tr class="border-b border-gray-300">
+                <td class="p-2 font-bold bg-navy-subtle text-navy w-1/3 border-r border-gray-300">सभेचा प्रकार (Meeting Type)</td>
+                <td class="p-2 font-semibold">${esc(mom.meetingType)}</td>
+              </tr>
+              <tr class="border-b border-gray-300">
+                <td class="p-2 font-bold bg-navy-subtle text-navy border-r border-gray-300">सभा क्रमांक (MOM / Ref. No.)</td>
+                <td class="p-2 font-mono font-bold text-navy">${esc(mom.resolutionNo)}</td>
+              </tr>
+              <tr class="border-b border-gray-300">
+                <td class="p-2 font-bold bg-navy-subtle text-navy border-r border-gray-300">दिनांक व वेळ (Date &amp; Time)</td>
+                <td class="p-2"><strong>${esc(dispDate)}</strong> ${mom.timeText ? `| ${esc(mom.timeText)}` : ''}</td>
+              </tr>
+              <tr class="border-b border-gray-300">
+                <td class="p-2 font-bold bg-navy-subtle text-navy border-r border-gray-300">सभेचे ठिकाण (Venue)</td>
+                <td class="p-2 font-semibold">${esc(mom.venue)}</td>
+              </tr>
+              <tr>
+                <td class="p-2 font-bold bg-navy-subtle text-navy border-r border-gray-300">सभेचे अध्यक्ष (Chairperson)</td>
+                <td class="p-2 font-bold">${esc(mom.chairperson || org.presidentName || '')}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="text-center font-bold text-sm text-navy bg-amber-50 border border-amber-300 py-1.5 rounded">
+            MINUTES OF MEETING (MOM) / सभा इतिवृत्त व ठराव
           </div>
-          <div class="space-y-3 text-xs leading-relaxed">
-            <div><strong>सभेचा प्रकार:</strong> ${esc(mom.meetingType)} • <strong>स्थळ:</strong> ${esc(mom.venue)}</div>
-            <div><strong>विषय:</strong> <span class="text-sm font-bold text-navy">${esc(mom.title)}</span></div>
-            <div class="p-3.5 rounded-lg bg-gray-50 border border-gray-200 whitespace-pre-line">${esc(mom.details)}</div>
-            ${mom.attendees ? `<div><strong>उपस्थित पदाधिकारी / सदस्य:</strong> ${esc(mom.attendees)}</div>` : ''}
-            <div><strong>ठराव स्थिती:</strong> <span class="font-bold text-emerald-800">${esc(mom.status)}</span></div>
+
+          <!-- Section 1: Attendees -->
+          <div class="space-y-1">
+            <h4 class="font-bold text-navy text-sm">१. उपस्थित कार्यकारिणी मंडळी व कार्यकर्ते</h4>
+            <div class="p-2.5 rounded bg-gray-50 border border-gray-200 whitespace-pre-line">${esc(mom.attendees)}</div>
+            <div class="text-[11px] text-gray-600"><strong>अनुपस्थित / रजाः</strong> ${esc(mom.absentNote || 'नोंदवहीप्रमाणे')}</div>
           </div>
-          <div class="grid grid-cols-3 gap-4 pt-10 mt-6 border-t border-dashed border-gray-300 text-center text-xs">
-            <div><div class="border-t border-gray-400 pt-1 font-bold text-navy">सेक्रेटरी (Secretary)</div><div class="text-[10px]">${esc(org.secretaryName || '')}</div></div>
-            <div><div class="border-t border-gray-400 pt-1 font-bold text-navy">खजिनदार (Treasurer)</div><div class="text-[10px]">${esc(org.treasurerName || '')}</div></div>
-            <div><div class="border-t border-gray-400 pt-1 font-bold text-navy">अध्यक्ष (President)</div><div class="text-[10px]">${esc(org.presidentName || '')}</div></div>
+
+          <!-- Section 2: Condolences (Optional) -->
+          ${condolences.length ? `
+          <div class="space-y-1">
+            <h4 class="font-bold text-navy text-sm">${esc(mom.condolenceTitle || '२. मागील मीटिंग पासून शोक व श्रद्धांजली')}</h4>
+            ${mom.condolenceIntro ? `<p class="text-gray-700">${esc(mom.condolenceIntro)}</p>` : ''}
+            <div class="p-2.5 rounded bg-gray-50 border border-gray-200 grid grid-cols-1 sm:grid-cols-2 gap-1">
+              ${condolences.map((c, i) => `<div>${i + 1}) ${esc(c)}</div>`).join('')}
+            </div>
+          </div>` : ''}
+
+          <!-- Section 3: Resolutions -->
+          <div class="space-y-2.5">
+            <h4 class="font-bold text-navy text-sm">${condolences.length ? '३.' : '२.'} पूर्ण झालेली कामे, विषय व ठराव (Resolutions)</h4>
+            ${topics.map(t => `
+              <div class="p-3 rounded-lg border border-gray-300 bg-white space-y-1.5 print-break-inside-avoid">
+                <div class="font-bold text-navy text-xs sm:text-sm">${esc(t.topicTitle)}</div>
+                ${t.details ? `<div><strong>तपशील / चर्चाः</strong> <span class="whitespace-pre-line">${esc(t.details)}</span></div>` : ''}
+                ${(t.resolutionNo || t.resolutionText) ? `
+                  <div class="p-2 rounded bg-emerald-50/70 border border-emerald-200">
+                    <strong>${esc(t.resolutionNo || 'ठराव')}:</strong> <span class="font-semibold">${esc(t.resolutionText)}</span>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mt-1 text-[11px] text-gray-700">
+                      <span>${t.proposer ? `<strong>सूचकः</strong> ${esc(t.proposer)}` : ''} ${t.seconder ? `&nbsp;&nbsp;<strong>अनुमोदकः</strong> ${esc(t.seconder)}` : ''}</span>
+                      <span class="font-bold text-emerald-800">✓ ${esc(t.status || 'सर्वानुमते मंजूर')}</span>
+                    </div>
+                  </div>` : ''}
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Section 4: Work Allocation Table -->
+          ${workItems.length ? `
+          <div class="space-y-1.5 print-break-inside-avoid">
+            <h4 class="font-bold text-navy text-sm">${condolences.length ? '४.' : '३.'} कामाचे वाटप व पुढील कार्यवाही (Work Allocation)</h4>
+            <table class="w-full border-collapse border border-gray-300 text-[11px]">
+              <thead>
+                <tr class="bg-navy text-white">
+                  <th class="p-1.5 border border-gray-300 text-center w-8">क्र.</th>
+                  <th class="p-1.5 border border-gray-300 text-left">कामाचा तपशील (Work / Action Item)</th>
+                  <th class="p-1.5 border border-gray-300 text-left w-1/3">जबाबदार व्यक्ती</th>
+                  <th class="p-1.5 border border-gray-300 text-center w-20">अंतिम तारीख</th>
+                  <th class="p-1.5 border border-gray-300 text-center w-20">स्थिती</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${workItems.map((w, idx) => `
+                  <tr class="border-b border-gray-300">
+                    <td class="p-1.5 border border-gray-300 text-center font-bold">${idx + 1}</td>
+                    <td class="p-1.5 border border-gray-300">${esc(w.task)}</td>
+                    <td class="p-1.5 border border-gray-300 font-semibold">${esc(w.responsible)}</td>
+                    <td class="p-1.5 border border-gray-300 text-center">${esc(w.dueDate || '—')}</td>
+                    <td class="p-1.5 border border-gray-300 text-center font-bold ${w.status === 'पूर्ण' ? 'text-emerald-700' : 'text-amber-800'}">${esc(w.status)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>` : ''}
+
+          <!-- Closing & Three Signatures -->
+          <div class="pt-2 text-xs font-medium text-gray-800">
+            ${esc(mom.closingNote || 'अध्यक्षांच्या परवानगीने आभार प्रदर्शन करून सभा समाप्त झाल्याचे जाहीर करण्यात आले.')}
+          </div>
+          <div class="grid grid-cols-3 gap-4 pt-10 mt-4 border-t border-dashed border-gray-300 text-center text-xs print-break-inside-avoid">
+            <div>
+              <div class="border-t border-gray-500 pt-1 font-bold text-navy">सेक्रेटरी (Secretary)</div>
+              <div class="text-[11px] font-semibold mt-0.5">${esc(mom.signSecretary || org.secretaryName || 'श्री हेमंत राणे')}</div>
+            </div>
+            <div>
+              <div class="border-t border-gray-500 pt-1 font-bold text-navy">खजिनदार (Treasurer)</div>
+              <div class="text-[11px] font-semibold mt-0.5">${esc(mom.signTreasurer || org.treasurerName || 'श्री सुधीर पेडणेकर')}</div>
+            </div>
+            <div>
+              <div class="border-t border-gray-500 pt-1 font-bold text-navy">अध्यक्ष (President)</div>
+              <div class="text-[11px] font-semibold mt-0.5">${esc(mom.signPresident || org.presidentName || 'श्री संतोष विश्वास गावडे')}</div>
+            </div>
           </div>
         </div>
       `;
-      openProDocModal(`📜 अधिकृत ठराव प्रत (${mom.resolutionNo})`, tharavHtml, `Tharav_${mom.resolutionNo}`);
+      const safeFile = (mom.resolutionNo || 'MOM').replace(/[^a-zA-Z0-9_-]+/g, '_');
+      openProDocModal(`📜 अधिकृत सभा इतिवृत्त (${mom.resolutionNo})`, tharavHtml, `Sindhudurg_Trust_${safeFile}`);
     }
 
     // ==================== 7. ANNUAL COMPLIANCE & AUDIT REMINDERS ====================
@@ -13018,46 +13444,211 @@
 
     function renderPage6MOMTab() {
       const list = state.meetingMinutes || [];
+      const org = getOrgLeadership();
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const defaultRef = `MOM/2026-27 / ${todayIso.slice(8,10)}-${todayIso.slice(5,7)}-${todayIso.slice(2,4)}`;
+
       return `
         <div class="space-y-5">
-          <div class="p-4 rounded-xl border border-gray-200 bg-gray-50 space-y-2.5 text-xs">
-            <h3 class="text-sm font-bold text-navy">+ नवीन सभा इतिवृत्त व अधिकृत ठराव नोंदवा (Meeting Minutes & Resolution)</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-              <select id="mom-type" class="px-2.5 py-2 bg-white border border-gray-300 rounded-lg font-semibold">
-                <option value="कार्यकारिणी सभा (Committee Meeting)">कार्यकारिणी सभा (Committee)</option>
-                <option value="वार्षिक सर्वसाधारण सभा (AGM)">वार्षिक सर्वसाधारण सभा (AGM)</option>
-                <option value="विशेष सभा (Special Meeting)">विशेष सभा (Special)</option>
-              </select>
-              <input id="mom-date" type="date" value="${new Date().toISOString().slice(0, 10)}" class="px-2.5 py-2 bg-white border border-gray-300 rounded-lg" />
-              <input id="mom-resno" type="text" placeholder="ठराव क्र. (रिकामे = Auto)" class="px-2.5 py-2 bg-white border border-gray-300 rounded-lg font-mono" />
-              <select id="mom-status" class="px-2.5 py-2 bg-white border border-gray-300 rounded-lg">
-                <option value="सर्वानुमते मंजूर (Approved)">✔ सर्वानुमते मंजूर</option>
-                <option value="प्रलंबित (Pending)">⏳ प्रलंबित</option>
-              </select>
-              <input id="mom-title" type="text" placeholder="ठरावाचा विषय (उदा. बँक खाते संचालन अधिकार / वार्षिक हिशेब मंजुरी) *" class="sm:col-span-2 px-2.5 py-2 bg-white border border-gray-300 rounded-lg font-semibold" />
-              <input id="mom-venue" type="text" placeholder="सभेचे ठिकाण" class="px-2.5 py-2 bg-white border border-gray-300 rounded-lg" />
-              <input id="mom-attendees" type="text" placeholder="उपस्थित सदस्य नावे" class="px-2.5 py-2 bg-white border border-gray-300 rounded-lg" />
-              <textarea id="mom-details" rows="3" placeholder="ठरावाचा सविस्तर मजकूर येथे लिहा *" class="sm:col-span-2 lg:col-span-4 px-2.5 py-2 bg-white border border-gray-300 rounded-lg"></textarea>
-              <button type="button" onclick="addMeetingMinute()" class="sm:col-span-2 lg:col-span-4 py-2 font-bold text-white bg-navy rounded-full hover:bg-navy-light">+ ठराव सेव्ह करा</button>
-            </div>
+          <!-- Audit Importance Notice Banner -->
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 leading-relaxed">
+            <strong>⚖️ ट्रस्ट ऑडिटसाठी महत्त्वपूर्ण (Trust Audit Compliance):</strong> ट्रस्ट नोंदणी (<span class="font-mono font-bold">GUJ/23664/AHMEDABAD</span>) झाल्यानंतर वार्षिक CA ऑडिट, बँक खाते संचालन, खर्चाची मंजुरी व चॅरिटी कमिशनर अहवालासाठी <strong>अधिकृत सभा इतिवृत्त व ठराव (MOM &amp; Resolutions)</strong> अनिवार्य असतात. खालील फॉर्ममधून सर्व ठराव व कामाचे वाटप भरून थेट अधिकृत PDF / प्रिंट स्वरूपात सेव्ह करा.
           </div>
 
+          <!-- Structured MOM Form matching Sindhudurg_Trust_MOM___2026-27___06-12-26.pdf -->
+          <div id="mom-form-box" class="p-4 sm:p-5 rounded-xl border-2 border-navy/25 bg-gray-50 space-y-4 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 pb-2.5">
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-navy">
+                  ${momFormDraft.editingId ? '✏️ सभा इतिवृत्त एडिट करा (Edit Official MOM)' : '+ नवीन अधिकृत सभा इतिवृत्त व ठराव नोंदवा (Official MOM Form)'}
+                </h3>
+                <p class="text-[11px] text-gray-500">सेव्ह केल्यावर आपोआप अधिकृत लेटरहेड व ३ स्वाक्षरींसह प्रिंट/PDF प्रत तयार होईल.</p>
+              </div>
+              ${momFormDraft.editingId ? `<button type="button" onclick="resetMomFormDraft(); renderAll();" class="px-3 py-1 text-xs font-semibold text-gray-700 bg-white border border-gray-300 rounded-full">नवीन फॉर्म उघडा</button>` : ''}
+            </div>
+
+            <!-- 1. Basic Meeting Metadata -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">सभेचा प्रकार (Meeting Type) *</label>
+                <select id="mom-type" class="w-full px-2.5 py-2 bg-white border border-gray-300 rounded-lg font-semibold">
+                  <option value="साधारण सभा / कार्यकारिणी सभा (General / Committee Meeting)">साधारण सभा / कार्यकारिणी सभा</option>
+                  <option value="कार्यकारिणी सभा (Committee Meeting)">कार्यकारिणी सभा (Committee)</option>
+                  <option value="वार्षिक सर्वसाधारण सभा (AGM)">वार्षिक सर्वसाधारण सभा (AGM)</option>
+                  <option value="विशेष सभा (Special Meeting)">विशेष सभा (Special Meeting)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">सभा क्रमांक (MOM / Ref. No.) *</label>
+                <input id="mom-resno" type="text" value="${defaultRef}" placeholder="उदा. MOM/2026-27 / 06-12-26" class="w-full px-2.5 py-2 bg-white border border-gray-300 rounded-lg font-mono font-bold text-navy" />
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">सभा दिनांक (Date) *</label>
+                <input id="mom-date" type="date" value="${todayIso}" class="w-full px-2.5 py-2 bg-white border border-gray-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">वार व वेळ (Day &amp; Time)</label>
+                <input id="mom-time" type="text" value="वेळः रविवार, संध्याकाळी ५:०० वाजता" placeholder="वेळः रविवार, संध्याकाळी ५:०० वाजता" class="w-full px-2.5 py-2 bg-white border border-gray-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">सभेचे ठिकाण (Venue) *</label>
+                <input id="mom-venue" type="text" value="श्री गणपती मंदिर, मेघाणी नगर, अहमदाबाद" placeholder="सभेचे ठिकाण" class="w-full px-2.5 py-2 bg-white border border-gray-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">सभेचे अध्यक्ष (Chairperson) *</label>
+                <input id="mom-chairperson" type="text" value="${esc(org.presidentName || 'श्री संतोष विश्वास गावडे')}" placeholder="सभेचे अध्यक्ष नाव" class="w-full px-2.5 py-2 bg-white border border-gray-300 rounded-lg font-semibold" />
+              </div>
+            </div>
+
+            <!-- 2. Attendees -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div class="sm:col-span-2">
+                <label class="block font-semibold text-gray-700 mb-1">१. उपस्थित कार्यकारिणी मंडळी व कार्यकर्ते (नावे व एकूण संख्या) *</label>
+                <textarea id="mom-attendees" rows="2" placeholder="उदा. १. रविकांत गावडे, २. सुधीर पेडणेकर, ... (एकूण उपस्थितीः 15 सदस्य)" class="w-full px-2.5 py-2 bg-white border border-gray-300 rounded-lg"></textarea>
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">अनुपस्थित / रजा</label>
+                <input id="mom-absent" type="text" value="नोंदवहीप्रमाणे" class="w-full px-2.5 py-2 bg-white border border-gray-300 rounded-lg" />
+              </div>
+            </div>
+
+            <!-- 3. Condolences (Optional) -->
+            <div class="p-3 rounded-lg bg-white border border-gray-200 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-bold text-navy">२. शोक व श्रद्धांजली नोंदी (असल्यास — रिकामे ठेवल्यास प्रिंटवर येणार नाही)</span>
+                <button type="button" onclick="addMomCondolenceRow()" class="px-2.5 py-1 text-[11px] font-bold text-navy bg-navy-subtle border border-navy/20 rounded-full hover:bg-navy hover:text-white">+ नाव जोडा</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input id="mom-cond-title" type="text" value="२. मागील मीटिंग पासून शोक व श्रद्धांजली" class="px-2.5 py-1.5 bg-gray-50 border border-gray-300 rounded-lg font-semibold" />
+                <input id="mom-cond-intro" type="text" placeholder="प्रस्तावना ओळ (उदा. मागील मीटिंग पासून निधन पावलेले सभासद व आप्तः)" class="px-2.5 py-1.5 bg-gray-50 border border-gray-300 rounded-lg" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${momFormDraft.condolences.map((c, idx) => `
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-gray-500 font-bold w-5">${idx + 1})</span>
+                    <input type="text" value="${esc(c)}" placeholder="निधन पावलेल्या सभासदाचे / आप्ताचे नाव व विभाग" class="mom-cond-input flex-1 px-2.5 py-1.5 bg-white border border-gray-300 rounded-lg" />
+                    <button type="button" onclick="removeMomCondolenceRow(${idx})" class="px-2 py-1 text-red-600 hover:bg-red-50 rounded">✕</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- 4. Agenda Topics & Resolutions -->
+            <div class="p-3 rounded-lg bg-white border border-gray-200 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-bold text-navy">३. सभेतील विषय, चर्चा व मंजूर ठराव (Resolutions) *</span>
+                <button type="button" onclick="addMomTopicRow()" class="px-3 py-1 text-[11px] font-bold text-white bg-navy rounded-full hover:bg-navy-light">+ नवीन विषय / ठराव जोडा</button>
+              </div>
+              <div class="space-y-3">
+                ${momFormDraft.topics.map((t, idx) => `
+                  <div class="mom-topic-card p-3 rounded-lg bg-gray-50 border border-gray-300 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-bold text-navy">विषय व ठराव #${idx + 1}</span>
+                      <button type="button" onclick="removeMomTopicRow(${idx})" class="text-xs text-red-600 font-semibold px-2 py-0.5 hover:bg-red-50 rounded">✕ काढा</button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <input type="text" value="${esc(t.topicTitle)}" placeholder="विषय शीर्षक (उदा. विषय 1: बँक खाते संचालन व खर्चास मंजुरी) *" class="mom-t-title sm:col-span-2 px-2.5 py-1.5 bg-white border border-gray-300 rounded-lg font-bold" />
+                      <input type="text" value="${esc(t.resolutionNo)}" placeholder="ठराव क्र. (उदा. ठराव क्र. ०१)" class="mom-t-resno px-2.5 py-1.5 bg-white border border-gray-300 rounded-lg font-mono font-bold text-navy" />
+                    </div>
+                    <textarea rows="2" placeholder="तपशील / चर्चा (उदा. १) हॉल बुक झालेला आहे. २) पावती बुक प्रिंट झालेली आहे...)" class="mom-t-details w-full px-2.5 py-1.5 bg-white border border-gray-300 rounded-lg">${esc(t.details)}</textarea>
+                    <textarea rows="2" placeholder='ठरावाचा मजकूर (उदा. "सदर ठराव सर्वानुमते मंजूर करण्यात आला.") *' class="mom-t-restext w-full px-2.5 py-1.5 bg-emerald-50/40 border border-emerald-300 rounded-lg font-semibold">${esc(t.resolutionText)}</textarea>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <input type="text" value="${esc(t.proposer)}" placeholder="सूचक (Proposer नाव)" class="mom-t-proposer px-2.5 py-1.5 bg-white border border-gray-300 rounded-lg" />
+                      <input type="text" value="${esc(t.seconder)}" placeholder="अनुमोदक (Seconder नाव)" class="mom-t-seconder px-2.5 py-1.5 bg-white border border-gray-300 rounded-lg" />
+                      <select class="mom-t-status px-2.5 py-1.5 bg-white border border-gray-300 rounded-lg font-bold text-emerald-800">
+                        <option value="सर्वानुमते मंजूर" ${t.status === 'सर्वानुमते मंजूर' ? 'selected' : ''}>✓ सर्वानुमते मंजूर</option>
+                        <option value="बहुमताने मंजूर" ${t.status === 'बहुमताने मंजूर' ? 'selected' : ''}>✓ बहुमताने मंजूर</option>
+                        <option value="प्रलंबित (Pending)" ${t.status === 'प्रलंबित (Pending)' ? 'selected' : ''}>⏳ प्रलंबित</option>
+                      </select>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- 5. Work Allocation Table -->
+            <div class="p-3 rounded-lg bg-white border border-gray-200 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-bold text-navy">४. कामाचे वाटप व पुढील कार्यवाही (Work Allocation Table)</span>
+                <button type="button" onclick="addMomWorkRow()" class="px-3 py-1 text-[11px] font-bold text-navy bg-navy-subtle border border-navy/25 rounded-full hover:bg-navy hover:text-white">+ नवीन काम जोडा</button>
+              </div>
+              <div class="space-y-2">
+                ${momFormDraft.workItems.map((w, idx) => `
+                  <div class="mom-work-row grid grid-cols-1 sm:grid-cols-12 gap-2 p-2.5 rounded-lg bg-gray-50 border border-gray-200 items-center">
+                    <div class="sm:col-span-5 flex items-center gap-1.5">
+                      <span class="font-bold text-navy w-5">${idx + 1}.</span>
+                      <input type="text" value="${esc(w.task)}" placeholder="कामाचा तपशील (Work / Action Item)" class="mom-w-task flex-1 px-2.5 py-1.5 bg-white border border-gray-300 rounded-lg" />
+                    </div>
+                    <div class="sm:col-span-3">
+                      <input type="text" value="${esc(w.responsible)}" placeholder="जबाबदार व्यक्ती (उदा. १) नाव, २) नाव)" class="mom-w-resp w-full px-2.5 py-1.5 bg-white border border-gray-300 rounded-lg" />
+                    </div>
+                    <div class="sm:col-span-2">
+                      <input type="text" value="${esc(w.dueDate)}" placeholder="अंतिम तारीख" class="mom-w-due w-full px-2.5 py-1.5 bg-white border border-gray-300 rounded-lg" />
+                    </div>
+                    <div class="sm:col-span-2 flex items-center gap-1">
+                      <select class="mom-w-status flex-1 px-2 py-1.5 bg-white border border-gray-300 rounded-lg font-semibold">
+                        <option value="सुरू आहे" ${w.status === 'सुरू आहे' ? 'selected' : ''}>सुरू आहे</option>
+                        <option value="बाकी" ${w.status === 'बाकी' ? 'selected' : ''}>बाकी</option>
+                        <option value="पूर्ण" ${w.status === 'पूर्ण' ? 'selected' : ''}>पूर्ण</option>
+                      </select>
+                      <button type="button" onclick="removeMomWorkRow(${idx})" class="px-1.5 py-1 text-red-600 hover:bg-red-50 rounded">✕</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- 6. Closing & Official Signatures -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+              <div class="sm:col-span-3">
+                <label class="block font-semibold text-gray-700 mb-1">सभा समारोप ओळ</label>
+                <input id="mom-closing" type="text" value="अध्यक्षांच्या परवानगीने आभार प्रदर्शन करून सभा समाप्त झाल्याचे जाहीर करण्यात आले." class="w-full px-2.5 py-1.5 bg-white border border-gray-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">सेक्रेटरी (Secretary) स्वाक्षरी नाव</label>
+                <input id="mom-sign-sec" type="text" value="${esc(org.secretaryName || 'श्री हेमंत राणे')}" class="w-full px-2.5 py-1.5 bg-white border border-gray-300 rounded-lg font-semibold" />
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">खजिनदार (Treasurer) स्वाक्षरी नाव</label>
+                <input id="mom-sign-treas" type="text" value="${esc(org.treasurerName || 'श्री सुधीर पेडणेकर')}" class="w-full px-2.5 py-1.5 bg-white border border-gray-300 rounded-lg font-semibold" />
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">अध्यक्ष (President) स्वाक्षरी नाव</label>
+                <input id="mom-sign-pres" type="text" value="${esc(org.presidentName || 'श्री संतोष विश्वास गावडे')}" class="w-full px-2.5 py-1.5 bg-white border border-gray-300 rounded-lg font-semibold" />
+              </div>
+            </div>
+
+            <button type="button" onclick="addMeetingMinute()" class="w-full py-2.5 text-sm font-bold text-white bg-navy rounded-full hover:bg-navy-light shadow-sm">
+              ✔ अधिकृत सभा इतिवृत्त व ठराव (MOM) सेव्ह करा व प्रत पहा
+            </button>
+          </div>
+
+          <!-- Saved MOM Records List -->
           <div class="space-y-3">
-            ${list.length ? list.map(m => `
+            <h4 class="text-sm font-bold text-navy">📚 सेव्ह केलेली सभा इतिवृत्ते व ठराव (${list.length})</h4>
+            ${list.length ? list.map(m => {
+              const tCount = Array.isArray(m.agendaTopics) ? m.agendaTopics.length : 1;
+              const wCount = Array.isArray(m.workItems) ? m.workItems.length : 0;
+              return `
               <div class="ufx-card p-4 bg-white border border-gray-200 text-xs space-y-2">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <span class="font-mono font-bold text-navy bg-navy-subtle px-2 py-0.5 rounded">${esc(m.resolutionNo)}</span>
+                    <span class="font-mono font-bold text-navy bg-navy-subtle px-2.5 py-0.5 rounded">${esc(m.resolutionNo)}</span>
                     <strong class="text-sm text-gray-900 ml-1.5">${esc(m.title)}</strong>
                   </div>
-                  <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="openTharavPrintModal('${m.id}')" class="px-3 py-1 text-xs font-bold text-white bg-navy rounded-full hover:bg-navy-light">🖨️ अधिकृत ठराव प्रत</button>
-                    ${isAdminRole() ? `<button type="button" onclick="deleteMeetingMinute('${m.id}')" class="text-red-600 px-1.5">✕</button>` : ''}
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" onclick="openTharavPrintModal('${m.id}')" class="px-3 py-1 text-xs font-bold text-white bg-navy rounded-full hover:bg-navy-light">🖨️ अधिकृत MOM प्रत / PDF</button>
+                    ${isKhajindarOrAdmin() ? `<button type="button" onclick="editMeetingMinute('${m.id}')" class="px-2.5 py-1 text-xs font-semibold text-navy bg-navy-subtle border border-navy/20 rounded-full hover:bg-navy hover:text-white">✏️ एडिट</button>` : ''}
+                    ${isAdminRole() ? `<button type="button" onclick="deleteMeetingMinute('${m.id}')" class="text-red-600 px-1.5 py-1 hover:bg-red-50 rounded">✕</button>` : ''}
                   </div>
                 </div>
-                <div class="text-gray-600">📅 ${esc(m.date)} • ${esc(m.meetingType)} • 📍 ${esc(m.venue)} • <strong class="text-emerald-700">${esc(m.status)}</strong></div>
-                <div class="p-2.5 rounded bg-gray-50 border border-gray-200 whitespace-pre-line">${esc(m.details)}</div>
-              </div>`).join('') : '<div class="p-6 text-center text-xs text-gray-400 border border-dashed border-gray-300 rounded-xl">अद्याप कोणताही सभा ठराव नोंदवलेला नाही.</div>'}
+                <div class="text-gray-600">
+                  📅 <strong>${esc(formatMomDisplayDate(m.date))}</strong> • ${esc(m.meetingType)} • 📍 ${esc(m.venue)} •
+                  <span class="font-semibold text-navy">${tCount} ठराव</span> • <span class="font-semibold text-amber-800">${wCount} कामांचे वाटप</span>
+                </div>
+                <div class="p-2.5 rounded bg-gray-50 border border-gray-200 whitespace-pre-line text-gray-800">${esc(m.details)}</div>
+              </div>`;
+            }).join('') : '<div class="p-6 text-center text-xs text-gray-400 border border-dashed border-gray-300 rounded-xl">अद्याप कोणतेही सभा इतिवृत्त नोंदवलेले नाही.</div>'}
           </div>
         </div>
       `;

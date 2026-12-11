@@ -827,6 +827,9 @@
             <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">Live</span>
           </div>
           <div id="sidebar-summary-body" class="text-[11px] text-gray-700 space-y-1"></div>
+          <div id="sidebar-backup-badge" class="pt-1.5 border-t border-stone-200/70 text-[10px] text-amber-800 font-semibold">
+            💾 शेवटचा JSON बॅकअप: अद्याप घेतलेला नाही
+          </div>
           <p class="text-[10px] text-gray-500 pt-1 border-t border-stone-200/70 leading-relaxed">
             सर्व बदल आपोआप ब्राउझरमध्ये सेव्ह होतात.
           </p>
@@ -1614,6 +1617,7 @@
         localStorage.setItem(DRIVE_SYNC_CONFIG_KEY, JSON.stringify(cfg));
       } catch (e) {}
       updateDriveSyncButtonUI();
+      refreshBackupStatusBadge();
     }
 
     function updateDriveSyncButtonUI() {
@@ -3619,6 +3623,23 @@
         .filter(m => m.name !== '');
 
       if (!Array.isArray(state.memberProfiles)) state.memberProfiles = [];
+      const normMemMob = normMobile10(mobile);
+      const dupMem = state.memberProfiles.find(p =>
+        (normMemMob && normMemMob.length === 10 && normMobile10(p.mobile) === normMemMob) ||
+        String(p.fullName || '').trim().toLowerCase() === fullName.toLowerCase()
+      );
+      if (dupMem && !window._confirmDupMemberBypass) {
+        window._confirmDupMemberBypass = true;
+        openConfirmModal(
+          '⚠️ डुप्लिकेट सदस्य नोंदणी तपासणी',
+          `"${dupMem.fullName}" (मोबाईल: ${dupMem.mobile || '-'}) हे आधीच सदस्य निर्देशिकेत नोंदवलेले आहेत. तरीही नवीन नोंदणी करायची का?`,
+          () => {
+            submitMemberFamilyDetails();
+          }
+        );
+        return;
+      }
+      window._confirmDupMemberBypass = false;
       const nowTs = Date.now();
       state.memberProfiles.push({
         id: uid('MP'),
@@ -6423,13 +6444,55 @@
             </div>
           </div>
 
+          <!-- SAMMELAN HALL COUNTER QUICK LOOKUP (1-SCREEN CHECK) -->
+          <div class="p-3.5 sm:p-4 rounded-xl border border-indigo-200 bg-indigo-50/40 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-bold text-navy">⚡ संमेलन हॉल Counter Quick Lookup (नाव / मोबाईल / पावती क्र.)</div>
+              <span class="text-[11px] text-gray-500">वर्गणी स्थिती + कुटुंब + पास एकाच ठिकाणी पहा</span>
+            </div>
+            <input id="hall-counter-lookup-input" type="text" value="${esc(window.hallCounterQuery || '')}"
+              oninput="window.hallCounterQuery=this.value; renderAll(); const el=document.getElementById('hall-counter-lookup-input'); if(el){el.focus(); el.setSelectionRange(el.value.length, el.value.length);}"
+              placeholder="सदस्याचे नाव, १० अंकी मोबाईल किंवा पावती क्र. टाका..."
+              class="w-full px-3 py-2 text-xs bg-white border border-indigo-200 rounded-lg" />
+            ${(() => {
+              const hq = String(window.hallCounterQuery || '').trim().toLowerCase();
+              if (!hq) return '';
+              const matches = (state.registrations.vargani || []).filter(v =>
+                (`${v.name || ''} ${v.mobile || ''} ${v.receiptNo || ''}`).toLowerCase().includes(hq)
+              ).slice(0, 5);
+              if (!matches.length) {
+                return `<div class="text-xs text-amber-800 font-semibold">⚠ या नावाची/नंबरची वर्गणी नोंद सापडली नाही.</div>`;
+              }
+              return `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">${matches.map(m => {
+                const pts = getVarganiParts(m);
+                const claimedCnt = Object.keys(m.laniClaims || {}).filter(k => m.laniClaims[k] && m.laniClaims[k].claimed).length;
+                const isPd = m.status === 'Paid';
+                return `<div class="p-2.5 rounded-lg bg-white border ${isPd ? 'border-emerald-200' : 'border-amber-300'} flex items-center justify-between gap-2 text-xs">
+                  <div>
+                    <div class="font-bold text-navy">${esc(m.name)} <span class="font-mono text-[11px] text-gray-500">(${esc(m.receiptNo || '-')})</span></div>
+                    <div class="text-[11px] text-gray-600">📱 ${esc(m.mobile || '-')} • 👨‍👩‍👧‍👦 ${m.familyCount} व्यक्ती • 🎟️ ${pts.totalPasses} पास (लाणी: ${claimedCnt}/${pts.totalPasses})</div>
+                  </div>
+                  <div class="flex flex-col items-end gap-1 shrink-0">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isPd ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">${isPd ? '✔ भरले' : '⏳ बाकी'}</span>
+                    ${isPd ? `<button type="button" onclick="openHaldiPassModal('${m.id}')" class="px-2 py-0.5 text-[11px] font-semibold text-white bg-navy rounded">पास पहा</button>` : ''}
+                  </div>
+                </div>`;
+              }).join('')}</div>`;
+            })()}
+          </div>
+
           <!-- CLEAN ACTION HEADER FOR FORM & LIST -->
           <div class="flex flex-wrap items-center justify-between gap-2.5">
-            <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[200px]">
+            <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[200px]">
               <h3 class="text-sm font-bold text-gray-800 whitespace-nowrap">वर्गणी यादी (${rows.length})</h3>
               <input id="vargani-search-input" type="text" value="${esc(varganiSearchQuery)}" oninput="setVarganiSearch(this.value)"
                 placeholder="नाव, मोबाईल किंवा पावती क्र. शोधा..."
-                class="flex-1 min-w-[170px] max-w-xs px-3 py-1.5 text-xs bg-white border border-stone-300 rounded-lg" />
+                class="flex-1 min-w-[160px] max-w-xs px-3 py-1.5 text-xs bg-white border border-stone-300 rounded-lg" />
+              <div class="flex items-center gap-1 text-[11px]">
+                <button type="button" onclick="window.varganiStatusFilter='ALL'; renderAll();" class="px-2.5 py-1 rounded-full font-semibold border ${(window.varganiStatusFilter || 'ALL') === 'ALL' ? 'bg-navy text-white border-navy' : 'bg-white text-gray-700 border-stone-300'}">सर्व (${rows.length})</button>
+                <button type="button" onclick="window.varganiStatusFilter='Paid'; renderAll();" class="px-2.5 py-1 rounded-full font-semibold border ${window.varganiStatusFilter === 'Paid' ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white text-emerald-800 border-emerald-200'}">✔ भरले (${paidVarganiCount})</button>
+                <button type="button" onclick="window.varganiStatusFilter='Pending'; regListExpanded.vargani=true; renderAll();" class="px-2.5 py-1 rounded-full font-semibold border ${window.varganiStatusFilter === 'Pending' ? 'bg-amber-600 text-white border-amber-600' : 'bg-white text-amber-800 border-amber-300'}">⏳ बाकी (${rows.length - paidVarganiCount})</button>
+              </div>
             </div>
             <button type="button" onclick="toggleVarganiForm()"
               class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg shadow-xs transition ${
@@ -6560,9 +6623,12 @@
               <tbody class="divide-y divide-stone-100">
                 ${(() => {
                   const q = (varganiSearchQuery || '').trim().toLowerCase();
-                  const filteredVargani = q
-                    ? rows.filter(r => (`${r.name || ''} ${r.mobile || ''} ${r.receiptNo || ''} ${r.receiverName || ''}`).toLowerCase().includes(q))
-                    : rows;
+                  const stFilt = window.varganiStatusFilter || 'ALL';
+                  const filteredVargani = rows.filter(r => {
+                    if (stFilt !== 'ALL' && r.status !== stFilt) return false;
+                    if (q && !(`${r.name || ''} ${r.mobile || ''} ${r.receiptNo || ''} ${r.receiverName || ''}`).toLowerCase().includes(q)) return false;
+                    return true;
+                  });
                   if (filteredVargani.length === 0) {
                     return `<tr><td colspan="5" class="py-10 text-center text-xs text-gray-500">${q ? 'शोधलेल्या नावाची नोंद सापडली नाही.' : "अद्याप कोणतीही वर्गणी नोंदवलेली नाही. वरील <strong>'+ नवीन वर्गणी नोंदवा'</strong> बटणावर क्लिक करा."}</td></tr>`;
                   }
@@ -6673,8 +6739,8 @@
     }
 
     function adminSetLaniStatus(varganiId, passIndex, shouldClaim, refreshPassModal = false) {
-      if (!isAdminRole()) {
-        showToast('फक्त अध्यक्ष (Admin) लाणी स्थिती बदलू शकतात', true);
+      if (!isKhajindarOrAdmin()) {
+        showToast('फक्त अध्यक्ष (Admin) किंवा खजिनदार लाणी स्थिती बदलू शकतात', true);
         return;
       }
       const record = state.registrations.vargani.find(x => x.id === varganiId);
@@ -6713,7 +6779,7 @@
     }
 
     function adminResetLaniConfirm(varganiId, passIndex, refreshPassModal = false) {
-      if (!isAdminRole()) return;
+      if (!isKhajindarOrAdmin()) return;
       const record = state.registrations.vargani.find(x => x.id === varganiId);
       if (!record) return;
       const passCode = getPassCode(record, passIndex);
@@ -7404,7 +7470,7 @@
                           ${!p.claimed
                             ? `<button type="button" onclick="processLaniPassScan('${esc(p.passCode)}', false)" class="px-2.5 py-1 text-xs font-semibold text-white bg-emerald-600 rounded hover:bg-emerald-700">✔ लाणी द्या</button>`
                             : `<button type="button" onclick="sendWhatsAppLaniReceived('${p.record.id}', ${p.passIndex})" class="px-2.5 py-1 text-xs font-semibold text-white bg-emerald-600 rounded hover:bg-emerald-700">लाणी WA</button>
-                               ${isAdminRole() ? `<button type="button" onclick="adminResetLaniConfirm('${p.record.id}', ${p.passIndex}, false)" class="px-2 py-1 text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-300 rounded hover:bg-amber-100" title="अध्यक्ष एडिट: लाणी बाकी करा">✎ बाकी करा</button>` : ''}`
+                               ${isKhajindarOrAdmin() ? `<button type="button" onclick="adminResetLaniConfirm('${p.record.id}', ${p.passIndex}, false)" class="px-2 py-1 text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-300 rounded hover:bg-amber-100" title="अध्यक्ष एडिट: लाणी बाकी करा">✎ बाकी करा</button>` : ''}`
                           }
                           <button type="button" onclick="openHaldiPassModal('${p.record.id}')" class="px-2 py-1 text-xs font-medium text-navy bg-navy-subtle border border-navy/20 rounded hover:bg-navy hover:text-white">पास पहा</button>
                         </td>
@@ -7570,7 +7636,15 @@
             </div>
           </div>
 
-          <!-- Donations Table (TOGGLED BY SHOW LIST BUTTON) -->
+          <!-- Donations Filter Strip & Table -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <span class="font-bold text-gray-700">फिल्टर:</span>
+              <button type="button" onclick="window.donationStatusFilter='ALL'; renderAll();" class="px-2.5 py-1 rounded-full font-semibold border ${(window.donationStatusFilter || 'ALL') === 'ALL' ? 'bg-navy text-white border-navy' : 'bg-white text-gray-700 border-stone-300'}">सर्व (${rows.length})</button>
+              <button type="button" onclick="window.donationStatusFilter='Paid'; renderAll();" class="px-2.5 py-1 rounded-full font-semibold border ${window.donationStatusFilter === 'Paid' ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white text-emerald-800 border-emerald-200'}">✔ जमा (${rows.filter(d => d.status === 'Paid').length})</button>
+              <button type="button" onclick="window.donationStatusFilter='Pending'; regListExpanded.donations=true; renderAll();" class="px-2.5 py-1 rounded-full font-semibold border ${window.donationStatusFilter === 'Pending' ? 'bg-amber-600 text-white border-amber-600' : 'bg-white text-amber-800 border-amber-300'}">⏳ बाकी (${rows.filter(d => d.status !== 'Paid').length})</button>
+            </div>
+          </div>
           ${renderShowListButton('donations', rows.length, 'देणगी यादी पहा (Show List)')}
           ${regListExpanded.donations ? `
           <div class="table-scroll-hint text-[11px] text-gray-400 text-right mb-1">← तक्ता डावीकडे-उजवीकडे स्क्रोल करा →</div>
@@ -7589,9 +7663,12 @@
                 </tr>
               </thead>
               <tbody>
-                ${rows.length === 0
-                  ? `<tr><td colspan="8" class="py-6 text-center text-xs text-gray-500">अद्याप कोणतीही देणगी नोंदवलेली नाही.</td></tr>`
-                  : rows.map((d, i) => `
+                ${(() => {
+                  const dSt = window.donationStatusFilter || 'ALL';
+                  const filteredDonations = dSt === 'ALL' ? rows : rows.filter(d => d.status === dSt);
+                  return filteredDonations.length === 0
+                  ? `<tr><td colspan="8" class="py-6 text-center text-xs text-gray-500">या फिल्टरमध्ये कोणतीही देणगी नोंद सापडली नाही.</td></tr>`
+                  : filteredDonations.map((d, i) => `
                     <tr class="border-b border-gray-100">
                       <td class="py-2.5 px-3 text-gray-500">${i + 1}</td>
                       <td class="py-2.5 px-3 font-mono text-xs font-semibold text-navy">${esc(d.receiptNo || '-')}</td>
@@ -7626,8 +7703,8 @@
                         <button type="button" onclick="deleteRegItem('donations', '${d.id}')" class="text-red-600 hover:underline text-xs ml-1" title="नोंद काढा (Delete)">🗑️ काढा</button>` : ''}
                       </td>
                     </tr>
-                  `).join('')
-                }
+                  `).join('');
+                })()}
               </tbody>
             </table>
           </div>
@@ -7672,6 +7749,24 @@
 
       try {
         await fetchLatestFromDriveBeforeCreate();
+
+        const normDonMob = normMobile10(mobile);
+        const dupD = (state.registrations.donations || []).find(d =>
+          (normDonMob && normDonMob.length === 10 && normMobile10(d.mobile) === normDonMob && Number(d.amount) === amount) ||
+          (String(d.name || '').trim().toLowerCase() === name.toLowerCase() && Number(d.amount) === amount)
+        );
+        if (dupD && !window._confirmDupDonationBypass) {
+          window._confirmDupDonationBypass = true;
+          openConfirmModal(
+            '⚠️ डुप्लिकेट देणगी तपासणी (Duplicate Alert)',
+            `"${dupD.name}" यांची ${formatINR(dupD.amount)} देणगी (पावती: ${dupD.receiptNo || '-'}) आधीच नोंदवलेली आहे. तरीही नवीन देणगी सेव्ह करायची का?`,
+            () => {
+              addDonation();
+            }
+          );
+          return;
+        }
+        window._confirmDupDonationBypass = false;
 
         let receiptNo = manualReceipt;
         if (receiptNo) {
@@ -8346,6 +8441,25 @@
       try {
         // Pull latest Drive records first so multiple karyakartas never get the same receipt/pass number
         await fetchLatestFromDriveBeforeCreate();
+
+        // Duplicate Warning check (mobile or exact name)
+        const normNewMob = normMobile10(mobile);
+        const dupV = (state.registrations.vargani || []).find(v =>
+          (normNewMob && normNewMob.length === 10 && normMobile10(v.mobile) === normNewMob) ||
+          String(v.name || '').trim().toLowerCase() === name.toLowerCase()
+        );
+        if (dupV && !window._confirmDupVarganiBypass) {
+          window._confirmDupVarganiBypass = true;
+          openConfirmModal(
+            '⚠️ डुप्लिकेट वर्गणी तपासणी (Duplicate Alert)',
+            `"${dupV.name}" (${dupV.mobile || 'मोबाईल नाही'}, पावती: ${dupV.receiptNo || '-'}) यांची वर्गणी आधीच नोंदवलेली आहे. तरीही नवीन नोंद सेव्ह करायची का?`,
+            () => {
+              addVargani();
+            }
+          );
+          return;
+        }
+        window._confirmDupVarganiBypass = false;
 
         let receiptNo = manualReceipt;
         if (receiptNo) {
@@ -10237,7 +10351,33 @@
     }
 
     // ==================== BACKUP EXPORT / IMPORT / AUTHORISED RESET ====================
+    const LAST_BACKUP_META_KEY = 'smm_sammelan_2027_last_backup_iso';
+    function refreshBackupStatusBadge() {
+      const badgeEl = document.getElementById('sidebar-backup-badge');
+      if (!badgeEl) return;
+      try {
+        const rawIso = localStorage.getItem(LAST_BACKUP_META_KEY);
+        if (!rawIso) {
+          badgeEl.textContent = '💾 शेवटचा JSON बॅकअप: अद्याप घेतलेला नाही';
+          badgeEl.className = 'pt-1.5 border-t border-stone-200/70 text-[10px] text-amber-800 font-semibold';
+          return;
+        }
+        const dt = new Date(rawIso);
+        const daysOld = Math.floor((Date.now() - dt.getTime()) / (1000 * 60 * 60 * 24));
+        const fmt = dt.toLocaleString('mr-IN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+        if (daysOld >= 7) {
+          badgeEl.textContent = `⚠️ JSON बॅकअप जुना (${daysOld} दिवस): ${fmt}`;
+          badgeEl.className = 'pt-1.5 border-t border-stone-200/70 text-[10px] text-red-700 font-bold';
+        } else {
+          badgeEl.textContent = `✔ शेवटचा JSON बॅकअप: ${fmt}`;
+          badgeEl.className = 'pt-1.5 border-t border-stone-200/70 text-[10px] text-emerald-700 font-semibold';
+        }
+      } catch (e) {}
+    }
+
     function exportBackup() {
+      try { localStorage.setItem(LAST_BACKUP_META_KEY, new Date().toISOString()); } catch (e) {}
+      refreshBackupStatusBadge();
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');

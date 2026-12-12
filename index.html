@@ -3055,7 +3055,7 @@
             updatedAt: nowTs
           });
           saveState();
-          memberModeTab = ''; newMemberFormOpen = false; regMemberEditMode = false; userSession = { loggedIn: true, role: 'member', name: fullName, mobile: mob10 };
+          resetMemberPortalState(); userSession = { loggedIn: true, role: 'member', name: fullName, mobile: mob10 };
           saveUserSession();
           applyLoginVisibility();
           renderAll();
@@ -3076,7 +3076,7 @@
           showLoginErr('चुकीचा Password! कृपया बरोबर पासवर्ड टाका.');
           return;
         }
-        memberModeTab = ''; newMemberFormOpen = false; regMemberEditMode = false; userSession = { loggedIn: true, role: 'member', name: acc.name || 'सदस्य', mobile: mob10 };
+        resetMemberPortalState(); userSession = { loggedIn: true, role: 'member', name: acc.name || 'सदस्य', mobile: mob10 };
       } else if (selectedLoginRole === 'karyakarta') {
         if (!rawMobile) {
           showLoginErr('कृपया कार्यकर्त्याचे नाव किंवा मोबाईल नंबर टाका.');
@@ -3166,6 +3166,7 @@
     }
 
     function logoutToLoginScreen() {
+      resetMemberPortalState();
       stopLaniCamera();
       try { if (typeof state !== 'undefined' && state) localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       userSession = { loggedIn: false, role: 'member', name: '' };
@@ -3355,6 +3356,7 @@
         userSession = { loggedIn: true, role: 'admin', name: 'अध्यक्ष' };
       }
 
+      resetMemberPortalState();
       saveUserSession();
       closeRoleModal();
       renderAll();
@@ -3432,7 +3434,7 @@
       ).join('')}`;
     }
 
-    let memberModeTab = ''; // '' | 'new' | 'registered'
+    let memberModeTab = ''; // '' | 'new' | 'edit' | 'registered' | 'sammelan'
     let newMemberFormOpen = false;
     let memberFormState = {
       fullName: '',
@@ -3471,21 +3473,58 @@
       memberFormFamilyRows = [makeEmptyFamilyMember()];
     }
 
+    function getMyRegisteredProfile() {
+      if (!userSession.loggedIn || !isMemberRole()) return null;
+      const myMob = normMobile10(userSession.mobile);
+      if (myMob.length !== 10) return null;
+      const list = Array.isArray(state.memberProfiles) ? state.memberProfiles : [];
+      // Prefer the primary registration; retain legacy family-contact matching.
+      return list.find(p => normMobile10(p.mobile) === myMob)
+        || list.find(p => isOwnMemberProfile(p)) || null;
+    }
+
+    function resetMemberPortalState() {
+      memberDirectoryPage = 1;
+      duplicateFamilyPage = 1;
+      memberDirectoryQuery = '';
+      memberDirectoryArea = 'ALL';
+      showDuplicateFamilyEntries = false;
+      memberModeTab = '';
+      newMemberFormOpen = false;
+      regMemberSearchPhone = '';
+      regMemberFoundId = null;
+      regMemberEditMode = false;
+      regMemberEditDraft = null;
+      regMemberLookupError = '';
+      resetNewMemberFormState();
+    }
+
     function setMemberModeTab(mode) {
       regMemberLookupError = '';
+      if (isMemberRole() && (mode === 'new' || mode === 'edit')) {
+        const mine = getMyRegisteredProfile();
+        if (mine) {
+          // Registered members always edit their existing record, never create another.
+          if (memberModeTab === 'edit' && regMemberEditMode && regMemberEditDraft?.id === mine.id) return;
+          startEditRegisteredMember(mine.id);
+          return;
+        }
+        mode = 'new';
+      }
       if (mode === 'new') {
         memberModeTab = 'new';
         newMemberFormOpen = true;
         regMemberFoundId = null;
         regMemberEditMode = false;
         regMemberEditDraft = null;
-        if (isMemberRole() && userSession.mobile && !memberFormState.mobile) {
+        if (isMemberRole() && userSession.mobile) {
           memberFormState.mobile = normMobile10(userSession.mobile);
         }
         if (isMemberRole() && userSession.name && !memberFormState.fullName) {
           memberFormState.fullName = userSession.name;
         }
       } else if (mode === 'registered') {
+        if (memberModeTab !== 'registered') memberDirectoryPage = 1;
         memberModeTab = 'registered';
         newMemberFormOpen = false;
         regMemberEditMode = false;
@@ -3498,8 +3537,7 @@
         if (isMemberRole()) {
           const myMob = normMobile10(userSession.mobile);
           regMemberSearchPhone = myMob;
-          const list = Array.isArray(state.memberProfiles) ? state.memberProfiles : [];
-          const mine = list.find(p => isOwnMemberProfile(p));
+          const mine = getMyRegisteredProfile();
           regMemberFoundId = mine ? mine.id : null;
         }
       } else {
@@ -3571,7 +3609,20 @@
       };
     }
 
-    function submitMemberFamilyDetails() {
+    function submitMemberFamilyDetails(confirmSameName = false) {
+      if (isMemberRole()) {
+        if (!userSession.loggedIn || normMobile10(userSession.mobile).length !== 10) {
+          showToast('कृपया मोबाईल नंबरने Member Login करा.', true);
+          return;
+        }
+        const mine = getMyRegisteredProfile();
+        if (mine) {
+          startEditRegisteredMember(mine.id);
+          showToast('तुमच्या कुटुंबाची नोंदणी आधीच झाली आहे. नवीन नोंदणीऐवजी माहिती एडिट करा.', true);
+          return;
+        }
+        memberFormState.mobile = normMobile10(userSession.mobile);
+      }
       const fullName = String(memberFormState.fullName || '').trim();
       const age = String(memberFormState.age || '').trim();
       const mobile = String(memberFormState.mobile || '').trim();
@@ -3628,18 +3679,16 @@
         (normMemMob && normMemMob.length === 10 && normMobile10(p.mobile) === normMemMob) ||
         String(p.fullName || '').trim().toLowerCase() === fullName.toLowerCase()
       );
-      if (dupMem && !window._confirmDupMemberBypass) {
-        window._confirmDupMemberBypass = true;
+      if (dupMem && !confirmSameName) {
         openConfirmModal(
           '⚠️ डुप्लिकेट सदस्य नोंदणी तपासणी',
           `"${dupMem.fullName}" (मोबाईल: ${dupMem.mobile || '-'}) हे आधीच सदस्य निर्देशिकेत नोंदवलेले आहेत. तरीही नवीन नोंदणी करायची का?`,
           () => {
-            submitMemberFamilyDetails();
+            submitMemberFamilyDetails(true);
           }
         );
         return;
       }
-      window._confirmDupMemberBypass = false;
       const nowTs = Date.now();
       state.memberProfiles.push({
         id: uid('MP'),
@@ -3662,6 +3711,12 @@
 
       saveState();
       resetNewMemberFormState();
+      if (isMemberRole()) {
+        memberModeTab = 'registered';
+        newMemberFormOpen = false;
+        regMemberEditMode = false;
+        regMemberEditDraft = null;
+      }
       renderAll();
       showToast('✔ नवीन सदस्य नोंदणी यशस्वी झाली!');
     }
@@ -3723,7 +3778,7 @@
       const list = Array.isArray(state.memberProfiles) ? state.memberProfiles : [];
       const target = list.find(p => p.id === id);
       if (!target) return;
-      if (isMemberRole() && !isOwnMemberProfile(target)) {
+      if (isMemberRole() && getMyRegisteredProfile()?.id !== target.id) {
         showToast('तुम्ही फक्त तुमच्या स्वतःच्या मोबाईल नंबरवरील कुटुंबाची माहिती एडिट करू शकता.', true);
         return;
       }
@@ -3749,11 +3804,17 @@
             }))
           : [makeEmptyFamilyMember()]
       };
+      if (isMemberRole()) {
+        memberModeTab = 'edit';
+        newMemberFormOpen = false;
+        regMemberFoundId = target.id;
+      }
       regMemberEditMode = true;
       renderAll();
     }
 
     function cancelEditRegisteredMember() {
+      if (isMemberRole()) memberModeTab = 'registered';
       regMemberEditMode = false;
       regMemberEditDraft = null;
       renderAll();
@@ -3795,7 +3856,7 @@
       if (!regMemberEditDraft) return;
       const fullName = String(regMemberEditDraft.fullName || '').trim();
       const age = String(regMemberEditDraft.age || '').trim();
-      const mobile = String(regMemberEditDraft.mobile || '').trim();
+      let mobile = String(regMemberEditDraft.mobile || '').trim();
 
       if (!fullName || !mobile) {
         showToast('कृपया नाव व मोबाईल क्रमांक भरा', true);
@@ -3809,11 +3870,12 @@
         showToast('सदस्य नोंद सापडली नाही — कृपया पुन्हा शोधा', true);
         return;
       }
-      if (isMemberRole() && !isOwnMemberProfile(list[idx])) {
+      if (isMemberRole() && (memberModeTab !== 'edit' || getMyRegisteredProfile()?.id !== list[idx].id)) {
         showToast('तुम्ही फक्त तुमच्या स्वतःच्या मोबाईल नंबरवरील कुटुंबाची माहिती एडिट करू शकता.', true);
         return;
       }
 
+      if (isMemberRole()) mobile = String(list[idx].mobile || '').trim();
       const taluka = String(regMemberEditDraft.taluka || '').trim();
       const gav = String(regMemberEditDraft.gav || '').trim();
       const address = String(regMemberEditDraft.address || '').trim();
@@ -3861,6 +3923,7 @@
       state.memberProfiles = list;
       regMemberFoundId = list[idx].id;
       saveState();
+      if (isMemberRole()) memberModeTab = 'registered';
       regMemberEditMode = false;
       regMemberEditDraft = null;
       renderAll();
@@ -3926,7 +3989,7 @@
     }
 
     function renderNewMemberRegistrationForm() {
-      if (!newMemberFormOpen) return '';
+      if (!newMemberFormOpen || (isMemberRole() && getMyRegisteredProfile())) return '';
 
       const famRowsHtml = memberFormFamilyRows.map((fm, idx) => `
         <div class="p-3.5 sm:p-4 rounded-xl bg-stone-50/90 border border-stone-200 space-y-3">
@@ -4037,9 +4100,9 @@
             </div>
             <div>
               <label class="block text-xs font-semibold text-gray-700 mb-1">मोबाईल क्रमांक (Mobile Number) *</label>
-              <input id="mp-member-mobile" type="tel" value="${esc(memberFormState.mobile)}" placeholder="१० अंकी मोबाईल नंबर"
+              <input id="mp-member-mobile" type="tel" value="${esc(memberFormState.mobile)}" placeholder="१० अंकी मोबाईल नंबर" ${isMemberRole() ? 'readonly' : ''}
                 oninput="updateMemberFormField('mobile', this.value)"
-                class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
+                class="w-full px-3 py-2 text-sm ${isMemberRole() ? 'bg-stone-100 text-gray-600 cursor-not-allowed' : 'bg-white'} border border-stone-300 rounded-lg" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-gray-700 mb-1">तालुका (सिंधुदुर्ग)</label>
@@ -4108,94 +4171,11 @@
     }
 
     function renderRegisteredMemberLookupView() {
+      if (isMemberRole() && memberModeTab !== 'edit') return renderMemberDirectory();
       const list = Array.isArray(state.memberProfiles) ? state.memberProfiles : [];
-      const myMob = normMobile10(userSession.mobile);
       const found = isMemberRole()
-        ? (list.find(p => isOwnMemberProfile(p)) || null)
+        ? getMyRegisteredProfile()
         : (regMemberFoundId ? list.find(p => p.id === regMemberFoundId) : null);
-
-      let ownHeaderCardHtml = '';
-      if (isMemberRole()) {
-        if (found && !regMemberEditMode) {
-          const famList = Array.isArray(found.familyMembers) ? found.familyMembers : [];
-          ownHeaderCardHtml = `
-            <div class="p-4 sm:p-5 rounded-2xl border-2 border-navy bg-navy-subtle/35 shadow-sm space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-navy/20">
-                <div>
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <span class="px-2.5 py-0.5 text-[11px] font-bold bg-navy text-white rounded-full">★ तुमची नोंदणी व कुटुंब माहिती (लॉगिन मोबाईल: ${esc(myMob)})</span>
-                  </div>
-                  <h3 class="text-base sm:text-lg font-bold text-navy mt-1.5">${esc(found.fullName)}</h3>
-                  <p class="text-xs text-gray-600">मोबाईल: <strong>${esc(found.mobile)}</strong> • वय: <strong>${esc(found.age || '-')}</strong> वर्षे • गाव: <strong>${esc(found.gav || '-')}</strong> (${esc(found.taluka || '-')})</p>
-                </div>
-                <button type="button" onclick="startEditRegisteredMember('${found.id}')" title="स्वतःच्या कुटुंबाची माहिती एडिट करा (Edit Details)"
-                  class="px-4 py-2 text-xs font-bold text-white bg-bhagwa rounded-lg hover:bg-bhagwa-dark shadow-xs">
-                  ✏️ स्वतःची माहिती Edit करा
-                </button>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
-                <div class="p-2.5 rounded-lg bg-white border border-stone-200">
-                  <span class="text-gray-500 block text-[11px]">लिंग / वैवाहिक स्थिती</span>
-                  <span class="font-semibold text-gray-900">${esc(found.gender || '-')} • ${esc(found.maritalStatus || '-')}</span>
-                </div>
-                <div class="p-2.5 rounded-lg bg-white border border-stone-200">
-                  <span class="text-gray-500 block text-[11px]">तालुका / मूळ गाव</span>
-                  <span class="font-semibold text-gray-900">${esc(found.taluka || '-')} • ${esc(found.gav || '-')}</span>
-                </div>
-                <div class="p-2.5 rounded-lg bg-white border border-stone-200">
-                  <span class="text-gray-500 block text-[11px]">परिसर / विभाग (Area)</span>
-                  <span class="font-semibold text-gray-900">${esc(found.area || '-')}</span>
-                </div>
-                <div class="sm:col-span-2 lg:col-span-3 p-2.5 rounded-lg bg-white border border-stone-200">
-                  <span class="text-gray-500 block text-[11px]">निवासी पत्ता (Resident Address)</span>
-                  <span class="font-semibold text-gray-900">${esc(found.address || '-')}</span>
-                </div>
-                <div class="p-2.5 rounded-lg bg-white border border-stone-200">
-                  <span class="text-gray-500 block text-[11px]">शिक्षण (Education)</span>
-                  <span class="font-semibold text-gray-900">${esc(found.education || '-')}</span>
-                </div>
-                <div class="sm:col-span-2 p-2.5 rounded-lg bg-white border border-stone-200">
-                  <span class="text-gray-500 block text-[11px]">व्यवसाय / नोकरी (Occupation)</span>
-                  <span class="font-semibold text-gray-900">${esc(found.occupation || '-')}</span>
-                </div>
-              </div>
-
-              <div class="space-y-2 pt-2 border-t border-navy/15">
-                <div class="text-xs font-bold text-navy">तुमच्या कुटुंबातील सदस्य (${famList.length})</div>
-                ${famList.length === 0
-                  ? `<p class="text-xs text-gray-600">कोणतेही कुटुंब सदस्य जोडलेले नाहीत. जोडण्यासाठी वरच्या '✏️ स्वतःची माहिती Edit करा' बटनावर क्लिक करा.</p>`
-                  : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      ${famList.map((f, idx) => {
-                        const loc = resolveFamilyMemberLocation(f, found);
-                        return `
-                        <div class="p-2.5 rounded-lg bg-white border border-stone-200 text-xs space-y-0.5">
-                          <div class="font-bold text-navy">${idx + 1}. ${esc(f.name)} ${f.relation ? '(' + esc(f.relation) + ')' : ''}</div>
-                          <div class="text-gray-700">${f.age ? 'वय: ' + esc(f.age) + ' वर्षे' : ''}${f.gender ? ' • ' + esc(f.gender) : ''}${f.mobile ? ' • 📱 ' + esc(f.mobile) : ''}</div>
-                          <div class="text-gray-500 text-[11px]">${f.education ? 'शिक्षण: ' + esc(f.education) : ''}${f.occupation ? ' • व्यवसाय: ' + esc(f.occupation) : ''}${loc.area ? ' • Area: ' + esc(loc.area) : ''}</div>
-                        </div>
-                      `;
-                      }).join('')}
-                    </div>`
-                }
-              </div>
-            </div>
-          `;
-        } else if (!found && !regMemberEditMode) {
-          ownHeaderCardHtml = `
-            <div class="p-4 sm:p-5 rounded-2xl border-2 border-amber-300 bg-amber-50/90 flex flex-wrap items-center justify-between gap-3">
-              <div class="text-xs sm:text-sm text-amber-950">
-                <strong>लॉगिन मोबाईल नंबर (${esc(myMob)}) वर अद्याप कुटुंब नोंदणी आढळली नाही.</strong>
-                <p class="text-xs text-amber-800 mt-0.5">नवीन नोंदणी केल्यानंतर तुमची माहिती येथे सर्वात वरती दिसेल व तुम्हाला एडिट करता येईल.</p>
-              </div>
-              <button type="button" onclick="setMemberModeTab('new')"
-                class="px-4 py-2 text-xs font-bold text-white bg-navy rounded-lg hover:bg-navy-light shadow-xs">
-                ➕ आत्ता नवीन नोंदणी करा
-              </button>
-            </div>
-          `;
-        }
-      }
 
       let detailsCardHtml = '';
       if (!isMemberRole() && found && !regMemberEditMode) {
@@ -4383,13 +4363,7 @@
       }
 
       if (isMemberRole()) {
-        return `
-          <div class="space-y-4">
-            ${ownHeaderCardHtml}
-            ${detailsCardHtml}
-            ${renderMemberDirectory()}
-          </div>
-        `;
+        return detailsCardHtml;
       }
 
       return `
@@ -4538,7 +4512,21 @@
     }
 
     function renderMemberPortalView() {
-      const isNew = memberModeTab === 'new';
+      const myProfile = getMyRegisteredProfile();
+      const hasRegistration = !!myProfile;
+      // Reconcile stale tabs if a background sync changed registration status.
+      if ((hasRegistration && memberModeTab === 'new') ||
+          (!hasRegistration && memberModeTab === 'edit') ||
+          (memberModeTab === 'edit' && (!regMemberEditDraft || regMemberEditDraft.id !== myProfile?.id))) {
+        memberModeTab = 'registered';
+        newMemberFormOpen = false;
+        regMemberEditMode = false;
+        regMemberEditDraft = null;
+        resetNewMemberFormState();
+      }
+      const isNew = !hasRegistration && memberModeTab === 'new';
+      const isEdit = hasRegistration && memberModeTab === 'edit';
+      const isFamilyTab = isNew || isEdit;
       const isReg = memberModeTab === 'registered';
       const isSammelanTab = memberModeTab === 'sammelan';
       const totalRegCount = Array.isArray(state.memberProfiles) ? state.memberProfiles.length : 0;
@@ -4561,30 +4549,30 @@
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <button type="button" onclick="setMemberModeTab('new')" title="नवीन सदस्य नोंदणी फॉर्म उघडा (New Registration)"
+            <button type="button" onclick="setMemberModeTab('${hasRegistration ? 'edit' : 'new'}')" title="${hasRegistration ? 'Edit Members Details' : 'Register Your Family Details'}"
               class="ufx-card p-4 sm:p-5 text-left rounded-2xl border-2 transition ${
-                isNew
+                isFamilyTab
                   ? 'heritage-hero-bg text-white border-transparent shadow-md'
                   : 'border-[#EAE4DC] bg-[#FAF7F3] hover:bg-white'
               }">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-sm sm:text-base font-bold ${isNew ? 'text-white' : 'text-navy'}">➕ New Registration (नवीन नोंदणी)</span>
-                <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs ${isNew ? 'bg-white/20 text-white' : 'bg-white text-navy'}">→</span>
+                <span class="text-sm sm:text-base font-bold ${isFamilyTab ? 'text-white' : 'text-navy'}">${hasRegistration ? '✏️ Edit Members Details (कुटुंब माहिती बदला)' : '➕ Register Your Family Details (कुटुंब नोंदणी करा)'}</span>
+                <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs ${isFamilyTab ? 'bg-white/20 text-white' : 'bg-white text-navy'}">→</span>
               </div>
-              <div class="text-xs ${isNew ? 'text-white/90' : 'text-gray-600'} mt-1.5">नवीन सदस्य व कुटुंबाची माहिती नोंदवण्यासाठी क्लिक करा</div>
+              <div class="text-xs ${isFamilyTab ? 'text-white/90' : 'text-gray-600'} mt-1.5">${hasRegistration ? 'तुमच्या नोंदणीकृत कुटुंबाची माहिती बदलण्यासाठी क्लिक करा' : 'नवीन सदस्य व कुटुंबाची माहिती नोंदवण्यासाठी क्लिक करा'}</div>
             </button>
 
-            <button type="button" onclick="setMemberModeTab('registered')" title="नोंदणीकृत सदस्यांची दर्शिका पहा व स्वतःची माहिती एडिट करा (Registered Member)"
+            <button type="button" onclick="setMemberModeTab('registered')" title="नोंदणीकृत सदस्यांची निर्देशिका पहा (Registered Members)"
               class="ufx-card p-4 sm:p-5 text-left rounded-2xl border-2 transition ${
                 isReg
                   ? 'bg-navy text-white border-navy shadow-md'
                   : 'border-[#EAE4DC] bg-[#FAF7F3] hover:bg-white'
               }">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-sm sm:text-base font-bold ${isReg ? 'text-white' : 'text-navy'}">📖 Registered Member (${totalRegCount})</span>
+                <span class="text-sm sm:text-base font-bold ${isReg ? 'text-white' : 'text-navy'}">📖 Registered Members (${totalRegCount})</span>
                 <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs ${isReg ? 'bg-white/20 text-white' : 'bg-white text-navy'}">→</span>
               </div>
-              <div class="text-xs ${isReg ? 'text-white/90' : 'text-gray-600'} mt-1.5">एकूण समाजाची दर्शिका पहा व स्वतःच्या कुटुंबाची माहिती Edit करा</div>
+              <div class="text-xs ${isReg ? 'text-white/90' : 'text-gray-600'} mt-1.5">नोंदणीकृत सदस्यांची निर्देशिका पहा आणि शोधा</div>
             </button>
 
             <button type="button" onclick="setMemberModeTab('sammelan')" title="संमेलनाची माहिती, वर्गणी पावती व हळदीकुंकू पास पहा"
@@ -4601,7 +4589,7 @@
             </button>
           </div>
 
-          ${isNew ? renderNewMemberRegistrationForm() : (isReg ? renderRegisteredMemberLookupView() : (isSammelanTab ? renderMemberSammelanInfoAndPassView() : ''))}
+          ${isNew ? renderNewMemberRegistrationForm() : (isEdit ? renderRegisteredMemberLookupView() : (isReg ? renderMemberDirectory() : (isSammelanTab ? renderMemberSammelanInfoAndPassView() : '')))}
         </div>
       `;
     }
@@ -5527,6 +5515,7 @@
     function goToPage(pageId) {
       if (pageId < 1 || pageId > PAGES.length) return;
       stopLaniCamera();
+      if (pageId === 1 && state.currentPage !== 1) memberDirectoryPage = 1;
       state.currentPage = pageId;
       window._triggerPageAnim = true;
       saveState(false);
@@ -5595,15 +5584,169 @@
     // ==================== REGISTERED MEMBER DIRECTORY ====================
     let memberDirectoryQuery = '';
     let memberDirectoryArea = 'ALL';
+    const DIRECTORY_FAMILIES_PER_PAGE = 5;
+    let memberDirectoryPage = 1;
+    let duplicateFamilyPage = 1;
+    let showDuplicateFamilyEntries = false;
+
+    // Paginate complete family records (not individual member rows).
+    function getFamilyPage(list, requestedPage) {
+      const pageCount = Math.max(1, Math.ceil(list.length / DIRECTORY_FAMILIES_PER_PAGE));
+      const page = Math.max(1, Math.min(pageCount, Math.trunc(Number(requestedPage)) || 1));
+      const start = (page - 1) * DIRECTORY_FAMILIES_PER_PAGE;
+      const end = Math.min(start + DIRECTORY_FAMILIES_PER_PAGE, list.length);
+      return { page, pageCount, start, end, entries: list.slice(start, end), total: list.length };
+    }
+
+    function renderFamilyPagination(info, duplicate = false) {
+      if (!info.total) return '';
+      const handler = duplicate ? 'setDuplicateFamilyPage' : 'setMemberDirectoryPage';
+      const label = duplicate ? 'डुप्लिकेट नोंदींचे पान' : 'सदस्य निर्देशिकेचे पान';
+      const buttonClass = 'px-3 py-2 text-xs font-semibold border border-navy/25 rounded-full bg-white text-navy hover:bg-navy-subtle disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap';
+      return `<div class="flex flex-wrap items-center justify-between gap-2 mt-3 py-2 border-t border-stone-200" role="navigation" aria-label="${label}">
+        <span class="text-xs text-gray-600" aria-live="polite">${info.start + 1}–${info.end} / ${info.total} कुटुंबे <span class="text-gray-400">•</span> पान ${info.page} / ${info.pageCount}</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" class="${buttonClass}" onclick="${handler}(${info.page - 1})" ${info.page === 1 ? 'disabled' : ''}>← मागील (Previous)</button>
+          <label class="flex items-center gap-1 text-xs font-semibold text-gray-600">पान <select aria-label="${label}" onchange="${handler}(this.value)" class="px-2 py-1.5 bg-white border border-stone-300 rounded-lg text-xs text-navy">${Array.from({length: info.pageCount}, (_, i) => `<option value="${i + 1}" ${info.page === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></label>
+          <button type="button" class="${buttonClass}" onclick="${handler}(${info.page + 1})" ${info.page === info.pageCount ? 'disabled' : ''}>पुढील (Next) →</button>
+        </div>
+      </div>`;
+    }
+
+    function setMemberDirectoryPage(page) {
+      memberDirectoryPage = page;
+      const box = document.getElementById('member-directory-results');
+      if (box) box.innerHTML = renderMemberDirectoryResults();
+    }
+
+    function setDuplicateFamilyPage(page) {
+      if (!canManageDuplicateFamilies()) return;
+      duplicateFamilyPage = page;
+      const panel = document.getElementById('duplicate-family-panel');
+      if (panel) panel.innerHTML = renderDuplicateFamilyPanel();
+    }
+
+    function canManageDuplicateFamilies() {
+      return !!userSession.loggedIn && isAdminRole();
+    }
+
+    // Candidates only: equal primary contact number or equal full name does not prove identity.
+    function getDuplicateFamilyEntries() {
+      const all = Array.isArray(state.memberProfiles) ? state.memberProfiles : [];
+      const idCounts = new Map();
+      for (const p of all) {
+        if (p && p.id) idCounts.set(p.id, (idCounts.get(p.id) || 0) + 1);
+      }
+      const profiles = all.filter(p => p && p.id && idCounts.get(p.id) === 1);
+      const phones = new Map();
+      const names = new Map();
+      const nameKey = p => String(p.fullName || '').normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
+      function add(map, key, profile) {
+        if (!key) return;
+        if (!map.has(key)) map.set(key, []);
+        map.get(key).push(profile);
+      }
+      for (const p of profiles) {
+        const phone = normMobile10(p.mobile);
+        if (phone.length === 10) add(phones, phone, p);
+        add(names, nameKey(p), p);
+      }
+      return profiles.map(p => {
+        const phone = normMobile10(p.mobile);
+        const phoneMatches = (phones.get(phone) || []).filter(other => other.id !== p.id);
+        const nameMatches = (names.get(nameKey(p)) || []).filter(other => other.id !== p.id);
+        return { profile: p, phoneMatches, nameMatches };
+      }).filter(x => x.phoneMatches.length || x.nameMatches.length)
+        .sort((a, b) => String(a.profile.fullName || '').localeCompare(String(b.profile.fullName || ''), 'mr'));
+    }
+
+    function toggleDuplicateFamilyEntries() {
+      if (!canManageDuplicateFamilies()) return;
+      showDuplicateFamilyEntries = !showDuplicateFamilyEntries;
+      duplicateFamilyPage = 1;
+      const panel = document.getElementById('duplicate-family-panel');
+      if (panel) panel.innerHTML = renderDuplicateFamilyPanel();
+    }
+
+    function deleteDuplicateFamilyEntry(id) {
+      if (!canManageDuplicateFamilies()) {
+        showToast('फक्त Admin ला डुप्लिकेट नोंद काढता येईल.', true);
+        return;
+      }
+      const candidate = getDuplicateFamilyEntries().find(x => String(x.profile.id) === String(id));
+      if (!candidate) {
+        showToast('ही नोंद सध्या डुप्लिकेट म्हणून आढळली नाही. कृपया यादी तपासा.', true);
+        return;
+      }
+      const p = candidate.profile;
+      const original = JSON.stringify(p);
+      const label = `${p.fullName || '-'} | मोबाईल: ${p.mobile || '-'} | नोंद: ${p.submittedAt || p.id}`;
+      openConfirmModal('डुप्लिकेट कुटुंब नोंद काढायची का?',
+        `${label}. या नोंदीतील सर्व कुटुंब सदस्यांची माहिती काढली जाईल. इतर नोंदी आणि लॉगिन खाते कायम राहतील. योग्य नोंद ठेवली आहे याची खात्री करा.`, () => {
+          // Recheck permission, duplicate status and unchanged target after confirmation.
+          if (!canManageDuplicateFamilies()) return;
+          const current = getDuplicateFamilyEntries().find(x => x.profile.id === p.id);
+          if (!current || JSON.stringify(current.profile) !== original) {
+            renderAll();
+            showToast('नोंद बदलली आहे किंवा आता डुप्लिकेट नाही. कृपया पुन्हा तपासा.', true);
+            return;
+          }
+          markDeleted(p.id); // Existing Firebase merge respects deletedIds (tombstones).
+          state.memberProfiles = state.memberProfiles.filter(profile => profile.id !== p.id);
+          if (regMemberFoundId === p.id) regMemberFoundId = null;
+          if (regMemberEditDraft?.id === p.id) {
+            regMemberEditDraft = null;
+            regMemberEditMode = false;
+          }
+          saveState();
+          renderAll();
+          showToast('✔ निवडलेली डुप्लिकेट कुटुंब नोंद काढली.');
+        });
+    }
+
+    function renderDuplicateFamilyPanel() {
+      if (!canManageDuplicateFamilies()) return '';
+      const candidates = getDuplicateFamilyEntries();
+      const pageInfo = getFamilyPage(candidates, duplicateFamilyPage);
+      duplicateFamilyPage = pageInfo.page;
+      return `<div class="rounded-xl border border-amber-300 bg-white p-3 sm:p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h4 class="font-bold text-navy text-sm">🔎 डुप्लिकेट नोंदी तपासा (Admin Only)</h4>
+            <p class="text-xs text-gray-600 mt-1">${candidates.length} संभाव्य डुप्लिकेट कुटुंब नोंदी. योग्य नोंद कायम ठेवा.</p>
+          </div>
+          <button type="button" onclick="toggleDuplicateFamilyEntries()" aria-expanded="${showDuplicateFamilyEntries}" class="px-3 py-2 text-xs font-bold text-navy bg-navy-subtle border border-navy/25 rounded-lg">${showDuplicateFamilyEntries ? 'यादी बंद करा (Hide)' : 'डुप्लिकेट पहा (Review Duplicates)'}</button>
+        </div>
+        ${showDuplicateFamilyEntries ? `<p class="text-xs text-amber-900 bg-amber-50 rounded-lg p-2">समान मुख्य मोबाईल किंवा समान पूर्ण नाव असलेली नोंद येथे दिसते. हे फक्त संभाव्य डुप्लिकेट आहेत; वेगळ्या व्यक्तींची नोंद काढू नका. Delete करण्यापूर्वी कुटुंबाची माहिती तपासा.</p>
+          ${candidates.length ? `<div class="overflow-x-auto"><table class="w-full text-left text-xs border-collapse">
+            <thead><tr><th class="p-2">नाव / नोंद ID</th><th class="p-2">मोबाईल / पत्ता</th><th class="p-2">कुटुंबातील सदस्य</th><th class="p-2">जुळणारी माहिती</th><th class="p-2">नोंदणी दिनांक</th><th class="p-2">Action</th></tr></thead>
+            <tbody>${pageInfo.entries.map(({profile: p, phoneMatches, nameMatches}) => {
+              const family = Array.isArray(p.familyMembers) ? p.familyMembers : [];
+              const matchingIds = [...new Set([...phoneMatches, ...nameMatches].map(other => other.id))];
+              const reasons = [phoneMatches.length ? 'समान मोबाईल' : '', nameMatches.length ? 'समान नाव' : ''].filter(Boolean).join(' / ');
+              return `<tr class="border-b border-gray-100 align-top">
+                <td class="p-2"><strong class="text-navy">${esc(p.fullName || '-')}</strong><div class="text-[10px] text-gray-500 break-all">${esc(p.id)}</div></td>
+                <td class="p-2"><strong>${esc(p.mobile || '-')}</strong><div>${esc([p.area, p.address, p.gav, p.taluka].filter(Boolean).join(', ') || '-')}</div></td>
+                <td class="p-2">${family.length ? family.map(f => `${esc(f.name || '-')} (${esc(f.relation || '-')})`).join('<br>') : '—'}</td>
+                <td class="p-2"><span class="font-semibold text-amber-900">${esc(reasons)}</span><div class="text-[10px] text-gray-500 break-all">${matchingIds.map(esc).join('<br>')}</div></td>
+                <td class="p-2 whitespace-nowrap">${esc(p.submittedAt || (p.createdAt ? new Date(p.createdAt).toLocaleString('mr-IN') : '-'))}</td>
+                <td class="p-2"><button type="button" data-profile-id="${esc(p.id)}" onclick="deleteDuplicateFamilyEntry(this.dataset.profileId)" class="px-2.5 py-1.5 text-xs font-bold text-red-700 border border-red-200 bg-red-50 rounded-lg hover:bg-red-100 whitespace-nowrap">🗑️ Delete</button></td>
+              </tr>`;
+            }).join('')}</tbody>
+          </table></div>${renderFamilyPagination(pageInfo, true)}` : '<p class="text-xs text-emerald-700 font-medium">सध्या संभाव्य डुप्लिकेट नोंदी नाहीत.</p>'}` : ''}
+      </div>`;
+    }
 
     function setMemberDirectoryQuery(value) {
       memberDirectoryQuery = value;
+      memberDirectoryPage = 1;
       const box = document.getElementById('member-directory-results');
       if (box) box.innerHTML = renderMemberDirectoryResults();
     }
 
     function setMemberDirectoryFilter(field, value) {
       if (field === 'area') memberDirectoryArea = value;
+      memberDirectoryPage = 1;
       const box = document.getElementById('member-directory-results');
       if (box) box.innerHTML = renderMemberDirectoryResults();
     }
@@ -5647,12 +5790,15 @@
         return String(a.fullName || '').localeCompare(String(b.fullName || ''), 'mr');
       });
 
+      const pageInfo = getFamilyPage(filtered, memberDirectoryPage);
+      memberDirectoryPage = pageInfo.page;
       if (!filtered.length) {
         return `<div class="p-5 text-center text-sm text-gray-500 bg-white rounded-xl border border-stone-200">${all.length ? 'या शोधासाठी कोणतेही सदस्य सापडले नाहीत.' : 'अद्याप कोणत्याही सदस्याची नोंदणी झालेली नाही.'}</div>`;
       }
 
-      let totalPersons = 0;
-      const rowsHtml = filtered.map((p, famIdx) => {
+      const totalPersons = filtered.reduce((sum, p) => sum + 1 + (Array.isArray(p.familyMembers) ? p.familyMembers.length : 0), 0);
+      const rowsHtml = pageInfo.entries.map((p, localIndex) => {
+        const famIdx = pageInfo.start + localIndex;
         const isOwn = isMemberRole() && isOwnMemberProfile(p);
         const fam = Array.isArray(p.familyMembers) ? p.familyMembers : [];
         const people = [
@@ -5696,7 +5842,6 @@
         const talukaSpans = computeConsecutiveSpans(people, 'taluka');
         const gavSpans = computeConsecutiveSpans(people, 'gav');
 
-        totalPersons += people.length;
         const rowBg = isOwn ? 'bg-amber-50/90' : (famIdx % 2 === 1 ? 'bg-stone-50/50' : 'bg-white');
 
         return people.map((person, pIdx) => {
@@ -5719,17 +5864,6 @@
             ? `<td rowspan="${gavSpans[pIdx]}" class="py-2 px-3 whitespace-nowrap text-gray-700 align-middle border-l border-stone-100 ${mergedBorder(gavSpans[pIdx])}">${esc(person.gav)}</td>`
             : '';
 
-          const actionCell = isMemberRole()
-            ? (pIdx === 0
-                ? `<td rowspan="${people.length}" class="py-2 px-3 text-center whitespace-nowrap border-l border-b-2 border-stone-300 align-middle">
-                    ${isOwn
-                      ? `<button type="button" onclick="startEditRegisteredMember('${p.id}')" class="px-2.5 py-1 text-[11px] font-bold text-white bg-bhagwa rounded hover:bg-bhagwa-dark shadow-xs">✏️ Edit</button>`
-                      : `<span class="text-[11px] text-gray-400">फक्त पहा</span>`
-                    }
-                  </td>`
-                : '')
-            : '';
-
           return `<tr class="${rowBg} ${borderCls} text-xs align-middle">
             ${pIdx === 0 ? `<td rowspan="${people.length}" class="py-2.5 px-3 text-center font-bold text-navy border-r border-b-2 border-stone-300 align-middle ${isOwn ? 'bg-amber-100/80' : 'bg-stone-50/80'}">${famIdx + 1}${isOwn ? '<div class="text-[10px] font-bold text-bhagwa-dark">तुमचे कुटुंब</div>' : ''}</td>` : ''}
             <td class="py-2 px-3 whitespace-nowrap ${person.isPrimary ? 'font-bold text-navy' : 'font-medium text-gray-800'}">${esc(person.name)}</td>
@@ -5744,7 +5878,6 @@
             ${talukaCell}
             ${gavCell}
             <td class="py-2 px-3 whitespace-nowrap text-gray-700 border-l border-stone-100">${esc(person.occupation)}</td>
-            ${actionCell}
           </tr>`;
         }).join('');
       }).join('');
@@ -5772,12 +5905,12 @@
                 <th class="py-2.5 px-3 whitespace-nowrap">Taluka</th>
                 <th class="py-2.5 px-3 whitespace-nowrap">Gav</th>
                 <th class="py-2.5 px-3 whitespace-nowrap">Occupation</th>
-                ${isMemberRole() ? '<th class="py-2.5 px-3 text-center whitespace-nowrap border-l border-stone-200">Action</th>' : ''}
               </tr>
             </thead>
             <tbody>${rowsHtml}</tbody>
           </table>
         </div>
+        ${renderFamilyPagination(pageInfo)}
       `;
     }
 
@@ -5788,7 +5921,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-base font-bold text-navy">👥 नोंदणीकृत सदस्य निर्देशिका (Member Directory)</h3>
-            <p class="text-xs text-gray-600 mt-1">सर्व सदस्यांची व कुटुंबाची संपूर्ण माहिती टेबल फॉरमॅटमध्ये पहा व परिसरानुसार (Area) फिल्टर करा.</p>
+            <p class="text-xs text-gray-600 mt-1">प्रत्येक पानावर ५ कुटुंबांची संपूर्ण माहिती पहा. नाव, मोबाईल किंवा परिसरानुसार शोधा.</p>
           </div>
           <div class="flex items-center gap-2">
             <button type="button" onclick="openPrintOptionsModal('memberDirectory')" class="px-3 py-1 text-xs font-semibold text-navy bg-white border border-navy/30 rounded-full hover:bg-navy hover:text-white transition">🖨️ निर्देशिका प्रिंट</button>
@@ -5802,6 +5935,7 @@
             ${areas.map(a => `<option value="${esc(a)}" ${memberDirectoryArea === a ? 'selected' : ''}>${esc(a)}</option>`).join('')}
           </select>
         </div>
+        ${canManageDuplicateFamilies() ? `<div id="duplicate-family-panel">${renderDuplicateFamilyPanel()}</div>` : ''}
         <div id="member-directory-results">${renderMemberDirectoryResults()}</div>
       </section>`;
     }

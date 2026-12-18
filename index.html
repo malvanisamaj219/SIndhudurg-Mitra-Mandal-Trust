@@ -9577,6 +9577,113 @@
         </div>
       `;
     }
+    let addingVarganiInProgress = false;
+    async function addVargani() {
+      if (addingVarganiInProgress) return;
+      const name = requireInput('v-name', 'सदस्याचे नाव');
+      if (!name) return;
+      const status = document.getElementById('v-status').value;
+      if (status !== 'Paid') {
+        showToast("स्थिती 'भरले' निवडा — फक्त 'भरले' निवडल्यावरच वर्गणी सेव्ह होईल", true);
+        document.getElementById('v-status')?.focus();
+        return;
+      }
+      const receiverName = requireInput('v-receiver', 'स्वीकारणाऱ्याचे नाव (Receiver)');
+      if (!receiverName) return;
+
+      const mobile = document.getElementById('v-mobile').value.trim();
+      const varganiAmount = Math.max(0, Number(document.getElementById('v-amount').value) || 0);
+      const extraHaldiPasses = Math.max(0, Math.floor(Number(document.getElementById('v-extra-passes').value) || 0));
+      const haldiAmount = extraHaldiPasses * EXTRA_HALDI_PASS_RATE;
+      const totalAmount = varganiAmount + haldiAmount;
+      const familyCount = Math.max(1, Number(document.getElementById('v-family').value) || 1);
+      const mode = document.getElementById('v-mode').value;
+      const manualReceipt = document.getElementById('v-receipt').value.trim();
+
+      if (mode === 'UPI' && !varganiReceiptUploadData) {
+        showToast('UPI पेमेंटची पावती (Screenshot/Photo) अपलोड करणे अनिवार्य आहे!', true);
+        document.getElementById('v-upi-receipt-file')?.focus();
+        return;
+      }
+
+      addingVarganiInProgress = true;
+      const btn = document.getElementById('btn-add-vargani');
+      if (btn) { btn.disabled = true; btn.textContent = 'युनिक पावती क्रमांक तपासत आहे...'; }
+
+      try {
+        // Pull latest Drive records first so multiple karyakartas never get the same receipt/pass number
+        await fetchLatestFromDriveBeforeCreate();
+
+        // Duplicate Warning check (mobile or exact name)
+        const normNewMob = normMobile10(mobile);
+        const dupV = (state.registrations.vargani || []).find(v =>
+          (normNewMob && normNewMob.length === 10 && normMobile10(v.mobile) === normNewMob) ||
+          String(v.name || '').trim().toLowerCase() === name.toLowerCase()
+        );
+        if (dupV && !window._confirmDupVarganiBypass) {
+          window._confirmDupVarganiBypass = true;
+          openConfirmModal(
+            '⚠️ डुप्लिकेट वर्गणी तपासणी (Duplicate Alert)',
+            `"${dupV.name}" (${dupV.mobile || 'मोबाईल नाही'}, पावती: ${dupV.receiptNo || '-'}) यांची वर्गणी आधीच नोंदवलेली आहे. तरीही नवीन नोंद सेव्ह करायची का?`,
+            () => {
+              addVargani();
+            }
+          );
+          return;
+        }
+        window._confirmDupVarganiBypass = false;
+
+        let receiptNo = manualReceipt;
+        if (receiptNo) {
+          if (isReceiptNoTaken(receiptNo, null)) {
+            showToast(`पावती क्र. '${receiptNo}' आधीच वापरला गेला आहे! कृपया रिकामा सोडा (Auto Unique होईल).`, true);
+            const rInp = document.getElementById('v-receipt');
+            if (rInp) rInp.focus();
+            return;
+          }
+        } else {
+          receiptNo = getNextVarganiReceiptNo();
+        }
+
+        const nowTs = Date.now();
+        const newRecord = {
+          id: uid('V'),
+          name,
+          mobile,
+          receiptNo,
+          varganiAmount,
+          extraHaldiPasses,
+          haldiAmount,
+          amount: totalAmount,
+          familyCount,
+          mode,
+          paymentReceiptImg: mode === 'UPI' ? varganiReceiptUploadData : '',
+          status,
+          receiverName,
+          date: new Date().toLocaleDateString('mr-IN'),
+          isoDate: new Date().toISOString().slice(0, 10),
+          createdAt: nowTs,
+          updatedAt: nowTs
+        };
+
+        ensurePassCodesForRecord(newRecord);
+        state.registrations.vargani.push(newRecord);
+        varganiReceiptUploadData = '';
+        recordUsedNumbersFromState();
+        appendAuditLog('CREATE', 'Vargani', `वर्गणी पावती ${receiptNo}: ${name} — ${formatINR(totalAmount)} (${mode})`);
+        saveState();
+        renderAll();
+        showToast(status === 'Paid'
+          ? `✔ युनिक पावती (${receiptNo}) व हळदीकुंकू पास तयार झाले`
+          : `✔ युनिक पावती (${receiptNo}) नोंदवली गेली`);
+        openReceiptModal(newRecord.id);
+      } finally {
+        addingVarganiInProgress = false;
+        const b = document.getElementById('btn-add-vargani');
+        if (b) { b.disabled = false; b.textContent = 'सेव्ह करा व पावती काढा'; }
+      }
+    }
+
     // ==================== OFFICIAL RECEIPT GENERATOR ====================
     function buildReceiptHTML(record) {
       const parts = getVarganiParts(record);

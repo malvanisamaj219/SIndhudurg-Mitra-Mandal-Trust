@@ -9666,17 +9666,28 @@
           updatedAt: nowTs
         };
 
+        if (!state.registrations || typeof state.registrations !== 'object') state.registrations = {};
+        if (!Array.isArray(state.registrations.vargani)) state.registrations.vargani = [];
         ensurePassCodesForRecord(newRecord);
         state.registrations.vargani.push(newRecord);
         varganiReceiptUploadData = '';
+        varganiFormOpen = false;
+        varganiSearchQuery = '';
+        window.varganiStatusFilter = 'ALL';
+        if (typeof regListExpanded === 'object' && regListExpanded) regListExpanded.vargani = true;
         recordUsedNumbersFromState();
-        appendAuditLog('CREATE', 'Vargani', `वर्गणी पावती ${receiptNo}: ${name} — ${formatINR(totalAmount)} (${mode})`);
+        try {
+          appendAuditLog('CREATE', 'Vargani', `वर्गणी पावती ${receiptNo}: ${name} — ${formatINR(totalAmount)} (${mode})`);
+        } catch (auditErr) {}
         saveState();
         renderAll();
         showToast(status === 'Paid'
           ? `✔ युनिक पावती (${receiptNo}) व हळदीकुंकू पास तयार झाले`
           : `✔ युनिक पावती (${receiptNo}) नोंदवली गेली`);
-        openReceiptModal(newRecord.id);
+        try { openReceiptModal(newRecord.id); } catch (modalErr) {}
+      } catch (err) {
+        console.error('addVargani error:', err);
+        showToast('वर्गणी सेव्ह करताना त्रुटी आली: ' + (err && err.message ? err.message : 'पुन्हा प्रयत्न करा'), true);
       } finally {
         addingVarganiInProgress = false;
         const b = document.getElementById('btn-add-vargani');

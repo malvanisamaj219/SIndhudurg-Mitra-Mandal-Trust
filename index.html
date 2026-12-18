@@ -387,19 +387,18 @@
         border-radius: 1.35rem !important;
       }
       #login-screen > div {
-        max-width: 38rem !important;
+        max-width: 100% !important;
       }
     }
 
     /* Mobile Breakpoint (<= 640px) */
     @media (max-width: 640px) {
       #login-screen {
-        padding: 0.65rem !important;
-        align-items: flex-start !important;
-        padding-top: max(0.85rem, env(safe-area-inset-top, 0px)) !important;
+        padding: 0 !important;
+        align-items: stretch !important;
       }
       #login-screen > div {
-        border-radius: 1.15rem !important;
+        border-radius: 0 !important;
       }
       .login-role-card {
         min-height: 104px !important;
@@ -590,139 +589,168 @@
   </div>
 
   <!-- ==================== FIRST LOGIN PAGE ==================== -->
-  <div id="login-screen" class="no-print min-h-screen min-h-dvh login-heritage-bg flex flex-col items-center justify-center p-3 sm:p-6">
-    <div class="w-full max-w-2xl border border-gold/40 rounded-xl overflow-hidden bg-white shadow-xl">
-      <!-- Royal Bhagwa-Gold Top Strip -->
-      <div class="h-1.5 royal-bar w-full"></div>
+  <div id="login-screen" class="no-print min-h-screen min-h-dvh w-full bg-white flex flex-col">
+    <div class="w-full min-h-screen min-h-dvh flex flex-col lg:grid lg:grid-cols-12 bg-white">
 
-      <!-- Sindhudurg Fort & Chhatrapati Shivaji Maharaj Heritage Banner -->
-      <div class="heritage-hero-bg text-white px-5 pt-6 pb-6 relative overflow-hidden">
-        <svg class="absolute -top-16 -right-16 w-64 h-64 opacity-10 pointer-events-none" viewBox="0 0 200 200" aria-hidden="true">
+      <!-- LEFT BRANDING PANEL (Full-bleed fullscreen panel with larger logo) -->
+      <div class="lg:col-span-5 heritage-hero-bg text-white px-5 py-7 sm:px-8 sm:py-9 lg:px-10 lg:py-12 relative overflow-hidden flex flex-col justify-between">
+        <svg class="absolute -top-20 -right-20 w-72 h-72 opacity-10 pointer-events-none" viewBox="0 0 200 200" aria-hidden="true">
           <circle cx="100" cy="100" r="88" fill="none" stroke="#FDE68A" stroke-width="2" stroke-dasharray="6 6"/>
-          <circle cx="100" cy="100" r="65" fill="none" stroke="#FDE68A" stroke-width="1.5"/>
-          <circle cx="100" cy="100" r="42" fill="none" stroke="#FDE68A" stroke-width="1"/>
+          <circle cx="100" cy="100" r="62" fill="none" stroke="#FDE68A" stroke-width="1.5"/>
         </svg>
         <svg class="absolute bottom-0 left-0 w-full h-20 opacity-20 pointer-events-none" viewBox="0 0 800 130" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0,102 L65,102 L65,72 L95,72 L95,84 L125,84 L125,58 L175,58 L175,80 L215,80 L215,48 L265,48 L265,76 L320,76 L320,62 L380,62 L380,78 L440,78 L440,52 L495,52 L495,80 L550,80 L550,64 L610,64 L610,84 L665,84 L665,68 L730,68 L730,102 L800,102 L800,130 L0,130 Z" fill="#FDE68A"/>
-          <path d="M0,108 Q50,98 100,108 T200,108 T300,108 T400,108 T500,108 T600,108 T700,108 T800,108 L800,130 L0,130 Z" fill="#FFFFFF" opacity="0.65"/>
           <path d="M0,117 Q50,109 100,117 T200,117 T300,117 T400,117 T500,117 T600,117 T700,117 T800,117 L800,130 L0,130 Z" fill="#FFFFFF"/>
         </svg>
 
-        <div class="relative z-10 text-center">
-          <div class="inline-flex items-center justify-center w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white p-1.5 ring-4 ring-amber-300/35 border-2 border-gold-light shadow-xl mb-2.5">
+        <div class="relative z-10 flex flex-col items-center lg:items-center text-center gap-4 my-auto">
+          <div class="w-28 h-28 sm:w-36 sm:h-36 lg:w-44 lg:h-44 rounded-full bg-white p-2 ring-4 ring-white/30 shadow-2xl shrink-0">
             <img id="login-official-logo" alt="सिंधुदुर्ग मित्र मंडळ अधिकृत लोगो" class="w-full h-full object-contain rounded-full" />
           </div>
-          <h1 class="text-lg sm:text-2xl font-bold text-white leading-snug drop-shadow-sm">
-            Sindhudurg Mitra Mandal Trust
-          </h1>
-          <p class="text-[11px] text-amber-200 font-semibold mt-0.5">Trust Reg. No.: GUJ/23664/AHMEDABAD • Society Reg. No.: F/23245/Ahmedabad (Dt. 30/10/2026)</p>
-          <p id="login-sammelan-subtitle" class="text-xs text-white/90 mt-0.5">२० वे वार्षिक स्नेहसंमेलन २०२७ • अहमदाबाद</p>
+          <div class="min-w-0">
+            <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold text-white leading-snug drop-shadow-sm">
+              Sindhudurg Mitra Mandal Trust
+            </h1>
+            <p id="login-sammelan-subtitle" class="text-xs sm:text-sm lg:text-base text-amber-100 font-semibold mt-1">
+              २० वे वार्षिक स्नेहसंमेलन २०२७ • अहमदाबाद
+            </p>
+            <p class="text-[11px] sm:text-xs text-white/90 mt-1.5 leading-relaxed">
+              Trust Reg. No.: GUJ/23664/AHMEDABAD<br />
+              Society Reg. No.: F/23245/Ahmedabad (Dt. 30/10/2026)
+            </p>
+          </div>
+        </div>
+
+        <!-- Desktop-only Quick Portal Info -->
+        <div class="hidden lg:block relative z-10 mt-8 pt-5 border-t border-white/25 space-y-2.5 text-sm text-white/95 max-w-sm mx-auto w-full">
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center text-sm shrink-0">🧾</span>
+            <span>डिजिटल वर्गणी पावती व हळदीकुंकू QR पास</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center text-sm shrink-0">👨‍👩‍👧‍👦</span>
+            <span>सदस्य व कुटुंब नोंदणी दर्शिका (Directory)</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center text-sm shrink-0">📊</span>
+            <span>पारदर्शक ट्रस्ट हिशेब व ऑडिट व्यवस्थापन</span>
+          </div>
         </div>
       </div>
 
-      <div class="p-4 sm:p-7">
+      <!-- RIGHT LOGIN / ROLE PANEL (Full height, spacious) -->
+      <div class="lg:col-span-7 flex-1 p-5 sm:p-8 lg:p-14 flex flex-col justify-center items-center bg-[#FBF9F6]">
+        <div class="w-full max-w-xl bg-white rounded-2xl border border-[#EAE4DC] shadow-sm p-5 sm:p-8">
 
-        <!-- STEP 1: 4 GRID ROLE SELECTION BOXES -->
-        <div id="login-step-roles">
-          <div class="text-xs sm:text-sm font-bold text-gray-800 mb-3 text-center">प्रवेशासाठी तुमचा रोल निवडा (Select Role):</div>
-          <div class="grid grid-cols-2 gap-3 sm:gap-4">
-            <button type="button" id="login-card-member" onclick="openRoleLoginForm('member')"
-              class="login-role-card ufx-card flex flex-col items-center justify-center text-center p-4 sm:p-6 rounded-2xl border-2 border-gray-200 hover:border-navy hover:bg-navy-subtle/50 transition bg-white min-h-[120px]">
-              <span class="text-2xl sm:text-3xl mb-1.5">👥</span>
-              <span class="text-sm sm:text-base font-bold text-navy">Member</span>
-              <span class="text-[11px] text-gray-500 mt-0.5">सदस्य नोंदणी / माहिती</span>
-            </button>
-
-            <button type="button" id="login-card-karyakarta" onclick="openRoleLoginForm('karyakarta')"
-              class="login-role-card ufx-card flex flex-col items-center justify-center text-center p-4 sm:p-6 rounded-2xl border-2 border-gray-200 hover:border-navy hover:bg-navy-subtle/50 transition bg-white min-h-[120px]">
-              <span class="text-2xl sm:text-3xl mb-1.5">🤝</span>
-              <span class="text-sm sm:text-base font-bold text-navy">Karyakarta</span>
-              <span class="text-[11px] text-gray-500 mt-0.5">कार्यकर्ता संकलन</span>
-            </button>
-
-            <button type="button" id="login-card-khajindar" onclick="openRoleLoginForm('khajindar')"
-              class="login-role-card ufx-card flex flex-col items-center justify-center text-center p-4 sm:p-6 rounded-2xl border-2 border-gray-200 hover:border-navy hover:bg-navy-subtle/50 transition bg-white min-h-[120px]">
-              <span class="text-2xl sm:text-3xl mb-1.5">💰</span>
-              <span class="text-sm sm:text-base font-bold text-navy">Khajanchi</span>
-              <span class="text-[11px] text-gray-500 mt-0.5">खजानची / संपूर्ण हिशेब</span>
-            </button>
-
-            <button type="button" id="login-card-admin" onclick="openRoleLoginForm('admin')"
-              class="login-role-card ufx-card flex flex-col items-center justify-center text-center p-4 sm:p-6 rounded-2xl border-2 border-gray-200 hover:border-navy hover:bg-navy-subtle/50 transition bg-white min-h-[120px]">
-              <span class="text-2xl sm:text-3xl mb-1.5">👑</span>
-              <span class="text-sm sm:text-base font-bold text-navy">Adhyaksha</span>
-              <span class="text-[11px] text-gray-500 mt-0.5">अध्यक्ष / Admin</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- STEP 2: DEDICATED LOGIN FORM FOR SELECTED ROLE -->
-        <div id="login-step-form" class="hidden space-y-4">
-          <div class="flex items-center justify-between gap-2 pb-3 border-b border-gray-200">
-            <button type="button" onclick="backToRoleGrid()"
-              class="px-3 py-1.5 text-xs font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition">
-              ← मागे जा (Back)
-            </button>
-            <span id="login-selected-role-title" class="text-sm sm:text-base font-bold text-navy">Login</span>
-          </div>
-
-          <div class="p-4 sm:p-5 rounded-xl border border-gray-200 bg-gray-50 space-y-3.5">
-            <div id="login-auth-mode-tabs" class="hidden grid-cols-2 gap-1.5 p-1 bg-stone-200/80 rounded-lg text-xs">
-              <button id="auth-tab-login" type="button" onclick="setLoginAuthMode('login')"
-                class="py-1.5 px-2.5 rounded-md font-bold bg-navy text-white transition">
-                Login करा
-              </button>
-              <button id="auth-tab-signup" type="button" onclick="setLoginAuthMode('signup')"
-                class="py-1.5 px-2.5 rounded-md font-semibold text-gray-700 hover:text-navy transition">
-                Sign Up (नवीन खाते)
-              </button>
-            </div>
-
-            <div id="login-member-info" class="hidden text-xs text-gray-700 bg-white p-3 rounded-lg border border-gray-200 leading-relaxed">
-              <strong>Member प्रवेश:</strong> प्रथम <strong>Sign Up</strong> करून तुमचा मोबाईल नंबर व पासवर्ड सेट करा; त्यानंतर मोबाईल नंबर व पासवर्ड टाकून Login करा.
-            </div>
-
-            <div id="login-signup-name-box" class="hidden">
-              <label class="block text-xs font-semibold text-gray-700 mb-1">पूर्ण नाव (Full Name) *</label>
-              <input id="login-signup-fullname" type="text" placeholder="तुमचे पूर्ण नाव टाका"
-                onkeydown="if(event.key==='Enter') handleLoginSubmit()"
-                class="w-full px-3 py-2.5 text-sm bg-white border border-gray-300 rounded-lg focus:outline-none focus:border-navy" />
-            </div>
-
-            <div id="login-name-box">
-              <label id="login-user-label" class="block text-xs font-semibold text-gray-700 mb-1">Mobile Number *</label>
-              <input id="login-karyakarta-name" type="text" placeholder="१० अंकी मोबाईल नंबर टाका"
-                onkeydown="if(event.key==='Enter') handleLoginSubmit()"
-                class="w-full px-3 py-2.5 text-sm bg-white border border-gray-300 rounded-lg focus:outline-none focus:border-navy" />
-              <p id="login-user-hint" class="text-[11px] text-gray-500 mt-1 hidden"></p>
-            </div>
-
-            <div id="login-pin-box" class="space-y-1.5">
-              <label id="login-pin-label" class="block text-xs font-semibold text-gray-700">Password *</label>
-              <div class="relative flex items-center">
-                <input id="login-pin-input" type="password" placeholder="Password टाका"
-                  onkeydown="if(event.key==='Enter') handleLoginSubmit()"
-                  class="w-full px-3 py-2.5 pr-10 text-sm bg-white border border-gray-300 rounded-lg focus:outline-none focus:border-navy" />
-                <button type="button" onclick="toggleInputVisibility('login-pin-input', this)" title="Password पहा / लपवा"
-                  class="absolute right-2.5 text-xs text-gray-500 hover:text-navy px-1 py-0.5">👁️</button>
+          <!-- STEP 1: 4 GRID ROLE SELECTION BOXES -->
+          <div id="login-step-roles" class="space-y-5">
+            <div class="flex items-center justify-between border-b border-stone-200 pb-3">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-navy">पोर्टल प्रवेश (Select Role)</h2>
+                <p class="text-xs text-gray-500 mt-0.5">पुढे जाण्यासाठी तुमचा रोल निवडा</p>
               </div>
-              <div id="login-forgot-wrap" class="flex justify-end pt-0.5">
-                <button type="button" onclick="openForgotPasswordModal()"
-                  class="text-xs font-semibold text-navy hover:text-bhagwa-dark underline">
-                  🔑 Forget Password / Reset PIN?
+              <span class="text-xs font-semibold text-navy bg-navy-subtle px-3 py-1 rounded-full">अहमदाबाद</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3.5 sm:gap-4">
+              <button type="button" id="login-card-member" onclick="openRoleLoginForm('member')"
+                class="login-role-card ufx-card flex flex-col items-center justify-center text-center p-4 sm:p-6 rounded-xl border-2 border-stone-200 hover:border-navy hover:bg-navy-subtle/40 transition bg-white min-h-[124px]">
+                <span class="text-3xl mb-2">👥</span>
+                <span class="text-sm sm:text-base font-bold text-navy">Member</span>
+                <span class="text-[11px] text-gray-500 mt-0.5">सदस्य नोंदणी / माहिती</span>
+              </button>
+
+              <button type="button" id="login-card-karyakarta" onclick="openRoleLoginForm('karyakarta')"
+                class="login-role-card ufx-card flex flex-col items-center justify-center text-center p-4 sm:p-6 rounded-xl border-2 border-stone-200 hover:border-navy hover:bg-navy-subtle/40 transition bg-white min-h-[124px]">
+                <span class="text-3xl mb-2">🤝</span>
+                <span class="text-sm sm:text-base font-bold text-navy">Karyakarta</span>
+                <span class="text-[11px] text-gray-500 mt-0.5">कार्यकर्ता संकलन</span>
+              </button>
+
+              <button type="button" id="login-card-khajindar" onclick="openRoleLoginForm('khajindar')"
+                class="login-role-card ufx-card flex flex-col items-center justify-center text-center p-4 sm:p-6 rounded-xl border-2 border-stone-200 hover:border-navy hover:bg-navy-subtle/40 transition bg-white min-h-[124px]">
+                <span class="text-3xl mb-2">💰</span>
+                <span class="text-sm sm:text-base font-bold text-navy">Khajanchi</span>
+                <span class="text-[11px] text-gray-500 mt-0.5">खजानची / संपूर्ण हिशेब</span>
+              </button>
+
+              <button type="button" id="login-card-admin" onclick="openRoleLoginForm('admin')"
+                class="login-role-card ufx-card flex flex-col items-center justify-center text-center p-4 sm:p-6 rounded-xl border-2 border-stone-200 hover:border-navy hover:bg-navy-subtle/40 transition bg-white min-h-[124px]">
+                <span class="text-3xl mb-2">👑</span>
+                <span class="text-sm sm:text-base font-bold text-navy">Adhyaksha</span>
+                <span class="text-[11px] text-gray-500 mt-0.5">अध्यक्ष / Admin</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 2: DEDICATED LOGIN FORM FOR SELECTED ROLE -->
+          <div id="login-step-form" class="hidden space-y-4">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-stone-200">
+              <button type="button" onclick="backToRoleGrid()"
+                class="px-3 py-1.5 text-xs font-semibold text-gray-700 bg-stone-100 hover:bg-stone-200 rounded-lg transition shrink-0">
+                ← मागे जा (Back)
+              </button>
+              <span id="login-selected-role-title" class="text-sm sm:text-base font-bold text-navy text-right truncate">Login</span>
+            </div>
+
+            <div class="space-y-4">
+              <div id="login-auth-mode-tabs" class="hidden grid-cols-2 gap-1.5 p-1 bg-stone-100 rounded-lg text-xs border border-stone-200">
+                <button id="auth-tab-login" type="button" onclick="setLoginAuthMode('login')"
+                  class="py-2 px-2.5 rounded-md font-bold bg-navy text-white transition">
+                  Login करा
+                </button>
+                <button id="auth-tab-signup" type="button" onclick="setLoginAuthMode('signup')"
+                  class="py-2 px-2.5 rounded-md font-semibold text-gray-700 hover:text-navy transition">
+                  Sign Up (नवीन खाते)
                 </button>
               </div>
+
+              <div id="login-member-info" class="hidden text-xs text-gray-700 bg-amber-50/70 p-3 rounded-lg border border-amber-200 leading-relaxed">
+                <strong>Member प्रवेश:</strong> प्रथम <strong>Sign Up</strong> करून तुमचा मोबाईल नंबर व पासवर्ड सेट करा; त्यानंतर मोबाईल नंबर व पासवर्ड टाकून Login करा.
+              </div>
+
+              <div id="login-signup-name-box" class="hidden">
+                <label class="block text-xs font-semibold text-gray-700 mb-1.5">पूर्ण नाव (Full Name) *</label>
+                <input id="login-signup-fullname" type="text" placeholder="तुमचे पूर्ण नाव टाका"
+                  onkeydown="if(event.key==='Enter') handleLoginSubmit()"
+                  class="w-full px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-navy" />
+              </div>
+
+              <div id="login-name-box">
+                <label id="login-user-label" class="block text-xs font-semibold text-gray-700 mb-1.5">Mobile Number *</label>
+                <input id="login-karyakarta-name" type="text" placeholder="१० अंकी मोबाईल नंबर टाका"
+                  onkeydown="if(event.key==='Enter') handleLoginSubmit()"
+                  class="w-full px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-navy" />
+                <p id="login-user-hint" class="text-[11px] text-gray-500 mt-1 hidden"></p>
+              </div>
+
+              <div id="login-pin-box" class="space-y-1.5">
+                <label id="login-pin-label" class="block text-xs font-semibold text-gray-700">Password *</label>
+                <div class="relative flex items-center">
+                  <input id="login-pin-input" type="password" placeholder="Password टाका"
+                    onkeydown="if(event.key==='Enter') handleLoginSubmit()"
+                    class="w-full px-3.5 py-2.5 pr-10 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-navy" />
+                  <button type="button" onclick="toggleInputVisibility('login-pin-input', this)" title="Password पहा / लपवा"
+                    class="absolute right-2.5 text-xs text-gray-500 hover:text-navy px-1 py-0.5">👁️</button>
+                </div>
+                <div id="login-forgot-wrap" class="flex justify-end pt-0.5">
+                  <button type="button" onclick="openForgotPasswordModal()"
+                    class="text-xs font-semibold text-navy hover:text-bhagwa-dark underline">
+                    🔑 Forget Password / Reset PIN?
+                  </button>
+                </div>
+              </div>
+
+              <p id="login-error-msg" class="text-xs text-red-600 font-semibold hidden"></p>
+
+              <button id="login-submit-btn" type="button" onclick="handleLoginSubmit()"
+                class="w-full py-3 px-4 text-sm font-bold text-white heritage-hero-bg rounded-lg shadow-md hover:opacity-95 transition">
+                Login करा →
+              </button>
             </div>
-
-            <p id="login-error-msg" class="text-xs text-red-600 font-semibold hidden"></p>
-
-            <button id="login-submit-btn" type="button" onclick="handleLoginSubmit()"
-              class="w-full py-2.5 px-4 text-sm font-bold text-white heritage-hero-bg rounded-lg shadow-md hover:opacity-95 transition">
-              Login करा →
-            </button>
           </div>
-        </div>
 
+        </div>
       </div>
     </div>
   </div>
@@ -2105,6 +2133,8 @@
         karyakartas: mergeById(remoteData.karyakartas, state.karyakartas, deletedSet),
         memberAccounts: mergeById(remoteData.memberAccounts, state.memberAccounts, deletedSet),
         memberProfiles: mergeById(remoteData.memberProfiles, state.memberProfiles, deletedSet),
+        committeeContacts: mergeById(remoteData.committeeContacts, state.committeeContacts, deletedSet),
+        honouredSeniorKeys: { ...(remoteData.honouredSeniorKeys || {}), ...(state.honouredSeniorKeys || {}) },
         karyakartaDeposits: mergeById(remoteData.karyakartaDeposits, state.karyakartaDeposits, deletedSet),
         escalations: mergeById(remoteData.escalations, state.escalations, deletedSet),
         budget: {
@@ -3055,7 +3085,7 @@
             updatedAt: nowTs
           });
           saveState();
-          resetMemberPortalState(); userSession = { loggedIn: true, role: 'member', name: fullName, mobile: mob10 };
+          memberModeTab = ''; newMemberFormOpen = false; regMemberEditMode = false; userSession = { loggedIn: true, role: 'member', name: fullName, mobile: mob10 };
           saveUserSession();
           applyLoginVisibility();
           renderAll();
@@ -3076,7 +3106,7 @@
           showLoginErr('चुकीचा Password! कृपया बरोबर पासवर्ड टाका.');
           return;
         }
-        resetMemberPortalState(); userSession = { loggedIn: true, role: 'member', name: acc.name || 'सदस्य', mobile: mob10 };
+        memberModeTab = ''; newMemberFormOpen = false; regMemberEditMode = false; userSession = { loggedIn: true, role: 'member', name: acc.name || 'सदस्य', mobile: mob10 };
       } else if (selectedLoginRole === 'karyakarta') {
         if (!rawMobile) {
           showLoginErr('कृपया कार्यकर्त्याचे नाव किंवा मोबाईल नंबर टाका.');
@@ -3166,7 +3196,6 @@
     }
 
     function logoutToLoginScreen() {
-      resetMemberPortalState();
       stopLaniCamera();
       try { if (typeof state !== 'undefined' && state) localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       userSession = { loggedIn: false, role: 'member', name: '' };
@@ -3356,7 +3385,6 @@
         userSession = { loggedIn: true, role: 'admin', name: 'अध्यक्ष' };
       }
 
-      resetMemberPortalState();
       saveUserSession();
       closeRoleModal();
       renderAll();
@@ -3434,7 +3462,7 @@
       ).join('')}`;
     }
 
-    let memberModeTab = ''; // '' | 'new' | 'edit' | 'registered' | 'sammelan'
+    let memberModeTab = ''; // '' | 'new' | 'registered'
     let newMemberFormOpen = false;
     let memberFormState = {
       fullName: '',
@@ -3473,59 +3501,32 @@
       memberFormFamilyRows = [makeEmptyFamilyMember()];
     }
 
-    function getMyRegisteredProfile() {
-      if (!userSession.loggedIn || !isMemberRole()) return null;
-      const myMob = normMobile10(userSession.mobile);
-      if (myMob.length !== 10) return null;
-      const list = Array.isArray(state.memberProfiles) ? state.memberProfiles : [];
-      // Prefer the primary registration; retain legacy family-contact matching.
-      return list.find(p => normMobile10(p.mobile) === myMob)
-        || list.find(p => isOwnMemberProfile(p)) || null;
-    }
-
-    function resetMemberPortalState() {
-      memberDirectoryPage = 1;
-      duplicateFamilyPage = 1;
-      memberDirectoryQuery = '';
-      memberDirectoryArea = 'ALL';
-      showDuplicateFamilyEntries = false;
-      memberModeTab = '';
-      newMemberFormOpen = false;
-      regMemberSearchPhone = '';
-      regMemberFoundId = null;
-      regMemberEditMode = false;
-      regMemberEditDraft = null;
-      regMemberLookupError = '';
-      resetNewMemberFormState();
-    }
-
     function setMemberModeTab(mode) {
       regMemberLookupError = '';
-      if (isMemberRole() && (mode === 'new' || mode === 'edit')) {
-        const mine = getMyRegisteredProfile();
-        if (mine) {
-          // Registered members always edit their existing record, never create another.
-          if (memberModeTab === 'edit' && regMemberEditMode && regMemberEditDraft?.id === mine.id) return;
-          startEditRegisteredMember(mine.id);
-          return;
-        }
-        mode = 'new';
-      }
       if (mode === 'new') {
         memberModeTab = 'new';
         newMemberFormOpen = true;
         regMemberFoundId = null;
         regMemberEditMode = false;
         regMemberEditDraft = null;
-        if (isMemberRole() && userSession.mobile) {
+        if (isMemberRole() && userSession.mobile && !memberFormState.mobile) {
           memberFormState.mobile = normMobile10(userSession.mobile);
         }
         if (isMemberRole() && userSession.name && !memberFormState.fullName) {
           memberFormState.fullName = userSession.name;
         }
       } else if (mode === 'registered') {
-        if (memberModeTab !== 'registered') memberDirectoryPage = 1;
         memberModeTab = 'registered';
+        newMemberFormOpen = false;
+        regMemberEditMode = false;
+        regMemberEditDraft = null;
+      } else if (mode === 'cultural') {
+        memberModeTab = 'cultural';
+        newMemberFormOpen = false;
+        regMemberEditMode = false;
+        regMemberEditDraft = null;
+      } else if (mode === 'student') {
+        memberModeTab = 'student';
         newMemberFormOpen = false;
         regMemberEditMode = false;
         regMemberEditDraft = null;
@@ -3537,7 +3538,8 @@
         if (isMemberRole()) {
           const myMob = normMobile10(userSession.mobile);
           regMemberSearchPhone = myMob;
-          const mine = getMyRegisteredProfile();
+          const list = Array.isArray(state.memberProfiles) ? state.memberProfiles : [];
+          const mine = list.find(p => isOwnMemberProfile(p));
           regMemberFoundId = mine ? mine.id : null;
         }
       } else {
@@ -3609,20 +3611,7 @@
       };
     }
 
-    function submitMemberFamilyDetails(confirmSameName = false) {
-      if (isMemberRole()) {
-        if (!userSession.loggedIn || normMobile10(userSession.mobile).length !== 10) {
-          showToast('कृपया मोबाईल नंबरने Member Login करा.', true);
-          return;
-        }
-        const mine = getMyRegisteredProfile();
-        if (mine) {
-          startEditRegisteredMember(mine.id);
-          showToast('तुमच्या कुटुंबाची नोंदणी आधीच झाली आहे. नवीन नोंदणीऐवजी माहिती एडिट करा.', true);
-          return;
-        }
-        memberFormState.mobile = normMobile10(userSession.mobile);
-      }
+    function submitMemberFamilyDetails() {
       const fullName = String(memberFormState.fullName || '').trim();
       const age = String(memberFormState.age || '').trim();
       const mobile = String(memberFormState.mobile || '').trim();
@@ -3679,16 +3668,18 @@
         (normMemMob && normMemMob.length === 10 && normMobile10(p.mobile) === normMemMob) ||
         String(p.fullName || '').trim().toLowerCase() === fullName.toLowerCase()
       );
-      if (dupMem && !confirmSameName) {
+      if (dupMem && !window._confirmDupMemberBypass) {
+        window._confirmDupMemberBypass = true;
         openConfirmModal(
           '⚠️ डुप्लिकेट सदस्य नोंदणी तपासणी',
           `"${dupMem.fullName}" (मोबाईल: ${dupMem.mobile || '-'}) हे आधीच सदस्य निर्देशिकेत नोंदवलेले आहेत. तरीही नवीन नोंदणी करायची का?`,
           () => {
-            submitMemberFamilyDetails(true);
+            submitMemberFamilyDetails();
           }
         );
         return;
       }
+      window._confirmDupMemberBypass = false;
       const nowTs = Date.now();
       state.memberProfiles.push({
         id: uid('MP'),
@@ -3711,12 +3702,6 @@
 
       saveState();
       resetNewMemberFormState();
-      if (isMemberRole()) {
-        memberModeTab = 'registered';
-        newMemberFormOpen = false;
-        regMemberEditMode = false;
-        regMemberEditDraft = null;
-      }
       renderAll();
       showToast('✔ नवीन सदस्य नोंदणी यशस्वी झाली!');
     }
@@ -3778,7 +3763,7 @@
       const list = Array.isArray(state.memberProfiles) ? state.memberProfiles : [];
       const target = list.find(p => p.id === id);
       if (!target) return;
-      if (isMemberRole() && getMyRegisteredProfile()?.id !== target.id) {
+      if (isMemberRole() && !isOwnMemberProfile(target)) {
         showToast('तुम्ही फक्त तुमच्या स्वतःच्या मोबाईल नंबरवरील कुटुंबाची माहिती एडिट करू शकता.', true);
         return;
       }
@@ -3804,17 +3789,11 @@
             }))
           : [makeEmptyFamilyMember()]
       };
-      if (isMemberRole()) {
-        memberModeTab = 'edit';
-        newMemberFormOpen = false;
-        regMemberFoundId = target.id;
-      }
       regMemberEditMode = true;
       renderAll();
     }
 
     function cancelEditRegisteredMember() {
-      if (isMemberRole()) memberModeTab = 'registered';
       regMemberEditMode = false;
       regMemberEditDraft = null;
       renderAll();
@@ -3856,7 +3835,7 @@
       if (!regMemberEditDraft) return;
       const fullName = String(regMemberEditDraft.fullName || '').trim();
       const age = String(regMemberEditDraft.age || '').trim();
-      let mobile = String(regMemberEditDraft.mobile || '').trim();
+      const mobile = String(regMemberEditDraft.mobile || '').trim();
 
       if (!fullName || !mobile) {
         showToast('कृपया नाव व मोबाईल क्रमांक भरा', true);
@@ -3870,12 +3849,11 @@
         showToast('सदस्य नोंद सापडली नाही — कृपया पुन्हा शोधा', true);
         return;
       }
-      if (isMemberRole() && (memberModeTab !== 'edit' || getMyRegisteredProfile()?.id !== list[idx].id)) {
+      if (isMemberRole() && !isOwnMemberProfile(list[idx])) {
         showToast('तुम्ही फक्त तुमच्या स्वतःच्या मोबाईल नंबरवरील कुटुंबाची माहिती एडिट करू शकता.', true);
         return;
       }
 
-      if (isMemberRole()) mobile = String(list[idx].mobile || '').trim();
       const taluka = String(regMemberEditDraft.taluka || '').trim();
       const gav = String(regMemberEditDraft.gav || '').trim();
       const address = String(regMemberEditDraft.address || '').trim();
@@ -3923,7 +3901,6 @@
       state.memberProfiles = list;
       regMemberFoundId = list[idx].id;
       saveState();
-      if (isMemberRole()) memberModeTab = 'registered';
       regMemberEditMode = false;
       regMemberEditDraft = null;
       renderAll();
@@ -3989,7 +3966,7 @@
     }
 
     function renderNewMemberRegistrationForm() {
-      if (!newMemberFormOpen || (isMemberRole() && getMyRegisteredProfile())) return '';
+      if (!newMemberFormOpen) return '';
 
       const famRowsHtml = memberFormFamilyRows.map((fm, idx) => `
         <div class="p-3.5 sm:p-4 rounded-xl bg-stone-50/90 border border-stone-200 space-y-3">
@@ -4100,9 +4077,9 @@
             </div>
             <div>
               <label class="block text-xs font-semibold text-gray-700 mb-1">मोबाईल क्रमांक (Mobile Number) *</label>
-              <input id="mp-member-mobile" type="tel" value="${esc(memberFormState.mobile)}" placeholder="१० अंकी मोबाईल नंबर" ${isMemberRole() ? 'readonly' : ''}
+              <input id="mp-member-mobile" type="tel" value="${esc(memberFormState.mobile)}" placeholder="१० अंकी मोबाईल नंबर"
                 oninput="updateMemberFormField('mobile', this.value)"
-                class="w-full px-3 py-2 text-sm ${isMemberRole() ? 'bg-stone-100 text-gray-600 cursor-not-allowed' : 'bg-white'} border border-stone-300 rounded-lg" />
+                class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-gray-700 mb-1">तालुका (सिंधुदुर्ग)</label>
@@ -4171,11 +4148,13 @@
     }
 
     function renderRegisteredMemberLookupView() {
-      if (isMemberRole() && memberModeTab !== 'edit') return renderMemberDirectory();
       const list = Array.isArray(state.memberProfiles) ? state.memberProfiles : [];
+      const myMob = normMobile10(userSession.mobile);
       const found = isMemberRole()
-        ? getMyRegisteredProfile()
+        ? (list.find(p => isOwnMemberProfile(p)) || null)
         : (regMemberFoundId ? list.find(p => p.id === regMemberFoundId) : null);
+
+      const ownHeaderCardHtml = '';
 
       let detailsCardHtml = '';
       if (!isMemberRole() && found && !regMemberEditMode) {
@@ -4363,7 +4342,12 @@
       }
 
       if (isMemberRole()) {
-        return detailsCardHtml;
+        return `
+          <div class="space-y-4">
+            ${detailsCardHtml}
+            ${renderMemberDirectory()}
+          </div>
+        `;
       }
 
       return `
@@ -4391,6 +4375,132 @@
             ${regMemberLookupError ? `<p class="text-xs text-red-600 font-semibold">${esc(regMemberLookupError)}</p>` : ''}
           </div>
           ${detailsCardHtml}
+        </div>
+      `;
+    }
+
+
+    function buildSammelanNirdeshikaHTML() {
+      let qrImgHtml = '';
+      try {
+        if (typeof qrcode === 'function') {
+          const qr = qrcode(0, 'M');
+          qr.addData('Sindhudurg Mitra Mandal Trust, Ahmedabad - 20ve Varshik Sneh Sammelan 2027 (24 Jan 2027, Narottam Zaveri Hall, Paldi)');
+          qr.make();
+          qrImgHtml = qr.createImgTag(3, 4).replace('<img ', '<img alt="QR Code" class="w-20 h-20 sm:w-24 sm:h-24 object-contain" ');
+        }
+      } catch (e) {}
+
+      return `
+        <div id="sammelan-nirdeshika-card" class="bg-white border-2 border-gray-800 rounded-xl p-3 sm:p-5 shadow-sm text-gray-900 space-y-3">
+          <div class="border border-gray-700 rounded-lg p-3 sm:p-5 space-y-3.5">
+            <!-- Header Row -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pb-3 border-b border-gray-300">
+              <div class="flex flex-col items-center shrink-0">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-gray-800 p-1 bg-white">
+                  <img src="${OFFICIAL_LOGO_URL}" alt="सिंधुदुर्ग मित्र मंडळ लोगो" class="w-full h-full object-contain rounded-full" />
+                </div>
+                <span class="mt-1 px-2 py-0.5 text-[10px] font-bold border border-gray-700 rounded">अहमदाबाद.</span>
+              </div>
+
+              <div class="text-center flex-1 space-y-1">
+                <h2 class="text-xl sm:text-3xl font-extrabold tracking-tight text-gray-900">सिंधुदुर्ग मित्र मंडळ ट्रस्ट</h2>
+                <div class="inline-block px-5 py-0.5 text-xs sm:text-sm font-bold border-2 border-gray-800 rounded-full">अहमदाबाद.</div>
+                <div>
+                  <span class="inline-block px-3 py-0.5 text-[11px] sm:text-xs font-semibold border border-gray-700 bg-gray-50">
+                    Reg. No. F/23245/Ahmedabad. Dt. 30-10-2026
+                  </span>
+                </div>
+                <div class="pt-1">
+                  <span class="inline-block px-4 py-1 text-sm sm:text-lg font-extrabold border-y-2 border-gray-900 bg-gray-100">
+                    २० वे वार्षिक स्नेह संमेलन
+                  </span>
+                </div>
+              </div>
+
+              <div class="shrink-0 flex flex-col items-center">
+                <div class="p-1 border border-gray-700 rounded bg-white">
+                  ${qrImgHtml || '<div class="w-20 h-20 flex items-center justify-center text-[10px] text-gray-500 border border-dashed border-gray-400">QR Code</div>'}
+                </div>
+              </div>
+            </div>
+
+            <!-- Date & Venue Box -->
+            <div class="border-2 border-gray-800 rounded-md p-2.5 sm:p-3 bg-gray-50/70 text-xs sm:text-sm space-y-1">
+              <div><strong>दिनांक व वेळ :</strong> २४ जानेवारी २०२७, रविवार, दुपारी १-०० वाजता</div>
+              <div><strong>स्थळ :</strong> “नरोत्तम झवेरी हॉल”, पालडी पोलीस चौकीजवळ, म्युझियम रोड, भक्ताचार्य रोड, कोचरब, पालडी, अहमदाबाद - ३८०००६.</div>
+            </div>
+
+            <!-- Greeting Paragraph -->
+            <div class="text-xs sm:text-sm leading-relaxed space-y-1.5">
+              <div class="font-bold">श्री रा. रा.,</div>
+              <p>
+                सिंधुदुर्ग मित्र मंडळ ट्रस्ट चा वार्षिक स्नेहसंमेलनाचा कार्यक्रम दि. <strong>२४ जानेवारी २०२७, रविवारी दुपारी २-०० वाजता</strong> “नरोत्तम झवेरी हॉल”, पालडी, अहमदाबाद येथे आयोजित करण्यात येणार आहे. सर्व समाज बांधवांनी आपल्या कुटुंबासह उपस्थित राहून कार्यक्रम आनंद, उत्साहाने व शांतीने पार पाडण्यास सहकार्य द्यावे ही नम्र विनंती.
+              </p>
+            </div>
+
+            <!-- Program Outline -->
+            <div class="space-y-1.5">
+              <h4 class="text-xs sm:text-sm font-extrabold border-b border-gray-400 pb-0.5 inline-block">कार्यक्रमाची रूपरेषा</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs sm:text-sm">
+                <div>(१) कार्यक्रमाचा प्रारंभ - दीप प्रागट्य व स्मरणांजली</div>
+                <div>(४) सांस्कृतिक कार्यक्रम व बक्षीस समारंभ</div>
+                <div>(२) प्रमुख पाहुणे व वरिष्ठ नागरिकांचे स्वागत व संभाषण</div>
+                <div>(५) हळदीकुंकूचा कार्यक्रम</div>
+                <div>(३) शालेय विद्यार्थ्यांचा सत्कार व बक्षीस समारंभ</div>
+                <div>(६) अल्पाहार</div>
+              </div>
+            </div>
+
+            <!-- Instructions -->
+            <div class="space-y-1.5">
+              <h4 class="text-xs sm:text-sm font-extrabold border-b border-gray-400 pb-0.5 inline-block">सूचना</h4>
+              <ol class="space-y-1.5 text-xs sm:text-sm leading-relaxed">
+                <li><strong>(१)</strong> कार्यक्रमास वेळेवर हजर राहावे.</li>
+                <li><strong>(२)</strong> कोणत्याही कार्यक्रमात फेरबदल करण्याचा हक्क समाजाचा राहील.</li>
+                <li><strong>(३)</strong> वार्षिक वर्गणी <strong>५००/- रुपये</strong> आहे, त्यामध्ये फक्त एक हळदीकुंकू ल्हाणीचा पास देण्यात येईल. अतिरिक्त ल्हाणीच्या पासाकरिता प्रत्येकी <strong>५०/- रुपये</strong> आकारले जातील याची नोंद घ्यावी. तसेच वर्गणी हॉलवर घेण्यात येणार नाही. स्वतःचे पास एरिया कार्यकर्त्यांकडून मिळवून घ्यावेत; वर्गणी भरल्याची पावती आणि पास न चुकता संमेलनाला येताना घेऊन यावेत.</li>
+                <li><strong>(४)</strong> हळदीकुंकूची ल्हाणी हॉलवरच देण्यात येतील.</li>
+                <li><strong>(५)</strong> <strong>मार्च २०२६</strong> ची १० वी (६५% च्या वर) व १२ वी (६०% च्या वर) प्रथम प्रयत्नात पास झालेल्या व ग्रॅज्युएशन प्रथम श्रेणीत (फर्स्ट क्लास) कम्प्लीट झालेल्या विद्यार्थ्यांचा सत्कार करण्यात येईल. मार्कशीटची झेरॉक्स कॉपी स्वतःची सही करून व मोबाईल नंबर लिहून दि. <strong>१५ जानेवारी</strong> पूर्वी कार्यकर्त्याकडे जमा करावी.</li>
+                <li><strong>(६)</strong> सांस्कृतिक कार्यक्रमात भाग घेण्यासाठी आपली नावे <strong>श्री रुपेश राऊळ - M. 84603 00774</strong> यांच्याकडे आणि शालेय विद्यार्थ्यांनी आपली नावे <strong>श्री मनिष खानोलकर - M. 9724478030</strong> यांच्याकडे दि. <strong>१५ जानेवारी</strong> पर्यंत नोंदवावीत. त्यानंतर नावे घेण्यात येणार नाहीत. सांस्कृतिक कार्यक्रमाकरिता फक्त २० मुले-मुली भाग घेऊ शकतील. जास्त नावे घेण्यात येणार नाहीत.</li>
+                <li><strong>(७)</strong> लक्की ड्रॉ ठेवण्यात आलेला आहे. त्याची कूपन नरोत्तम झवेरी हॉलवर दुपारी <strong>२-०० ते ३-००</strong> पर्यंत देण्यात येतील. कूपन घेण्यासाठी आपली पैसे भरलेली पावती दाखवावी.</li>
+              </ol>
+            </div>
+
+            <!-- Office Bearers Footer -->
+            <div class="pt-3 border-t-2 border-gray-800">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center text-xs sm:text-sm">
+                <div>
+                  <div class="font-bold">श्री संतोष गावडे - अध्यक्ष</div>
+                  <div class="text-gray-700">(मो. 99740 14229)</div>
+                </div>
+                <div>
+                  <div class="font-bold">श्री रविकांत गावडे - उपाध्यक्ष</div>
+                  <div class="text-gray-700">(मो. 99138 10081)</div>
+                </div>
+                <div>
+                  <div class="font-bold">श्री हेमंत राणे - सेक्रेटरी</div>
+                  <div class="text-gray-700">(मो. 99250 64071)</div>
+                </div>
+                <div>
+                  <div class="font-bold">श्री सुधीर पेडणेकर - खजानची</div>
+                  <div class="text-gray-700">(मो. 99980 02187)</div>
+                </div>
+                <div>
+                  <div class="font-bold">श्री कृणाल परब - सह खजानची</div>
+                  <div class="text-gray-700">(मो. 90338 28837)</div>
+                </div>
+                <div>
+                  <div class="font-bold">श्री रुपेश राऊळ - सह सेक्रेटरी</div>
+                  <div class="text-gray-700">(मो. 84603 00774)</div>
+                </div>
+              </div>
+              <div class="mt-3 text-center">
+                <span class="inline-block px-5 py-1 text-sm sm:text-base font-extrabold border-2 border-gray-900 rounded-full">
+                  सिंधुदुर्ग मित्र मंडळ ट्रस्ट
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
       `;
     }
@@ -4504,6 +4614,11 @@
           </div>
 
           <div class="space-y-2.5">
+            <h4 class="text-sm font-bold text-navy">📜 अधिकृत संमेलन निर्देशिका / निमंत्रण पत्रिका:</h4>
+            ${buildSammelanNirdeshikaHTML()}
+          </div>
+
+          <div class="space-y-2.5">
             <h4 class="text-sm font-bold text-navy">🧾 तुमची वर्गणी पावती व हळदीकुंकू पास:</h4>
             ${memberVarganiHtml}
           </div>
@@ -4511,25 +4626,580 @@
       `;
     }
 
-    function renderMemberPortalView() {
-      const myProfile = getMyRegisteredProfile();
-      const hasRegistration = !!myProfile;
-      // Reconcile stale tabs if a background sync changed registration status.
-      if ((hasRegistration && memberModeTab === 'new') ||
-          (!hasRegistration && memberModeTab === 'edit') ||
-          (memberModeTab === 'edit' && (!regMemberEditDraft || regMemberEditDraft.id !== myProfile?.id))) {
-        memberModeTab = 'registered';
-        newMemberFormOpen = false;
-        regMemberEditMode = false;
-        regMemberEditDraft = null;
-        resetNewMemberFormState();
+    let memberMarksheetUploadData = '';
+    let memberMarksheetUploadName = '';
+    let staffMarksheetUploadData = '';
+    let staffMarksheetUploadName = '';
+
+    function compressMarksheetImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('File read failed'));
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onerror = () => resolve(ev.target.result || '');
+          img.onload = function () {
+            try {
+              const maxDim = 900;
+              let w = img.width;
+              let h = img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w >= h) {
+                  h = Math.round((h * maxDim) / w);
+                  w = maxDim;
+                } else {
+                  w = Math.round((w * maxDim) / h);
+                  h = maxDim;
+                }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/jpeg', 0.72));
+            } catch (e) {
+              resolve(ev.target.result || '');
+            }
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleStudentMarksheetFileChange(source, inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      const previewId = source === 'member' ? 'ms-marksheet-preview' : 's-marksheet-preview';
+      const previewEl = document.getElementById(previewId);
+      if (!file) {
+        if (source === 'member') { memberMarksheetUploadData = ''; memberMarksheetUploadName = ''; }
+        else { staffMarksheetUploadData = ''; staffMarksheetUploadName = ''; }
+        if (previewEl) previewEl.innerHTML = '';
+        return;
       }
-      const isNew = !hasRegistration && memberModeTab === 'new';
-      const isEdit = hasRegistration && memberModeTab === 'edit';
-      const isFamilyTab = isNew || isEdit;
+      if (file.size > 8 * 1024 * 1024) {
+        showToast('कृपया ८ MB पेक्षा लहान गुणपत्रिका फोटो निवडा.', true);
+        inputEl.value = '';
+        return;
+      }
+      try {
+        const compressed = await compressMarksheetImageFile(file);
+        if (source === 'member') {
+          memberMarksheetUploadData = compressed;
+          memberMarksheetUploadName = file.name;
+        } else {
+          staffMarksheetUploadData = compressed;
+          staffMarksheetUploadName = file.name;
+          const msSel = document.getElementById('s-marksheet');
+          if (msSel) msSel.value = 'होय';
+        }
+        if (previewEl) {
+          previewEl.innerHTML = `
+            <div class="mt-2 flex items-center gap-2.5 p-2 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-semibold">
+              <img src="${compressed}" alt="Marksheet Preview" class="w-12 h-12 object-cover rounded border border-emerald-300 shrink-0" />
+              <span class="truncate">✔ गुणपत्रिका फोटो तयार आहे (${esc(file.name)})</span>
+            </div>`;
+        }
+        showToast('✔ गुणपत्रिका फोटो अपलोड व कॉम्प्रेस झाला!');
+      } catch (err) {
+        console.error(err);
+        showToast('फोटो वाचताना अडचण आली — कृपया पुन्हा प्रयत्न करा.', true);
+      }
+    }
+
+    function viewStudentMarksheetModal(studentId) {
+      const r = (state.registrations.students || []).find(x => x.id === studentId);
+      if (!r || !r.marksheetPhoto) {
+        showToast('या विद्यार्थ्याच्या नोंदीत गुणपत्रिका फोटो उपलब्ध नाही.', true);
+        return;
+      }
+      const titleEl = document.getElementById('pro-doc-modal-title');
+      const bodyEl = document.getElementById('pro-doc-modal-body');
+      const modal = document.getElementById('pro-doc-modal');
+      if (!modal || !bodyEl) return;
+      if (titleEl) titleEl.textContent = `🎓 गुणपत्रिका फोटो — ${r.name}`;
+      bodyEl.innerHTML = `
+        <div id="student-marksheet-doc" class="space-y-3 text-xs bg-white p-3 rounded-xl border border-stone-200">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 p-2.5 rounded-lg bg-stone-50 border border-stone-200">
+            <div><span class="text-gray-500 block text-[10px]">विद्यार्थी</span><strong class="text-navy">${esc(r.name)}</strong></div>
+            <div><span class="text-gray-500 block text-[10px]">पालक</span><strong>${esc(r.parent || '-')}</strong></div>
+            <div><span class="text-gray-500 block text-[10px]">परीक्षा / निकाल</span><strong>${esc(r.exam)} • ${esc(r.result || '-')}</strong></div>
+            <div><span class="text-gray-500 block text-[10px]">संपर्क</span><strong>${esc(r.mobile || '-')}</strong></div>
+          </div>
+          <div class="rounded-xl overflow-hidden border border-stone-200 bg-stone-50 text-center p-2">
+            <img src="${r.marksheetPhoto}" alt="Marksheet" class="max-h-[60vh] mx-auto rounded-lg object-contain shadow-xs" />
+          </div>
+        </div>
+      `;
+      const pngBtn = document.getElementById('pro-doc-png-btn');
+      if (pngBtn) {
+        pngBtn.onclick = () => {
+          const a = document.createElement('a');
+          a.href = r.marksheetPhoto;
+          a.download = `Marksheet_${String(r.name || 'Student').replace(/\s+/g, '_')}.jpg`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        };
+      }
+      const printBtn = document.getElementById('pro-doc-print-btn');
+      if (printBtn) {
+        printBtn.onclick = () => {
+          const pr = document.getElementById('print-report-container');
+          if (pr) pr.innerHTML = bodyEl.innerHTML;
+          window.print();
+        };
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderMemberCulturalView() {
+      const myMob = normMobile10(userSession.mobile);
+      const allCultural = Array.isArray(state.registrations.cultural) ? state.registrations.cultural : [];
+      const myEntries = allCultural.filter(r =>
+        (myMob && (normMobile10(r.contact) === myMob || normMobile10(r.submittedByMobile) === myMob))
+      );
+
+      return `
+        <div class="space-y-4">
+          <div class="p-4 sm:p-5 rounded-2xl border border-gold/35 bg-white shadow-xs space-y-4">
+            <div class="pb-2.5 border-b border-stone-200">
+              <h3 class="text-sm sm:text-base font-bold text-navy">🎭 सांस्कृतिक कार्यक्रम सहभाग नोंदणी (Cultural Participation)</h3>
+              <p class="text-xs text-gray-500 mt-0.5">नृत्य, गाणे, नाटिका किंवा इतर सादरीकरणासाठी सहभागी सदस्यांची माहिती येथे नोंदवा.</p>
+            </div>
+            ${(() => {
+              const heads = getCommitteeContactsByType('cultural');
+              if (!heads.length) return '';
+              return `<div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+                📲 <strong>सांस्कृतिक समिती जबाबदार कार्यकर्ता:</strong> ${heads.map(h => `<strong>${esc(h.memberName)}</strong> (📱 ${esc(h.mobile)})`).join(' • ')} — फॉर्म सबमिट केल्यावर थेट त्यांच्या WhatsApp वर मेसेज जाईल.
+              </div>`;
+            })()}
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+              <div class="sm:col-span-2 lg:col-span-2">
+                <label class="block font-semibold text-gray-700 mb-1">कलाकार / ग्रुपचे नाव *</label>
+                <input id="mcu-name" type="text" placeholder="उदा. स्वरा सावंत किंवा कोकण ग्रुप" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">सादरीकरण प्रकार *</label>
+                <select id="mcu-type" onchange="toggleCulturalDanceFields(this.value, 'mcu-dance-fields')" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg">
+                  <option value="नृत्य">नृत्य (Dance)</option>
+                  <option value="गाणे">गाणे (Song)</option>
+                  <option value="नाटिका">नाटिका (Skit)</option>
+                  <option value="इतर">इतर (Other)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">अंदाजित वेळ (मिनिटे)</label>
+                <input id="mcu-dur" type="number" min="1" max="30" value="5" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">संपर्क मोबाईल नंबर *</label>
+                <input id="mcu-contact" type="tel" value="${esc(myMob)}" placeholder="१० अंकी मोबाईल नंबर" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
+              </div>
+              <div id="mcu-dance-fields">
+                <label class="block font-semibold text-gray-700 mb-1">गाण्याचे नाव (नृत्यासाठी)</label>
+                <input id="mcu-song-name" type="text" placeholder="उदा. कोळीगीत / लावणी..." class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
+              </div>
+              <div class="sm:col-span-2 lg:col-span-3">
+                <label class="block font-semibold text-gray-700 mb-1">सहभागी कलाकारांची नावे / अतिरिक्त तपशील (पर्यायी)</label>
+                <input id="mcu-participants" type="text" placeholder="उदा. आरोही, सान्वी, तन्वी (एकूण ३ सहभागी)" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
+              </div>
+            </div>
+
+            <div class="flex justify-end pt-1">
+              <button type="button" onclick="submitMemberCulturalEntry()" class="w-full sm:w-auto px-6 py-2.5 text-sm font-bold text-white bg-navy rounded-lg hover:bg-navy-light shadow-xs">
+                🎭 सांस्कृतिक नोंदणी सबमिट करा
+              </button>
+            </div>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl border border-stone-200 bg-white space-y-3">
+            <h4 class="text-sm font-bold text-navy">तुमच्या नोंदवलेल्या सांस्कृतिक सादरीकरणांची यादी (${myEntries.length})</h4>
+            ${myEntries.length === 0
+              ? `<p class="text-xs text-gray-500">तुम्ही अद्याप कोणतीही सांस्कृतिक नोंदणी केलेली नाही.</p>`
+              : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  ${myEntries.map((r, idx) => `
+                    <div class="p-3 rounded-xl bg-stone-50 border border-stone-200 text-xs space-y-1">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-navy">${idx + 1}. ${esc(r.name)}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-navy-subtle text-navy">${esc(r.type)} • ${r.duration} मि.</span>
+                      </div>
+                      ${r.songName ? `<div class="text-gray-700">🎵 गाणे: <strong>${esc(r.songName)}</strong></div>` : ''}
+                      ${r.participants ? `<div class="text-gray-600">👥 सहभागी: ${esc(r.participants)}</div>` : ''}
+                      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <span class="text-[11px] text-gray-500">📱 संपर्क: ${esc(r.contact || '-')} • ट्रॅक स्थिती: <strong>${esc(r.ready || 'नाही')}</strong></span>
+                        ${getCommitteeContactsByType('cultural').length > 0
+                          ? `<button type="button" onclick="sendCulturalEntryToCommitteeWhatsApp('${r.id}')" class="px-2.5 py-1 text-[11px] font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700">📲 कार्यकर्त्याला WhatsApp</button>`
+                          : ''
+                        }
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function getCommitteeContactsByType(typeKey) {
+      if (!Array.isArray(state.committeeContacts)) state.committeeContacts = [];
+      return state.committeeContacts.filter(c => c && c.committeeType === typeKey && normMobile10(c.mobile).length === 10);
+    }
+
+    function buildCulturalWhatsAppMessage(entry) {
+      const sam = typeof getActiveSammelan === 'function' ? getActiveSammelan() : { title: 'वार्षिक स्नेहसंमेलन' };
+      const lines = [
+        `🎭 *सांस्कृतिक कार्यक्रम सहभाग नोंदणी*`,
+        `🏛️ Sindhudurg Mitra Mandal Trust (${sam.title || 'वार्षिक संमेलन'})`,
+        `━━━━━━━━━━━━━━━━`,
+        `👤 कलाकार / ग्रुप: *${entry.name || '-'}*`,
+        `🎶 प्रकार: *${entry.type || '-'}* (${entry.duration || 5} मिनिटे)`,
+        entry.songName ? `🎵 गाण्याचे नाव: ${entry.songName}` : '',
+        entry.participants ? `👥 सहभागी नावे: ${entry.participants}` : '',
+        `📱 संपर्क मोबाईल: ${entry.contact || '-'}`,
+        `━━━━━━━━━━━━━━━━`,
+        `कृपया ही नोंद सांस्कृतिक यादीत समाविष्ट करून घ्यावी.`
+      ].filter(Boolean);
+      return lines.join('\n');
+    }
+
+    function sendCulturalEntryToCommitteeWhatsApp(entryId) {
+      const entry = (state.registrations.cultural || []).find(x => x.id === entryId);
+      if (!entry) return;
+      const culturalHeads = getCommitteeContactsByType('cultural');
+      if (!culturalHeads.length) {
+        showToast('अध्यक्षांनी (Admin) अद्याप सांस्कृतिक समिती कार्यकर्त्याचा नंबर नोंदवलेला नाही.', true);
+        return;
+      }
+      const target = culturalHeads[0];
+      const targetMob = normMobile10(target.mobile);
+      const msg = buildCulturalWhatsAppMessage(entry);
+      const waUrl = `https://wa.me/91${targetMob}?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, '_blank');
+    }
+
+    function submitMemberCulturalEntry() {
+      const name = requireInput('mcu-name', 'कलाकार / ग्रुपचे नाव');
+      if (!name) return;
+      const type = document.getElementById('mcu-type')?.value || 'नृत्य';
+      const duration = Math.max(1, Number(document.getElementById('mcu-dur')?.value) || 5);
+      const contact = (document.getElementById('mcu-contact')?.value || '').trim() || normMobile10(userSession.mobile);
+      const songName = type === 'नृत्य' ? (document.getElementById('mcu-song-name')?.value || '').trim() : '';
+      const participants = (document.getElementById('mcu-participants')?.value || '').trim();
+      const nowTs = Date.now();
+      const newId = uid('CU');
+
+      const newEntry = {
+        id: newId,
+        name,
+        type,
+        songName,
+        participants,
+        hasSongFile: false,
+        songFileName: '',
+        duration,
+        contact,
+        ready: 'नाही',
+        submittedByRole: 'member',
+        submittedByMobile: normMobile10(userSession.mobile),
+        createdAt: nowTs,
+        updatedAt: nowTs
+      };
+
+      if (!Array.isArray(state.registrations.cultural)) state.registrations.cultural = [];
+      state.registrations.cultural.push(newEntry);
+      saveState();
+      renderAll();
+
+      const culturalHeads = getCommitteeContactsByType('cultural');
+      if (culturalHeads.length > 0) {
+        const target = culturalHeads[0];
+        const targetMob = normMobile10(target.mobile);
+        const waUrl = `https://wa.me/91${targetMob}?text=${encodeURIComponent(buildCulturalWhatsAppMessage(newEntry))}`;
+        showToast(`✔ नोंदणी झाली! ${target.memberName} (${targetMob}) यांना WhatsApp मेसेज उघडत आहे...`);
+        window.open(waUrl, '_blank');
+      } else {
+        showToast('✔ तुमची सांस्कृतिक कार्यक्रमाची नोंदणी यशस्वी झाली!');
+      }
+    }
+
+    function toAsciiDigits(str) {
+      const dev = '०१२३४५६७८९';
+      return String(str || '').replace(/[०-९]/g, ch => String(dev.indexOf(ch)));
+    }
+
+    function validateStudentEligibility(exam, resultRaw) {
+      const raw = String(resultRaw || '').trim();
+      if (!raw) {
+        return { ok: false, msg: 'कृपया टक्केवारी / निकाल प्रविष्ट करा.' };
+      }
+      const ascii = toAsciiDigits(raw);
+      const lower = ascii.toLowerCase();
+
+      if (exam === '१०वी' || exam === '१२वी') {
+        const match = ascii.match(/(\d+(?:\.\d+)?)/);
+        if (!match) {
+          return { ok: false, msg: `नियम: ${exam} साठी किमान ७०% (Minimum 70%) टक्केवारी अंकात प्रविष्ट करा (उदा. 78.5%).` };
+        }
+        const pct = parseFloat(match[1]);
+        if (isNaN(pct) || pct < 70 || pct > 100) {
+          return { ok: false, msg: `अपात्र नोंद: ${exam} उत्तीर्ण विद्यार्थ्यांसाठी किमान ७०% (Minimum 70%) आवश्यक आहेत.` };
+        }
+        const formatted = /%/.test(raw) ? raw : `${raw}%`;
+        return { ok: true, formatted };
+      }
+
+      if (exam === 'डिग्री') {
+        if (/\b(second|2nd|third|3rd|pass\s*class|fail|atkt)\b|द्वितीय|तृतीय|पास\s*क्लास/.test(lower)) {
+          return { ok: false, msg: 'अपात्र नोंद: पदवी (Graduation) साठी First Class आवश्यक आहे.' };
+        }
+        const hasFirstClassKeyword = /\b(first\s*class|1st\s*class|distinction|first\s*div|1st\s*div|honours|honors|merit)\b|प्रथम\s*श्रेणी|फर्स्ट\s*क्लास|डिस्टिंक्शन/.test(lower);
+        const numMatch = ascii.match(/(\d+(?:\.\d+)?)/);
+        if (hasFirstClassKeyword) {
+          return { ok: true, formatted: raw };
+        }
+        if (numMatch) {
+          const val = parseFloat(numMatch[1]);
+          if (val >= 60 && val <= 100) {
+            return { ok: true, formatted: /%/.test(raw) ? `${raw} (First Class)` : `${raw}% (First Class)` };
+          }
+          return { ok: false, msg: 'अपात्र नोंद: पदवी (Graduation) साठी First Class (किमान ६०% किंवा First Class / Distinction) आवश्यक आहे.' };
+        }
+        return { ok: false, msg: 'नियम: पदवी (Graduation) साठी "First Class" किंवा "Distinction" किंवा किमान ६०% प्रविष्ट करा.' };
+      }
+
+      return { ok: true, formatted: raw };
+    }
+
+    function updateStudentResultHint(prefix) {
+      const examEl = document.getElementById(prefix + '-exam');
+      const resEl = document.getElementById(prefix + '-result');
+      const hintEl = document.getElementById(prefix + '-rule-hint');
+      if (!examEl || !resEl) return;
+      const ex = examEl.value;
+      if (ex === '१०वी' || ex === '१२वी') {
+        resEl.placeholder = 'किमान 70% आवश्यक (उदा. 78.5%)';
+        if (hintEl) hintEl.textContent = `📌 ${ex} साठी किमान ७०% (Minimum 70%) आवश्यक आहेत.`;
+      } else if (ex === 'डिग्री') {
+        resEl.placeholder = 'First Class / Distinction (किंवा 60%+)';
+        if (hintEl) hintEl.textContent = '📌 पदवी (Graduation) साठी First Class आवश्यक आहे.';
+      } else {
+        resEl.placeholder = 'विशेष यश / निकाल तपशील';
+        if (hintEl) hintEl.textContent = '📌 विशेष शैक्षणिक यशाचा तपशील प्रविष्ट करा.';
+      }
+    }
+
+    function renderMemberStudentView() {
+      const myMob = normMobile10(userSession.mobile);
+      const allStudents = Array.isArray(state.registrations.students) ? state.registrations.students : [];
+      const myEntries = allStudents.filter(r =>
+        (myMob && (normMobile10(r.mobile) === myMob || normMobile10(r.submittedByMobile) === myMob))
+      );
+
+      return `
+        <div class="space-y-4">
+          <div class="p-4 sm:p-5 rounded-2xl border border-gold/35 bg-white shadow-xs space-y-4">
+            <div class="pb-2.5 border-b border-stone-200">
+              <h3 class="text-sm sm:text-base font-bold text-navy">🎓 विद्यार्थी गुणगौरव व गुणपत्रिका नोंदणी (Student Marksheet Upload)</h3>
+              <p class="text-xs text-gray-500 mt-0.5">विद्यार्थ्याची माहिती भरा आणि गुणपत्रिकेचा (Marksheet) स्पष्ट फोटो अपलोड करा.</p>
+            </div>
+
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-1">
+              <div class="font-bold text-amber-900">📌 विद्यार्थी गुणगौरव पात्रता नियम (Eligibility Rules):</div>
+              <div class="flex flex-wrap gap-x-4 gap-y-1">
+                <span>• <strong>१०वी व १२वी उत्तीर्ण:</strong> किमान <strong>७०% (Minimum 70%)</strong> आवश्यक</span>
+                <span>• <strong>पदवी (Graduation / Degree):</strong> <strong>First Class</strong> आवश्यक</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">विद्यार्थ्याचे पूर्ण नाव *</label>
+                <input id="ms-name" type="text" placeholder="विद्यार्थ्याचे पूर्ण नाव" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">पालकांचे नाव *</label>
+                <input id="ms-parent" type="text" value="${esc(userSession.name || '')}" placeholder="वडिलांचे / आईचे नाव" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">परीक्षा / इयत्ता *</label>
+                <select id="ms-exam" onchange="updateStudentResultHint('ms')" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg">
+                  <option value="१०वी">१०वी (10th — किमान 70%)</option>
+                  <option value="१२वी">१२वी (12th — किमान 70%)</option>
+                  <option value="डिग्री">पदवी / Graduation (First Class)</option>
+                  <option value="इतर">इतर विशेष यश (Other)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">टक्केवारी / निकाल (Result) *</label>
+                <input id="ms-result" type="text" placeholder="किमान 70% आवश्यक (उदा. 78.5%)" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
+                <p id="ms-rule-hint" class="text-[11px] text-amber-800 font-medium mt-1">📌 १०वी साठी किमान ७०% (Minimum 70%) आवश्यक आहेत.</p>
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">संपर्क मोबाईल नंबर *</label>
+                <input id="ms-mobile" type="tel" value="${esc(myMob)}" placeholder="१० अंकी मोबाईल नंबर" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">📷 गुणपत्रिका फोटो अपलोड (Marksheet Photo) *</label>
+                <input id="ms-marksheet-file" type="file" accept="image/*" onchange="handleStudentMarksheetFileChange('member', this)"
+                  class="w-full px-2.5 py-1.5 text-xs bg-white border border-stone-300 rounded-lg" />
+              </div>
+            </div>
+
+            <div id="ms-marksheet-preview">
+              ${memberMarksheetUploadData
+                ? `<div class="mt-1 flex items-center gap-2.5 p-2 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-semibold">
+                     <img src="${memberMarksheetUploadData}" alt="Marksheet Preview" class="w-12 h-12 object-cover rounded border border-emerald-300 shrink-0" />
+                     <span class="truncate">✔ गुणपत्रिका फोटो तयार आहे (${esc(memberMarksheetUploadName)})</span>
+                   </div>`
+                : `<div class="text-[11px] text-amber-800 font-medium">* कृपया गुणपत्रिकेचा स्पष्ट फोटो अपलोड करा (आपोआप लहान साईजमध्ये सेव्ह होईल).</div>`
+              }
+            </div>
+
+            <div class="flex justify-end pt-1">
+              <button type="button" onclick="submitMemberStudentEntry()" class="w-full sm:w-auto px-6 py-2.5 text-sm font-bold text-white bg-navy rounded-lg hover:bg-navy-light shadow-xs">
+                🎓 विद्यार्थी व गुणपत्रिका सबमिट करा
+              </button>
+            </div>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl border border-stone-200 bg-white space-y-3">
+            <h4 class="text-sm font-bold text-navy">तुमच्या नोंदवलेल्या विद्यार्थ्यांची यादी (${myEntries.length})</h4>
+            ${myEntries.length === 0
+              ? `<p class="text-xs text-gray-500">तुम्ही अद्याप कोणत्याही विद्यार्थ्याची नोंदणी केलेली नाही.</p>`
+              : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  ${myEntries.map((r, idx) => `
+                    <div class="p-3 rounded-xl bg-stone-50 border border-stone-200 text-xs flex items-center justify-between gap-2">
+                      <div class="space-y-0.5 min-w-0">
+                        <div class="font-bold text-navy">${idx + 1}. ${esc(r.name)}</div>
+                        <div class="text-gray-700">${esc(r.exam)} • निकाल: <strong>${esc(r.result || '-')}</strong></div>
+                        <div class="text-[11px] text-gray-500">पालक: ${esc(r.parent || '-')} • भेटवस्तू: ${esc(r.gift || 'नाही')}</div>
+                      </div>
+                      ${r.marksheetPhoto
+                        ? `<button type="button" onclick="viewStudentMarksheetModal('${r.id}')" class="px-2.5 py-1.5 text-[11px] font-bold text-white bg-navy rounded-lg shrink-0">🖼️ गुणपत्रिका पहा</button>`
+                        : `<span class="text-[11px] text-amber-700 font-semibold shrink-0">फोटो नाही</span>`
+                      }
+                    </div>
+                  `).join('')}
+                </div>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function submitMemberStudentEntry() {
+      const name = requireInput('ms-name', 'विद्यार्थ्याचे नाव');
+      if (!name) return;
+      const parent = requireInput('ms-parent', 'पालकांचे नाव');
+      if (!parent) return;
+      const result = requireInput('ms-result', 'टक्केवारी / निकाल');
+      if (!result) return;
+      if (!memberMarksheetUploadData) {
+        showToast('कृपया गुणपत्रिकेचा फोटो (Marksheet Photo) अपलोड करा!', true);
+        document.getElementById('ms-marksheet-file')?.focus();
+        return;
+      }
+
+      const exam = document.getElementById('ms-exam')?.value || '१०वी';
+      const elig = validateStudentEligibility(exam, result);
+      if (!elig.ok) {
+        showToast(elig.msg, true);
+        document.getElementById('ms-result')?.focus();
+        return;
+      }
+      const mobile = (document.getElementById('ms-mobile')?.value || '').trim() || normMobile10(userSession.mobile);
+      const nowTs = Date.now();
+
+      if (!Array.isArray(state.registrations.students)) state.registrations.students = [];
+      state.registrations.students.push({
+        id: uid('S'),
+        name,
+        parent,
+        exam,
+        result: elig.formatted,
+        mobile,
+        marksheet: 'होय',
+        marksheetPhoto: memberMarksheetUploadData,
+        marksheetPhotoName: memberMarksheetUploadName,
+        gift: 'नाही',
+        submittedByRole: 'member',
+        submittedByMobile: normMobile10(userSession.mobile),
+        createdAt: nowTs,
+        updatedAt: nowTs
+      });
+      memberMarksheetUploadData = '';
+      memberMarksheetUploadName = '';
+      saveState();
+      renderAll();
+      showToast('✔ विद्यार्थ्याची माहिती व गुणपत्रिका फोटो यशस्वीरित्या सेव्ह झाली!');
+    }
+
+    function renderMemberPortalView() {
+      const profiles = Array.isArray(state.memberProfiles) ? state.memberProfiles : [];
+      const myProfile = isMemberRole() ? (profiles.find(p => isOwnMemberProfile(p)) || null) : null;
+      const hasRegisteredFamily = !!myProfile;
+
+      const isEditTab = memberModeTab === 'edit' || (isMemberRole() && hasRegisteredFamily && regMemberEditMode);
+      const isNew = memberModeTab === 'new' && !(isMemberRole() && hasRegisteredFamily);
       const isReg = memberModeTab === 'registered';
+      const isCulturalTab = memberModeTab === 'cultural';
+      const isStudentTab = memberModeTab === 'student';
       const isSammelanTab = memberModeTab === 'sammelan';
-      const totalRegCount = Array.isArray(state.memberProfiles) ? state.memberProfiles.length : 0;
+      const totalRegCount = profiles.length;
+
+      const firstCardHtml = isMemberRole() && hasRegisteredFamily
+        ? `<button type="button" onclick="memberModeTab='edit'; startEditRegisteredMember('${myProfile.id}');" title="Edit Member Details"
+            class="ufx-card p-4 sm:p-5 text-left rounded-2xl border-2 transition ${
+              isEditTab
+                ? 'heritage-hero-bg text-white border-transparent shadow-md'
+                : 'border-[#EAE4DC] bg-[#FAF7F3] hover:bg-white'
+            }">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm sm:text-base font-bold ${isEditTab ? 'text-white' : 'text-navy'}">✏️ Edit Member Details</span>
+              <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs ${isEditTab ? 'bg-white/20 text-white' : 'bg-white text-navy'}">→</span>
+            </div>
+            <div class="text-xs ${isEditTab ? 'text-white/90' : 'text-gray-600'} mt-1.5">तुमची नोंदणी व कुटुंबाची माहिती अपडेट करण्यासाठी क्लिक करा</div>
+          </button>`
+        : `<button type="button" onclick="setMemberModeTab('new')" title="${isMemberRole() ? 'Register Your Family Details' : 'New Registration'}"
+            class="ufx-card p-4 sm:p-5 text-left rounded-2xl border-2 transition ${
+              isNew
+                ? 'heritage-hero-bg text-white border-transparent shadow-md'
+                : 'border-[#EAE4DC] bg-[#FAF7F3] hover:bg-white'
+            }">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm sm:text-base font-bold ${isNew ? 'text-white' : 'text-navy'}">${isMemberRole() ? '➕ Register Your Family Details' : '➕ New Registration (नवीन नोंदणी)'}</span>
+              <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs ${isNew ? 'bg-white/20 text-white' : 'bg-white text-navy'}">→</span>
+            </div>
+            <div class="text-xs ${isNew ? 'text-white/90' : 'text-gray-600'} mt-1.5">${isMemberRole() ? 'तुमची कुटुंबाची माहिती नोंदवण्यासाठी क्लिक करा' : 'नवीन सदस्य व कुटुंबाची माहिती नोंदवण्यासाठी क्लिक करा'}</div>
+          </button>`;
+
+      const regCardSubtext = isMemberRole()
+        ? 'नोंदणीकृत सदस्यांची दर्शिका पहा'
+        : 'एकूण समाजाची दर्शिका पहा व स्वतःच्या कुटुंबाची माहिती Edit करा';
+
+      let activeSectionHtml = '';
+      if (isEditTab && isMemberRole() && hasRegisteredFamily) {
+        regMemberFoundId = myProfile.id;
+        activeSectionHtml = renderRegisteredMemberLookupView();
+      } else if (isNew) {
+        activeSectionHtml = renderNewMemberRegistrationForm();
+      } else if (isReg) {
+        activeSectionHtml = renderRegisteredMemberLookupView();
+      } else if (isCulturalTab) {
+        activeSectionHtml = renderMemberCulturalView();
+      } else if (isStudentTab) {
+        activeSectionHtml = renderMemberStudentView();
+      } else if (isSammelanTab) {
+        activeSectionHtml = renderMemberSammelanInfoAndPassView();
+      }
+
       return `
         <div class="max-w-5xl mx-auto space-y-5">
           <div class="heritage-hero-bg rounded-2xl p-4 sm:p-5 text-white relative overflow-hidden shadow-md border border-gold/40">
@@ -4549,30 +5219,19 @@
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <button type="button" onclick="setMemberModeTab('${hasRegistration ? 'edit' : 'new'}')" title="${hasRegistration ? 'Edit Members Details' : 'Register Your Family Details'}"
-              class="ufx-card p-4 sm:p-5 text-left rounded-2xl border-2 transition ${
-                isFamilyTab
-                  ? 'heritage-hero-bg text-white border-transparent shadow-md'
-                  : 'border-[#EAE4DC] bg-[#FAF7F3] hover:bg-white'
-              }">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-sm sm:text-base font-bold ${isFamilyTab ? 'text-white' : 'text-navy'}">${hasRegistration ? '✏️ Edit Members Details (कुटुंब माहिती बदला)' : '➕ Register Your Family Details (कुटुंब नोंदणी करा)'}</span>
-                <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs ${isFamilyTab ? 'bg-white/20 text-white' : 'bg-white text-navy'}">→</span>
-              </div>
-              <div class="text-xs ${isFamilyTab ? 'text-white/90' : 'text-gray-600'} mt-1.5">${hasRegistration ? 'तुमच्या नोंदणीकृत कुटुंबाची माहिती बदलण्यासाठी क्लिक करा' : 'नवीन सदस्य व कुटुंबाची माहिती नोंदवण्यासाठी क्लिक करा'}</div>
-            </button>
+            ${firstCardHtml}
 
-            <button type="button" onclick="setMemberModeTab('registered')" title="नोंदणीकृत सदस्यांची निर्देशिका पहा (Registered Members)"
+            <button type="button" onclick="setMemberModeTab('registered')" title="${isMemberRole() ? 'Registered Member Directory' : 'नोंदणीकृत सदस्यांची दर्शिका पहा व स्वतःची माहिती एडिट करा (Registered Member)'}"
               class="ufx-card p-4 sm:p-5 text-left rounded-2xl border-2 transition ${
                 isReg
                   ? 'bg-navy text-white border-navy shadow-md'
                   : 'border-[#EAE4DC] bg-[#FAF7F3] hover:bg-white'
               }">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-sm sm:text-base font-bold ${isReg ? 'text-white' : 'text-navy'}">📖 Registered Members (${totalRegCount})</span>
+                <span class="text-sm sm:text-base font-bold ${isReg ? 'text-white' : 'text-navy'}">📖 Registered Member (${totalRegCount})</span>
                 <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs ${isReg ? 'bg-white/20 text-white' : 'bg-white text-navy'}">→</span>
               </div>
-              <div class="text-xs ${isReg ? 'text-white/90' : 'text-gray-600'} mt-1.5">नोंदणीकृत सदस्यांची निर्देशिका पहा आणि शोधा</div>
+              <div class="text-xs ${isReg ? 'text-white/90' : 'text-gray-600'} mt-1.5">${regCardSubtext}</div>
             </button>
 
             <button type="button" onclick="setMemberModeTab('sammelan')" title="संमेलनाची माहिती, वर्गणी पावती व हळदीकुंकू पास पहा"
@@ -4587,9 +5246,35 @@
               </div>
               <div class="text-xs ${isSammelanTab ? 'text-white/90' : 'text-gray-600'} mt-1.5">संमेलनाची तारीख, पत्ता, तुमची वर्गणी पावती व हळदीकुंकू पास पहा</div>
             </button>
+
+            <button type="button" onclick="setMemberModeTab('cultural')" title="सांस्कृतिक कार्यक्रमात सहभाग नोंदवा"
+              class="ufx-card p-4 sm:p-5 text-left rounded-2xl border-2 transition ${
+                isCulturalTab
+                  ? 'bg-bhagwa text-white border-bhagwa shadow-md'
+                  : 'border-[#EAE4DC] bg-[#FAF7F3] hover:bg-white'
+              }">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm sm:text-base font-bold ${isCulturalTab ? 'text-white' : 'text-navy'}">🎭 सांस्कृतिक कार्यक्रम सहभाग</span>
+                <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs ${isCulturalTab ? 'bg-white/20 text-white' : 'bg-white text-navy'}">→</span>
+              </div>
+              <div class="text-xs ${isCulturalTab ? 'text-white/90' : 'text-gray-600'} mt-1.5">नृत्य, गाणे, नाटिका सहभागींची माहिती नोंदवा</div>
+            </button>
+
+            <button type="button" onclick="setMemberModeTab('student')" title="विद्यार्थी गुणगौरव व गुणपत्रिका फोटो अपलोड करा"
+              class="ufx-card p-4 sm:p-5 text-left rounded-2xl border-2 transition ${
+                isStudentTab
+                  ? 'bg-indigo-700 text-white border-indigo-700 shadow-md'
+                  : 'border-[#EAE4DC] bg-[#FAF7F3] hover:bg-white'
+              }">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm sm:text-base font-bold ${isStudentTab ? 'text-white' : 'text-navy'}">🎓 विद्यार्थी गुणगौरव व गुणपत्रिका</span>
+                <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs ${isStudentTab ? 'bg-white/20 text-white' : 'bg-white text-navy'}">→</span>
+              </div>
+              <div class="text-xs ${isStudentTab ? 'text-white/90' : 'text-gray-600'} mt-1.5">विद्यार्थ्याची माहिती भरा व मार्कशीटचा फोटो अपलोड करा</div>
+            </button>
           </div>
 
-          ${isNew ? renderNewMemberRegistrationForm() : (isEdit ? renderRegisteredMemberLookupView() : (isReg ? renderMemberDirectory() : (isSammelanTab ? renderMemberSammelanInfoAndPassView() : '')))}
+          ${activeSectionHtml}
         </div>
       `;
     }
@@ -5515,7 +6200,6 @@
     function goToPage(pageId) {
       if (pageId < 1 || pageId > PAGES.length) return;
       stopLaniCamera();
-      if (pageId === 1 && state.currentPage !== 1) memberDirectoryPage = 1;
       state.currentPage = pageId;
       window._triggerPageAnim = true;
       saveState(false);
@@ -5584,169 +6268,15 @@
     // ==================== REGISTERED MEMBER DIRECTORY ====================
     let memberDirectoryQuery = '';
     let memberDirectoryArea = 'ALL';
-    const DIRECTORY_FAMILIES_PER_PAGE = 5;
-    let memberDirectoryPage = 1;
-    let duplicateFamilyPage = 1;
-    let showDuplicateFamilyEntries = false;
-
-    // Paginate complete family records (not individual member rows).
-    function getFamilyPage(list, requestedPage) {
-      const pageCount = Math.max(1, Math.ceil(list.length / DIRECTORY_FAMILIES_PER_PAGE));
-      const page = Math.max(1, Math.min(pageCount, Math.trunc(Number(requestedPage)) || 1));
-      const start = (page - 1) * DIRECTORY_FAMILIES_PER_PAGE;
-      const end = Math.min(start + DIRECTORY_FAMILIES_PER_PAGE, list.length);
-      return { page, pageCount, start, end, entries: list.slice(start, end), total: list.length };
-    }
-
-    function renderFamilyPagination(info, duplicate = false) {
-      if (!info.total) return '';
-      const handler = duplicate ? 'setDuplicateFamilyPage' : 'setMemberDirectoryPage';
-      const label = duplicate ? 'डुप्लिकेट नोंदींचे पान' : 'सदस्य निर्देशिकेचे पान';
-      const buttonClass = 'px-3 py-2 text-xs font-semibold border border-navy/25 rounded-full bg-white text-navy hover:bg-navy-subtle disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap';
-      return `<div class="flex flex-wrap items-center justify-between gap-2 mt-3 py-2 border-t border-stone-200" role="navigation" aria-label="${label}">
-        <span class="text-xs text-gray-600" aria-live="polite">${info.start + 1}–${info.end} / ${info.total} कुटुंबे <span class="text-gray-400">•</span> पान ${info.page} / ${info.pageCount}</span>
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" class="${buttonClass}" onclick="${handler}(${info.page - 1})" ${info.page === 1 ? 'disabled' : ''}>← मागील (Previous)</button>
-          <label class="flex items-center gap-1 text-xs font-semibold text-gray-600">पान <select aria-label="${label}" onchange="${handler}(this.value)" class="px-2 py-1.5 bg-white border border-stone-300 rounded-lg text-xs text-navy">${Array.from({length: info.pageCount}, (_, i) => `<option value="${i + 1}" ${info.page === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></label>
-          <button type="button" class="${buttonClass}" onclick="${handler}(${info.page + 1})" ${info.page === info.pageCount ? 'disabled' : ''}>पुढील (Next) →</button>
-        </div>
-      </div>`;
-    }
-
-    function setMemberDirectoryPage(page) {
-      memberDirectoryPage = page;
-      const box = document.getElementById('member-directory-results');
-      if (box) box.innerHTML = renderMemberDirectoryResults();
-    }
-
-    function setDuplicateFamilyPage(page) {
-      if (!canManageDuplicateFamilies()) return;
-      duplicateFamilyPage = page;
-      const panel = document.getElementById('duplicate-family-panel');
-      if (panel) panel.innerHTML = renderDuplicateFamilyPanel();
-    }
-
-    function canManageDuplicateFamilies() {
-      return !!userSession.loggedIn && isAdminRole();
-    }
-
-    // Candidates only: equal primary contact number or equal full name does not prove identity.
-    function getDuplicateFamilyEntries() {
-      const all = Array.isArray(state.memberProfiles) ? state.memberProfiles : [];
-      const idCounts = new Map();
-      for (const p of all) {
-        if (p && p.id) idCounts.set(p.id, (idCounts.get(p.id) || 0) + 1);
-      }
-      const profiles = all.filter(p => p && p.id && idCounts.get(p.id) === 1);
-      const phones = new Map();
-      const names = new Map();
-      const nameKey = p => String(p.fullName || '').normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
-      function add(map, key, profile) {
-        if (!key) return;
-        if (!map.has(key)) map.set(key, []);
-        map.get(key).push(profile);
-      }
-      for (const p of profiles) {
-        const phone = normMobile10(p.mobile);
-        if (phone.length === 10) add(phones, phone, p);
-        add(names, nameKey(p), p);
-      }
-      return profiles.map(p => {
-        const phone = normMobile10(p.mobile);
-        const phoneMatches = (phones.get(phone) || []).filter(other => other.id !== p.id);
-        const nameMatches = (names.get(nameKey(p)) || []).filter(other => other.id !== p.id);
-        return { profile: p, phoneMatches, nameMatches };
-      }).filter(x => x.phoneMatches.length || x.nameMatches.length)
-        .sort((a, b) => String(a.profile.fullName || '').localeCompare(String(b.profile.fullName || ''), 'mr'));
-    }
-
-    function toggleDuplicateFamilyEntries() {
-      if (!canManageDuplicateFamilies()) return;
-      showDuplicateFamilyEntries = !showDuplicateFamilyEntries;
-      duplicateFamilyPage = 1;
-      const panel = document.getElementById('duplicate-family-panel');
-      if (panel) panel.innerHTML = renderDuplicateFamilyPanel();
-    }
-
-    function deleteDuplicateFamilyEntry(id) {
-      if (!canManageDuplicateFamilies()) {
-        showToast('फक्त Admin ला डुप्लिकेट नोंद काढता येईल.', true);
-        return;
-      }
-      const candidate = getDuplicateFamilyEntries().find(x => String(x.profile.id) === String(id));
-      if (!candidate) {
-        showToast('ही नोंद सध्या डुप्लिकेट म्हणून आढळली नाही. कृपया यादी तपासा.', true);
-        return;
-      }
-      const p = candidate.profile;
-      const original = JSON.stringify(p);
-      const label = `${p.fullName || '-'} | मोबाईल: ${p.mobile || '-'} | नोंद: ${p.submittedAt || p.id}`;
-      openConfirmModal('डुप्लिकेट कुटुंब नोंद काढायची का?',
-        `${label}. या नोंदीतील सर्व कुटुंब सदस्यांची माहिती काढली जाईल. इतर नोंदी आणि लॉगिन खाते कायम राहतील. योग्य नोंद ठेवली आहे याची खात्री करा.`, () => {
-          // Recheck permission, duplicate status and unchanged target after confirmation.
-          if (!canManageDuplicateFamilies()) return;
-          const current = getDuplicateFamilyEntries().find(x => x.profile.id === p.id);
-          if (!current || JSON.stringify(current.profile) !== original) {
-            renderAll();
-            showToast('नोंद बदलली आहे किंवा आता डुप्लिकेट नाही. कृपया पुन्हा तपासा.', true);
-            return;
-          }
-          markDeleted(p.id); // Existing Firebase merge respects deletedIds (tombstones).
-          state.memberProfiles = state.memberProfiles.filter(profile => profile.id !== p.id);
-          if (regMemberFoundId === p.id) regMemberFoundId = null;
-          if (regMemberEditDraft?.id === p.id) {
-            regMemberEditDraft = null;
-            regMemberEditMode = false;
-          }
-          saveState();
-          renderAll();
-          showToast('✔ निवडलेली डुप्लिकेट कुटुंब नोंद काढली.');
-        });
-    }
-
-    function renderDuplicateFamilyPanel() {
-      if (!canManageDuplicateFamilies()) return '';
-      const candidates = getDuplicateFamilyEntries();
-      const pageInfo = getFamilyPage(candidates, duplicateFamilyPage);
-      duplicateFamilyPage = pageInfo.page;
-      return `<div class="rounded-xl border border-amber-300 bg-white p-3 sm:p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h4 class="font-bold text-navy text-sm">🔎 डुप्लिकेट नोंदी तपासा (Admin Only)</h4>
-            <p class="text-xs text-gray-600 mt-1">${candidates.length} संभाव्य डुप्लिकेट कुटुंब नोंदी. योग्य नोंद कायम ठेवा.</p>
-          </div>
-          <button type="button" onclick="toggleDuplicateFamilyEntries()" aria-expanded="${showDuplicateFamilyEntries}" class="px-3 py-2 text-xs font-bold text-navy bg-navy-subtle border border-navy/25 rounded-lg">${showDuplicateFamilyEntries ? 'यादी बंद करा (Hide)' : 'डुप्लिकेट पहा (Review Duplicates)'}</button>
-        </div>
-        ${showDuplicateFamilyEntries ? `<p class="text-xs text-amber-900 bg-amber-50 rounded-lg p-2">समान मुख्य मोबाईल किंवा समान पूर्ण नाव असलेली नोंद येथे दिसते. हे फक्त संभाव्य डुप्लिकेट आहेत; वेगळ्या व्यक्तींची नोंद काढू नका. Delete करण्यापूर्वी कुटुंबाची माहिती तपासा.</p>
-          ${candidates.length ? `<div class="overflow-x-auto"><table class="w-full text-left text-xs border-collapse">
-            <thead><tr><th class="p-2">नाव / नोंद ID</th><th class="p-2">मोबाईल / पत्ता</th><th class="p-2">कुटुंबातील सदस्य</th><th class="p-2">जुळणारी माहिती</th><th class="p-2">नोंदणी दिनांक</th><th class="p-2">Action</th></tr></thead>
-            <tbody>${pageInfo.entries.map(({profile: p, phoneMatches, nameMatches}) => {
-              const family = Array.isArray(p.familyMembers) ? p.familyMembers : [];
-              const matchingIds = [...new Set([...phoneMatches, ...nameMatches].map(other => other.id))];
-              const reasons = [phoneMatches.length ? 'समान मोबाईल' : '', nameMatches.length ? 'समान नाव' : ''].filter(Boolean).join(' / ');
-              return `<tr class="border-b border-gray-100 align-top">
-                <td class="p-2"><strong class="text-navy">${esc(p.fullName || '-')}</strong><div class="text-[10px] text-gray-500 break-all">${esc(p.id)}</div></td>
-                <td class="p-2"><strong>${esc(p.mobile || '-')}</strong><div>${esc([p.area, p.address, p.gav, p.taluka].filter(Boolean).join(', ') || '-')}</div></td>
-                <td class="p-2">${family.length ? family.map(f => `${esc(f.name || '-')} (${esc(f.relation || '-')})`).join('<br>') : '—'}</td>
-                <td class="p-2"><span class="font-semibold text-amber-900">${esc(reasons)}</span><div class="text-[10px] text-gray-500 break-all">${matchingIds.map(esc).join('<br>')}</div></td>
-                <td class="p-2 whitespace-nowrap">${esc(p.submittedAt || (p.createdAt ? new Date(p.createdAt).toLocaleString('mr-IN') : '-'))}</td>
-                <td class="p-2"><button type="button" data-profile-id="${esc(p.id)}" onclick="deleteDuplicateFamilyEntry(this.dataset.profileId)" class="px-2.5 py-1.5 text-xs font-bold text-red-700 border border-red-200 bg-red-50 rounded-lg hover:bg-red-100 whitespace-nowrap">🗑️ Delete</button></td>
-              </tr>`;
-            }).join('')}</tbody>
-          </table></div>${renderFamilyPagination(pageInfo, true)}` : '<p class="text-xs text-emerald-700 font-medium">सध्या संभाव्य डुप्लिकेट नोंदी नाहीत.</p>'}` : ''}
-      </div>`;
-    }
 
     function setMemberDirectoryQuery(value) {
       memberDirectoryQuery = value;
-      memberDirectoryPage = 1;
       const box = document.getElementById('member-directory-results');
       if (box) box.innerHTML = renderMemberDirectoryResults();
     }
 
     function setMemberDirectoryFilter(field, value) {
       if (field === 'area') memberDirectoryArea = value;
-      memberDirectoryPage = 1;
       const box = document.getElementById('member-directory-results');
       if (box) box.innerHTML = renderMemberDirectoryResults();
     }
@@ -5790,15 +6320,12 @@
         return String(a.fullName || '').localeCompare(String(b.fullName || ''), 'mr');
       });
 
-      const pageInfo = getFamilyPage(filtered, memberDirectoryPage);
-      memberDirectoryPage = pageInfo.page;
       if (!filtered.length) {
         return `<div class="p-5 text-center text-sm text-gray-500 bg-white rounded-xl border border-stone-200">${all.length ? 'या शोधासाठी कोणतेही सदस्य सापडले नाहीत.' : 'अद्याप कोणत्याही सदस्याची नोंदणी झालेली नाही.'}</div>`;
       }
 
-      const totalPersons = filtered.reduce((sum, p) => sum + 1 + (Array.isArray(p.familyMembers) ? p.familyMembers.length : 0), 0);
-      const rowsHtml = pageInfo.entries.map((p, localIndex) => {
-        const famIdx = pageInfo.start + localIndex;
+      let totalPersons = 0;
+      const rowsHtml = filtered.map((p, famIdx) => {
         const isOwn = isMemberRole() && isOwnMemberProfile(p);
         const fam = Array.isArray(p.familyMembers) ? p.familyMembers : [];
         const people = [
@@ -5842,6 +6369,7 @@
         const talukaSpans = computeConsecutiveSpans(people, 'taluka');
         const gavSpans = computeConsecutiveSpans(people, 'gav');
 
+        totalPersons += people.length;
         const rowBg = isOwn ? 'bg-amber-50/90' : (famIdx % 2 === 1 ? 'bg-stone-50/50' : 'bg-white');
 
         return people.map((person, pIdx) => {
@@ -5864,6 +6392,17 @@
             ? `<td rowspan="${gavSpans[pIdx]}" class="py-2 px-3 whitespace-nowrap text-gray-700 align-middle border-l border-stone-100 ${mergedBorder(gavSpans[pIdx])}">${esc(person.gav)}</td>`
             : '';
 
+          const actionCell = isMemberRole()
+            ? (pIdx === 0
+                ? `<td rowspan="${people.length}" class="py-2 px-3 text-center whitespace-nowrap border-l border-b-2 border-stone-300 align-middle">
+                    ${isOwn
+                      ? `<button type="button" onclick="startEditRegisteredMember('${p.id}')" class="px-2.5 py-1 text-[11px] font-bold text-white bg-bhagwa rounded hover:bg-bhagwa-dark shadow-xs">✏️ Edit</button>`
+                      : `<span class="text-[11px] text-gray-400">फक्त पहा</span>`
+                    }
+                  </td>`
+                : '')
+            : '';
+
           return `<tr class="${rowBg} ${borderCls} text-xs align-middle">
             ${pIdx === 0 ? `<td rowspan="${people.length}" class="py-2.5 px-3 text-center font-bold text-navy border-r border-b-2 border-stone-300 align-middle ${isOwn ? 'bg-amber-100/80' : 'bg-stone-50/80'}">${famIdx + 1}${isOwn ? '<div class="text-[10px] font-bold text-bhagwa-dark">तुमचे कुटुंब</div>' : ''}</td>` : ''}
             <td class="py-2 px-3 whitespace-nowrap ${person.isPrimary ? 'font-bold text-navy' : 'font-medium text-gray-800'}">${esc(person.name)}</td>
@@ -5878,6 +6417,7 @@
             ${talukaCell}
             ${gavCell}
             <td class="py-2 px-3 whitespace-nowrap text-gray-700 border-l border-stone-100">${esc(person.occupation)}</td>
+            ${actionCell}
           </tr>`;
         }).join('');
       }).join('');
@@ -5905,12 +6445,12 @@
                 <th class="py-2.5 px-3 whitespace-nowrap">Taluka</th>
                 <th class="py-2.5 px-3 whitespace-nowrap">Gav</th>
                 <th class="py-2.5 px-3 whitespace-nowrap">Occupation</th>
+                ${isMemberRole() ? '<th class="py-2.5 px-3 text-center whitespace-nowrap border-l border-stone-200">Action</th>' : ''}
               </tr>
             </thead>
             <tbody>${rowsHtml}</tbody>
           </table>
         </div>
-        ${renderFamilyPagination(pageInfo)}
       `;
     }
 
@@ -5921,7 +6461,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-base font-bold text-navy">👥 नोंदणीकृत सदस्य निर्देशिका (Member Directory)</h3>
-            <p class="text-xs text-gray-600 mt-1">प्रत्येक पानावर ५ कुटुंबांची संपूर्ण माहिती पहा. नाव, मोबाईल किंवा परिसरानुसार शोधा.</p>
+            <p class="text-xs text-gray-600 mt-1">सर्व सदस्यांची व कुटुंबाची संपूर्ण माहिती टेबल फॉरमॅटमध्ये पहा व परिसरानुसार (Area) फिल्टर करा.</p>
           </div>
           <div class="flex items-center gap-2">
             <button type="button" onclick="openPrintOptionsModal('memberDirectory')" class="px-3 py-1 text-xs font-semibold text-navy bg-white border border-navy/30 rounded-full hover:bg-navy hover:text-white transition">🖨️ निर्देशिका प्रिंट</button>
@@ -5935,7 +6475,6 @@
             ${areas.map(a => `<option value="${esc(a)}" ${memberDirectoryArea === a ? 'selected' : ''}>${esc(a)}</option>`).join('')}
           </select>
         </div>
-        ${canManageDuplicateFamilies() ? `<div id="duplicate-family-panel">${renderDuplicateFamilyPanel()}</div>` : ''}
         <div id="member-directory-results">${renderMemberDirectoryResults()}</div>
       </section>`;
     }
@@ -6317,8 +6856,118 @@
               </div>
             `;
           })()}
+
+          ${renderAdminCommitteeContactsSection()}
         </div>
       `;
+    }
+
+    function renderAdminCommitteeContactsSection() {
+      if (!Array.isArray(state.committeeContacts)) state.committeeContacts = [];
+      const list = state.committeeContacts;
+      const typeLabels = {
+        cultural: '🎭 सांस्कृतिक कार्यक्रम समिती',
+        students: '🎓 विद्यार्थी गुणगौरव समिती',
+        seniors: '🙏 वरिष्ठ नागरिक सत्कार समिती',
+        general: '🏛️ इतर समिती'
+      };
+      const canManage = isAdminRole();
+
+      return `
+        <div class="rounded-xl border border-navy/25 p-4 sm:p-5 bg-navy-subtle/35 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-navy">📋 समिती जबाबदार कार्यकर्ता व मोबाईल नंबर (Committee Contacts)</h3>
+              <p class="text-[11px] text-gray-600">अध्यक्ष (Admin) येथे कमिटीनुसार कार्यकर्त्याचे नाव व मोबाईल नंबर नोंदवू शकतात. सांस्कृतिक फॉर्म भरल्यावर या नंबरवर थेट WhatsApp मेसेज जाईल.</p>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white border border-navy/20 text-navy">एकूण: ${list.length}</span>
+          </div>
+
+          ${canManage ? `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+            <select id="cc-type" class="px-2.5 py-2 text-xs bg-white border border-gray-300 rounded">
+              <option value="cultural">🎭 सांस्कृतिक कार्यक्रम समिती</option>
+              <option value="students">🎓 विद्यार्थी गुणगौरव समिती</option>
+              <option value="seniors">🙏 वरिष्ठ नागरिक सत्कार समिती</option>
+              <option value="general">🏛️ इतर समिती</option>
+            </select>
+            <input id="cc-member-name" type="text" placeholder="कार्यकर्त्याचे पूर्ण नाव *"
+              onkeydown="if(event.key==='Enter') addCommitteeContact()"
+              class="px-2.5 py-2 text-xs bg-white border border-gray-300 rounded" />
+            <input id="cc-mobile" type="tel" placeholder="१० अंकी मोबाईल नंबर *"
+              onkeydown="if(event.key==='Enter') addCommitteeContact()"
+              class="px-2.5 py-2 text-xs bg-white border border-gray-300 rounded" />
+            <button type="button" onclick="addCommitteeContact()"
+              class="px-4 py-2 text-xs font-semibold text-white bg-navy rounded hover:bg-navy-light">
+              + कमिटीत जोडा
+            </button>
+          </div>
+          ` : `<div class="text-[11px] text-amber-800 font-medium">🔒 कमिटी जबाबदार कार्यकर्ता जोडणे / काढणे हे अधिकार फक्त अध्यक्षांकडे (Admin) आहेत.</div>`}
+
+          ${list.length === 0
+            ? `<div class="text-xs text-gray-500 py-2">अद्याप कोणतेही कमिटी जबाबदार कार्यकर्ता नोंदवलेले नाहीत.</div>`
+            : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${list.map((c, idx) => `
+                  <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-white border border-gray-200 text-xs">
+                    <div class="min-w-0">
+                      <div class="text-[11px] font-semibold text-bhagwa-dark">${esc(typeLabels[c.committeeType] || c.committeeName || 'समिती')}</div>
+                      <div class="font-bold text-navy truncate">${idx + 1}. ${esc(c.memberName)}</div>
+                      <div class="text-[11px] text-gray-600">📱 ${esc(c.mobile)}</div>
+                    </div>
+                    ${canManage
+                      ? `<button type="button" onclick="deleteCommitteeContact('${c.id}')" class="px-2 py-1 text-[11px] text-red-600 border border-red-200 rounded hover:bg-red-50 shrink-0">🗑️ काढा</button>`
+                      : ''
+                    }
+                  </div>
+                `).join('')}
+              </div>`
+          }
+        </div>
+      `;
+    }
+
+    function addCommitteeContact() {
+      if (!isAdminRole()) {
+        showToast('फक्त अध्यक्ष (Admin) कमिटी सदस्य नोंदवू शकतात.', true);
+        return;
+      }
+      const committeeType = document.getElementById('cc-type')?.value || 'cultural';
+      const memberName = requireInput('cc-member-name', 'कार्यकर्त्याचे नाव');
+      if (!memberName) return;
+      const rawMob = (document.getElementById('cc-mobile')?.value || '').trim();
+      const mob10 = normMobile10(rawMob);
+      if (mob10.length !== 10) {
+        showToast('कृपया वैध १० अंकी मोबाईल नंबर टाका.', true);
+        document.getElementById('cc-mobile')?.focus();
+        return;
+      }
+      if (!Array.isArray(state.committeeContacts)) state.committeeContacts = [];
+      const nowTs = Date.now();
+      state.committeeContacts.push({
+        id: uid('CC'),
+        committeeType,
+        memberName,
+        mobile: mob10,
+        createdAt: nowTs,
+        updatedAt: nowTs
+      });
+      saveState();
+      renderAll();
+      showToast(`✔ ${memberName} यांची कमिटीत नोंद झाली!`);
+    }
+
+    function deleteCommitteeContact(id) {
+      if (!isAdminRole()) {
+        showToast('फक्त अध्यक्ष (Admin) कमिटी सदस्य काढू शकतात.', true);
+        return;
+      }
+      openConfirmModal('कमिटी सदस्य काढायचा का?', 'ही नोंद कमिटी यादीतून काढली जाईल.', () => {
+        markDeleted(id);
+        state.committeeContacts = (state.committeeContacts || []).filter(x => x.id !== id);
+        saveState();
+        renderAll();
+        showToast('कमिटी सदस्य काढला गेला');
+      });
     }
 
     function updateCommittee(id, field, value) {
@@ -6378,7 +7027,7 @@
         { id: 'students', label: `विद्यार्थी (${state.registrations.students.length})` },
         { id: 'cultural', label: `सांस्कृतिक (${state.registrations.cultural.length})` },
         { id: 'sweetDonors', label: `स्वीट बॅनर (${state.registrations.sweetDonors.length})` },
-        { id: 'seniorCitizens', label: `वरिष्ठ नागरिक (${(state.registrations.seniorCitizens || []).length})` }
+        { id: 'seniorCitizens', label: `वरिष्ठ नागरिक (${getAutoAndManualSeniorCitizens().pending.length})` }
       ];
 
       let contentHtml = '';
@@ -8213,24 +8862,38 @@
       const rows = state.registrations.students;
       return `
         <div class="space-y-4">
-          <div class="p-4 rounded border border-gray-200 bg-gray-50 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-            <input id="s-name" type="text" placeholder="विद्यार्थ्याचे नाव *" onkeydown="if(event.key==='Enter') addStudent()" class="px-2.5 py-2 text-xs bg-white border border-gray-300 rounded" />
-            <input id="s-parent" type="text" placeholder="पालकांचे नाव" onkeydown="if(event.key==='Enter') addStudent()" class="px-2.5 py-2 text-xs bg-white border border-gray-300 rounded" />
-            <select id="s-exam" class="px-2.5 py-2 text-xs bg-white border border-gray-300 rounded">
-              <option value="१०वी">१०वी (10th)</option>
-              <option value="१२वी">१२वी (12th)</option>
-              <option value="डिग्री">डिग्री (Degree)</option>
-            </select>
-            <input id="s-result" type="text" placeholder="टक्केवारी / निकाल (उदा. 88%)" onkeydown="if(event.key==='Enter') addStudent()" class="px-2.5 py-2 text-xs bg-white border border-gray-300 rounded" />
-            <select id="s-marksheet" class="px-2.5 py-2 text-xs bg-white border border-gray-300 rounded">
-              <option value="नाही">गुणपत्रिका मिळाली: नाही</option>
-              <option value="होय">गुणपत्रिका मिळाली: होय</option>
-            </select>
-            <select id="s-gift" class="px-2.5 py-2 text-xs bg-white border border-gray-300 rounded">
-              <option value="नाही">भेटवस्तू तयार: नाही</option>
-              <option value="होय">भेटवस्तू तयार: होय</option>
-            </select>
-            <button type="button" onclick="addStudent()" class="sm:col-span-2 px-4 py-2 text-xs font-semibold text-white bg-navy rounded hover:bg-navy-light">+ विद्यार्थी जोडा</button>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span class="font-bold text-amber-900">📌 पात्रता नियम:</span>
+            <span>• <strong>१०वी व १२वी:</strong> किमान <strong>७०% (Min. 70%)</strong></span>
+            <span>• <strong>पदवी (Graduation):</strong> <strong>First Class</strong> आवश्यक</span>
+          </div>
+          <div class="p-4 rounded border border-gray-200 bg-gray-50 space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <input id="s-name" type="text" placeholder="विद्यार्थ्याचे नाव *" onkeydown="if(event.key==='Enter') addStudent()" class="px-2.5 py-2 text-xs bg-white border border-gray-300 rounded" />
+              <input id="s-parent" type="text" placeholder="पालकांचे नाव" onkeydown="if(event.key==='Enter') addStudent()" class="px-2.5 py-2 text-xs bg-white border border-gray-300 rounded" />
+              <select id="s-exam" onchange="updateStudentResultHint('s')" class="px-2.5 py-2 text-xs bg-white border border-gray-300 rounded">
+                <option value="१०वी">१०वी (10th — किमान 70%)</option>
+                <option value="१२वी">१२वी (12th — किमान 70%)</option>
+                <option value="डिग्री">पदवी / Graduation (First Class)</option>
+                <option value="इतर">इतर विशेष यश</option>
+              </select>
+              <input id="s-result" type="text" placeholder="किमान 70% आवश्यक (उदा. 78.5%)" onkeydown="if(event.key==='Enter') addStudent()" class="px-2.5 py-2 text-xs bg-white border border-gray-300 rounded" />
+              <input id="s-mobile" type="tel" placeholder="संपर्क मोबाईल नंबर" onkeydown="if(event.key==='Enter') addStudent()" class="px-2.5 py-2 text-xs bg-white border border-gray-300 rounded" />
+              <select id="s-marksheet" class="px-2.5 py-2 text-xs bg-white border border-gray-300 rounded">
+                <option value="नाही">गुणपत्रिका मिळाली: नाही</option>
+                <option value="होय">गुणपत्रिका मिळाली: होय</option>
+              </select>
+              <select id="s-gift" class="px-2.5 py-2 text-xs bg-white border border-gray-300 rounded">
+                <option value="नाही">भेटवस्तू तयार: नाही</option>
+                <option value="होय">भेटवस्तू तयार: होय</option>
+              </select>
+              <button type="button" onclick="addStudent()" class="px-4 py-2 text-xs font-semibold text-white bg-navy rounded hover:bg-navy-light">+ विद्यार्थी जोडा</button>
+            </div>
+            <div class="pt-2 border-t border-gray-200 flex flex-col sm:flex-row sm:items-center gap-2 text-xs">
+              <label class="font-semibold text-navy whitespace-nowrap">📷 गुणपत्रिका फोटो अपलोड (पर्यायी):</label>
+              <input id="s-marksheet-file" type="file" accept="image/*" onchange="handleStudentMarksheetFileChange('staff', this)" class="text-xs bg-white border border-gray-300 rounded px-2 py-1" />
+              <div id="s-marksheet-preview"></div>
+            </div>
           </div>
 
           ${renderShowListButton('students', rows.length, 'विद्यार्थी यादी पहा (Show List)')}
@@ -8254,15 +8917,19 @@
                 ${rows.length === 0 ? `<tr><td colspan="8" class="py-6 text-center text-xs text-gray-500">अद्याप विद्यार्थी नोंदवलेले नाहीत.</td></tr>` : rows.map((r, i) => `
                   <tr class="border-b border-gray-100">
                     <td class="py-2.5 px-3 text-gray-500">${i + 1}</td>
-                    <td class="py-2.5 px-3 font-medium">${esc(r.name)}</td>
+                    <td class="py-2.5 px-3 font-medium">
+                      <div>${esc(r.name)} ${r.submittedByRole === 'member' ? `<span class="ml-1 px-1.5 py-0.5 text-[10px] font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200 rounded">सदस्य नोंद</span>` : ''}</div>
+                      ${r.mobile ? `<div class="text-[11px] text-gray-500">📱 ${esc(r.mobile)}</div>` : ''}
+                    </td>
                     <td class="py-2.5 px-3 text-gray-600">${esc(r.parent || '-')}</td>
                     <td class="py-2.5 px-3">${esc(r.exam)}</td>
                     <td class="py-2.5 px-3 font-semibold">${esc(r.result || '-')}</td>
-                    <td class="py-2.5 px-3">
+                    <td class="py-2.5 px-3 space-x-1 whitespace-nowrap">
                       <button type="button" onclick="toggleRegField('students', '${r.id}', 'marksheet', 'होय', 'नाही')"
                         class="px-2 py-0.5 text-xs font-semibold rounded border ${r.marksheet === 'होय' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}">
                         ${r.marksheet}
                       </button>
+                      ${r.marksheetPhoto ? `<button type="button" onclick="viewStudentMarksheetModal('${r.id}')" class="px-2 py-0.5 text-[11px] font-semibold text-white bg-indigo-600 rounded hover:bg-indigo-700">🖼️ फोटो पहा</button>` : ''}
                     </td>
                     <td class="py-2.5 px-3">
                       <button type="button" onclick="toggleRegField('students', '${r.id}', 'gift', 'होय', 'नाही')"
@@ -8369,7 +9036,10 @@
                         </div>
                       </div>
                     </td>
-                    <td class="py-2.5 px-3 font-medium">${esc(r.name)}</td>
+                    <td class="py-2.5 px-3 font-medium">
+                      <div>${esc(r.name)} ${r.submittedByRole === 'member' ? `<span class="ml-1 px-1.5 py-0.5 text-[10px] font-semibold bg-amber-50 text-amber-900 border border-amber-200 rounded">सदस्य नोंद</span>` : ''}</div>
+                      ${r.participants ? `<div class="text-[11px] text-gray-500">👥 ${esc(r.participants)}</div>` : ''}
+                    </td>
                     <td class="py-2.5 px-3">${esc(r.type)}</td>
                     <td class="py-2.5 px-3 min-w-[170px]">${songCell}</td>
                     <td class="py-2.5 px-3 whitespace-nowrap">${r.duration} मिनिटे</td>
@@ -8445,30 +9115,218 @@
       `;
     }
 
-    function renderSubTabSeniorCitizens() {
+    let showHonouredSeniorsArchive = false;
+
+    function toggleShowHonouredSeniorsArchive() {
+      showHonouredSeniorsArchive = !showHonouredSeniorsArchive;
+      renderAll();
+    }
+
+    function parseSeniorAgeNum(val) {
+      const ascii = typeof toAsciiDigits === 'function' ? toAsciiDigits(val) : String(val || '');
+      const m = ascii.match(/(\d+(?:\.\d+)?)/);
+      return m ? parseFloat(m[1]) : NaN;
+    }
+
+    function getAutoAndManualSeniorCitizens() {
+      if (!state.honouredSeniorKeys || typeof state.honouredSeniorKeys !== 'object') {
+        state.honouredSeniorKeys = {};
+      }
       if (!Array.isArray(state.registrations.seniorCitizens)) {
         state.registrations.seniorCitizens = [];
       }
-      const rows = state.registrations.seniorCitizens;
-      const honouredCount = rows.filter(r => r.honoured === 'होय').length;
-      const pendingCount = rows.length - honouredCount;
+
+      const combined = [];
+      const profiles = Array.isArray(state.memberProfiles) ? state.memberProfiles : [];
+
+      profiles.forEach(p => {
+        const headAge = parseSeniorAgeNum(p.age);
+        const loc = [p.gav, p.taluka].filter(Boolean).join(', ');
+        if (!isNaN(headAge) && headAge >= 70 && p.fullName) {
+          const key = `AUTO_MP_${p.id}_HEAD`;
+          const rec = state.honouredSeniorKeys[key];
+          combined.push({
+            key,
+            source: 'memberForm',
+            name: p.fullName,
+            age: headAge,
+            gav: loc || p.area || '-',
+            mobile: p.mobile || '-',
+            notes: 'कुटुंब प्रमुख (सदस्य फॉर्ममधून ऑटो-फिल्टर)',
+            honoured: !!(rec && rec.honoured),
+            honouredBy: rec?.honouredBy || '',
+            honouredAt: rec?.honouredAt || ''
+          });
+        }
+        if (Array.isArray(p.familyMembers)) {
+          p.familyMembers.forEach((fm, idx) => {
+            const fmAge = parseSeniorAgeNum(fm.age);
+            if (!isNaN(fmAge) && fmAge >= 70 && fm.name) {
+              const key = `AUTO_MP_${p.id}_FM_${idx}`;
+              const rec = state.honouredSeniorKeys[key];
+              const fmLoc = [fm.gav || p.gav, fm.taluka || p.taluka].filter(Boolean).join(', ');
+              combined.push({
+                key,
+                source: 'memberForm',
+                name: fm.name,
+                age: fmAge,
+                gav: fmLoc || p.area || '-',
+                mobile: fm.mobile || p.mobile || '-',
+                notes: `${fm.relation ? fm.relation + ' — ' : ''}कुटुंब: ${p.fullName || '-'} (ऑटो-फिल्टर)`,
+                honoured: !!(rec && rec.honoured),
+                honouredBy: rec?.honouredBy || '',
+                honouredAt: rec?.honouredAt || ''
+              });
+            }
+          });
+        }
+      });
+
+      state.registrations.seniorCitizens.forEach(r => {
+        const isHon = r.honoured === 'होय';
+        combined.push({
+          key: `MANUAL_${r.id}`,
+          manualId: r.id,
+          source: 'manual',
+          name: r.name,
+          age: r.age || '-',
+          gav: r.gav || '-',
+          mobile: r.mobile || '-',
+          notes: r.notes || '-',
+          honoured: isHon,
+          honouredBy: r.honouredBy || '',
+          honouredAt: r.honouredAt || ''
+        });
+      });
+
+      const pending = combined.filter(x => !x.honoured);
+      const honoured = combined.filter(x => x.honoured);
+      return { all: combined, pending, honoured };
+    }
+
+    function markSeniorCitizenHonoured(key, manualId, isHonoured) {
+      if (isMemberRole()) {
+        showToast('फक्त कार्यकर्ता / खजिनदार / अध्यक्ष सन्मान स्थिती बदलू शकतात.', true);
+        return;
+      }
+      const actor = userSession.name || userSession.role || 'Staff';
+      const nowStr = new Date().toLocaleString('mr-IN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+      if (manualId) {
+        const item = (state.registrations.seniorCitizens || []).find(x => x.id === manualId);
+        if (item) {
+          item.honoured = isHonoured ? 'होय' : 'नाही';
+          item.honouredBy = isHonoured ? actor : '';
+          item.honouredAt = isHonoured ? nowStr : '';
+          item.updatedAt = Date.now();
+        }
+      } else {
+        if (!state.honouredSeniorKeys || typeof state.honouredSeniorKeys !== 'object') {
+          state.honouredSeniorKeys = {};
+        }
+        if (isHonoured) {
+          state.honouredSeniorKeys[key] = { honoured: true, honouredBy: actor, honouredAt: nowStr };
+        } else {
+          delete state.honouredSeniorKeys[key];
+        }
+      }
+
+      saveState();
+      renderAll();
+      showToast(isHonoured ? '✔ सन्मान पूर्ण नोंदवला — नाव यादीतून आपोआप काढले गेले!' : '↩ नाव पुन्हा बाकी यादीत आणले गेले.');
+    }
+
+    function renderSubTabSeniorCitizens() {
+      const { all, pending, honoured } = getAutoAndManualSeniorCitizens();
 
       return `
         <div class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs font-medium text-navy bg-navy-subtle border border-navy/20 px-3.5 py-2 rounded">
-              वरिष्ठ नागरिक सत्कार नोंदणी: <strong>${rows.length}</strong> • सत्कार पूर्ण: <strong class="text-emerald-700">${honouredCount}</strong> • बाकी: <strong class="text-amber-700">${pendingCount}</strong>
+              ७०+ वर्षे वरिष्ठ नागरिक (सत्कार बाकी): <strong class="text-amber-800">${pending.length}</strong> • सन्मान पूर्ण (यादीतून काढलेले): <strong class="text-emerald-700">${honoured.length}</strong> • एकूण: <strong>${all.length}</strong>
             </div>
-            <span class="text-[11px] text-gray-500">संमेलनात सन्माननीय वरिष्ठ नागरिकांचा सत्कार करण्यासाठी माहिती नोंदवा.</span>
+            <button type="button" onclick="toggleShowHonouredSeniorsArchive()"
+              class="px-3 py-1.5 text-xs font-semibold rounded-full border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100">
+              ${showHonouredSeniorsArchive ? '✕ सन्मान झालेले लपवा' : `✔ सन्मान झालेले पहा (${honoured.length})`}
+            </button>
           </div>
 
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950">
+            ℹ️ <strong>ऑटो-फिल्टर नियम:</strong> सदस्य नोंदणी फॉर्ममधून <strong>७० वर्षांवरील सर्व वरिष्ठ नागरिकांची नावे</strong> येथे आपोआप दिसतात. कोणाचाही <strong>"✔ सन्मान झाला"</strong> असे मार्क करताच त्यांचे नाव या मुख्य यादीतून आपोआप निघून जाईल.
+          </div>
+
+          <div class="table-scroll-hint text-[11px] text-gray-400 text-right mb-1">← तक्ता डावीकडे-उजवीकडे स्क्रोल करा →</div>
+          <div class="overflow-x-auto border border-gray-200 rounded">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead class="bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-700">
+                <tr>
+                  <th class="py-2.5 px-3">#</th>
+                  <th class="py-2.5 px-3">वरिष्ठ नागरिकाचे नाव (७०+ वर्षे)</th>
+                  <th class="py-2.5 px-3">वय</th>
+                  <th class="py-2.5 px-3">मूळ गाव / तालुका</th>
+                  <th class="py-2.5 px-3">मोबाईल</th>
+                  <th class="py-2.5 px-3">तपशील</th>
+                  <th class="py-2.5 px-3 text-right">सन्मान स्थिती (Action)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${pending.length === 0
+                  ? `<tr><td colspan="7" class="py-6 text-center text-xs text-emerald-700 font-semibold">✔ सध्या सत्कार बाकी असलेले कोणतेही ७०+ वरिष्ठ नागरिक नाहीत.</td></tr>`
+                  : pending.map((r, i) => `
+                    <tr class="border-b border-gray-100">
+                      <td class="py-2.5 px-3 text-gray-500">${i + 1}</td>
+                      <td class="py-2.5 px-3 font-bold text-navy">
+                        ${esc(r.name)}
+                        ${r.source === 'memberForm' ? `<span class="ml-1 px-1.5 py-0.5 text-[10px] font-semibold bg-navy-subtle text-navy rounded">ऑटो ७०+</span>` : ''}
+                      </td>
+                      <td class="py-2.5 px-3 font-semibold">${esc(r.age)} वर्षे</td>
+                      <td class="py-2.5 px-3 text-gray-600">${esc(r.gav)}</td>
+                      <td class="py-2.5 px-3 text-gray-600">${esc(r.mobile)}</td>
+                      <td class="py-2.5 px-3 text-[11px] text-gray-600">${esc(r.notes)}</td>
+                      <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1.5">
+                        <button type="button" onclick="markSeniorCitizenHonoured('${r.key}', '${r.manualId || ''}', true)"
+                          class="px-3 py-1 text-xs font-bold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 shadow-xs">
+                          ✔ सन्मान झाला
+                        </button>
+                        ${r.manualId ? `<button type="button" onclick="deleteRegItem('seniorCitizens', '${r.manualId}')" class="text-red-600 hover:underline text-xs" title="काढा">🗑️</button>` : ''}
+                      </td>
+                    </tr>
+                  `).join('')
+                }
+              </tbody>
+            </table>
+          </div>
+
+          ${showHonouredSeniorsArchive ? `
+          <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/40 space-y-2">
+            <div class="text-xs font-bold text-emerald-900">✔ सन्मान पूर्ण झालेले वरिष्ठ नागरिक (${honoured.length}) — मुख्य यादीतून काढलेले</div>
+            ${honoured.length === 0
+              ? `<div class="text-xs text-gray-500">अद्याप कोणाचाही सन्मान पूर्ण मार्क केलेला नाही.</div>`
+              : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                  ${honoured.map((r, i) => `
+                    <div class="p-2.5 rounded-lg bg-white border border-emerald-200 flex items-center justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="font-bold text-emerald-900 truncate">${i + 1}. ${esc(r.name)} (${esc(r.age)} वर्षे)</div>
+                        <div class="text-[11px] text-gray-500">नोंद: ${esc(r.honouredBy || '-')} • ${esc(r.honouredAt || '')}</div>
+                      </div>
+                      <button type="button" onclick="markSeniorCitizenHonoured('${r.key}', '${r.manualId || ''}', false)"
+                        class="px-2 py-1 text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded hover:bg-amber-100 shrink-0">
+                        ↩ पुन्हा बाकी करा
+                      </button>
+                    </div>
+                  `).join('')}
+                </div>`
+            }
+          </div>
+          ` : ''}
+
           <div class="p-4 rounded border border-gray-200 bg-gray-50 space-y-3">
-            <div class="text-xs font-bold text-navy">+ नवीन वरिष्ठ नागरिक नोंदवा (Senior Citizen Felicitations)</div>
+            <div class="text-xs font-bold text-navy">+ अतिरिक्त वरिष्ठ नागरिक मॅन्युअली जोडा (Manual Entry — पर्यायी)</div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
               <input id="sc-name" type="text" placeholder="वरिष्ठ नागरिकाचे पूर्ण नाव *"
                 onkeydown="if(event.key==='Enter') addSeniorCitizen()"
                 class="lg:col-span-2 px-2.5 py-2 text-xs bg-white border border-gray-300 rounded" />
-              <input id="sc-age" type="number" min="50" max="120" placeholder="वय (उदा. 75)"
+              <input id="sc-age" type="number" min="70" max="120" placeholder="वय (उदा. 75)"
                 onkeydown="if(event.key==='Enter') addSeniorCitizen()"
                 class="px-2.5 py-2 text-xs bg-white border border-gray-300 rounded" />
               <input id="sc-gav" type="text" placeholder="मूळ गाव / तालुका"
@@ -8490,162 +9348,9 @@
               </button>
             </div>
           </div>
-
-          ${renderShowListButton('seniorCitizens', rows.length, 'वरिष्ठ नागरिक यादी पहा (Show List)')}
-          ${regListExpanded.seniorCitizens ? `
-          <div class="table-scroll-hint text-[11px] text-gray-400 text-right mb-1">← तक्ता डावीकडे-उजवीकडे स्क्रोल करा →</div>
-          <div class="overflow-x-auto border border-gray-200 rounded">
-            <table class="w-full text-left border-collapse text-xs sm:text-sm">
-              <thead class="bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-700">
-                <tr>
-                  <th class="py-2.5 px-3">#</th>
-                  <th class="py-2.5 px-3">वरिष्ठ नागरिकाचे नाव</th>
-                  <th class="py-2.5 px-3">वय</th>
-                  <th class="py-2.5 px-3">मूळ गाव / तालुका</th>
-                  <th class="py-2.5 px-3">मोबाईल</th>
-                  <th class="py-2.5 px-3">विशेष परिचय / तपशील</th>
-                  <th class="py-2.5 px-3">सत्कार स्थिती</th>
-                  <th class="py-2.5 px-3 text-right">कृती</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${rows.length === 0
-                  ? `<tr><td colspan="8" class="py-6 text-center text-xs text-gray-500">अद्याप कोणतेही वरिष्ठ नागरिक नोंदवलेले नाहीत.</td></tr>`
-                  : rows.map((r, i) => `
-                    <tr class="border-b border-gray-100">
-                      <td class="py-2.5 px-3 text-gray-500">${i + 1}</td>
-                      <td class="py-2.5 px-3 font-semibold text-gray-900">${esc(r.name)}</td>
-                      <td class="py-2.5 px-3">${r.age ? esc(r.age) + ' वर्षे' : '-'}</td>
-                      <td class="py-2.5 px-3 text-gray-700">${esc(r.gav || '-')}</td>
-                      <td class="py-2.5 px-3 text-gray-600">${esc(r.mobile || '-')}</td>
-                      <td class="py-2.5 px-3 text-xs text-gray-600">${esc(r.notes || '-')}</td>
-                      <td class="py-2.5 px-3">
-                        <button type="button" onclick="toggleRegField('seniorCitizens', '${r.id}', 'honoured', 'होय', 'नाही')"
-                          class="px-2 py-0.5 text-xs font-semibold rounded border ${r.honoured === 'होय' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}">
-                          ${r.honoured === 'होय' ? '✔ पूर्ण' : 'बाकी'}
-                        </button>
-                      </td>
-                      <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-2">
-                        <button type="button" onclick="openEditSeniorCitizenModal('${r.id}')" title="नोंद एडिट करा (Edit)" class="text-navy font-medium hover:underline text-xs">✏️ एडिट</button>
-                        <button type="button" onclick="deleteRegItem('seniorCitizens', '${r.id}')" class="text-red-600 hover:underline text-xs" title="नोंद काढा (Delete)">🗑️ काढा</button>
-                      </td>
-                    </tr>
-                  `).join('')}
-              </tbody>
-            </table>
-          </div>
-          ` : ''}
         </div>
       `;
     }
-
-    let addingVarganiInProgress = false;
-    async function addVargani() {
-      if (addingVarganiInProgress) return;
-      const name = requireInput('v-name', 'सदस्याचे नाव');
-      if (!name) return;
-      const status = document.getElementById('v-status').value;
-      if (status !== 'Paid') {
-        showToast("स्थिती 'भरले' निवडा — फक्त 'भरले' निवडल्यावरच वर्गणी सेव्ह होईल", true);
-        document.getElementById('v-status')?.focus();
-        return;
-      }
-      const receiverName = requireInput('v-receiver', 'स्वीकारणाऱ्याचे नाव (Receiver)');
-      if (!receiverName) return;
-
-      const mobile = document.getElementById('v-mobile').value.trim();
-      const varganiAmount = Math.max(0, Number(document.getElementById('v-amount').value) || 0);
-      const extraHaldiPasses = Math.max(0, Math.floor(Number(document.getElementById('v-extra-passes').value) || 0));
-      const haldiAmount = extraHaldiPasses * EXTRA_HALDI_PASS_RATE;
-      const totalAmount = varganiAmount + haldiAmount;
-      const familyCount = Math.max(1, Number(document.getElementById('v-family').value) || 1);
-      const mode = document.getElementById('v-mode').value;
-      const manualReceipt = document.getElementById('v-receipt').value.trim();
-
-      if (mode === 'UPI' && !varganiReceiptUploadData) {
-        showToast('UPI पेमेंटची पावती (Screenshot/Photo) अपलोड करणे अनिवार्य आहे!', true);
-        document.getElementById('v-upi-receipt-file')?.focus();
-        return;
-      }
-
-      addingVarganiInProgress = true;
-      const btn = document.getElementById('btn-add-vargani');
-      if (btn) { btn.disabled = true; btn.textContent = 'युनिक पावती क्रमांक तपासत आहे...'; }
-
-      try {
-        // Pull latest Drive records first so multiple karyakartas never get the same receipt/pass number
-        await fetchLatestFromDriveBeforeCreate();
-
-        // Duplicate Warning check (mobile or exact name)
-        const normNewMob = normMobile10(mobile);
-        const dupV = (state.registrations.vargani || []).find(v =>
-          (normNewMob && normNewMob.length === 10 && normMobile10(v.mobile) === normNewMob) ||
-          String(v.name || '').trim().toLowerCase() === name.toLowerCase()
-        );
-        if (dupV && !window._confirmDupVarganiBypass) {
-          window._confirmDupVarganiBypass = true;
-          openConfirmModal(
-            '⚠️ डुप्लिकेट वर्गणी तपासणी (Duplicate Alert)',
-            `"${dupV.name}" (${dupV.mobile || 'मोबाईल नाही'}, पावती: ${dupV.receiptNo || '-'}) यांची वर्गणी आधीच नोंदवलेली आहे. तरीही नवीन नोंद सेव्ह करायची का?`,
-            () => {
-              addVargani();
-            }
-          );
-          return;
-        }
-        window._confirmDupVarganiBypass = false;
-
-        let receiptNo = manualReceipt;
-        if (receiptNo) {
-          if (isReceiptNoTaken(receiptNo, null)) {
-            showToast(`पावती क्र. '${receiptNo}' आधीच वापरला गेला आहे! कृपया रिकामा सोडा (Auto Unique होईल).`, true);
-            const rInp = document.getElementById('v-receipt');
-            if (rInp) rInp.focus();
-            return;
-          }
-        } else {
-          receiptNo = getNextVarganiReceiptNo();
-        }
-
-        const nowTs = Date.now();
-        const newRecord = {
-          id: uid('V'),
-          name,
-          mobile,
-          receiptNo,
-          varganiAmount,
-          extraHaldiPasses,
-          haldiAmount,
-          amount: totalAmount,
-          familyCount,
-          mode,
-          paymentReceiptImg: mode === 'UPI' ? varganiReceiptUploadData : '',
-          status,
-          receiverName,
-          date: new Date().toLocaleDateString('mr-IN'),
-          isoDate: new Date().toISOString().slice(0, 10),
-          createdAt: nowTs,
-          updatedAt: nowTs
-        };
-
-        ensurePassCodesForRecord(newRecord);
-        state.registrations.vargani.push(newRecord);
-        varganiReceiptUploadData = '';
-        recordUsedNumbersFromState();
-        appendAuditLog('CREATE', 'Vargani', `वर्गणी पावती ${receiptNo}: ${name} — ${formatINR(totalAmount)} (${mode})`);
-        saveState();
-        renderAll();
-        showToast(status === 'Paid'
-          ? `✔ युनिक पावती (${receiptNo}) व हळदीकुंकू पास तयार झाले`
-          : `✔ युनिक पावती (${receiptNo}) नोंदवली गेली`);
-        openReceiptModal(newRecord.id);
-      } finally {
-        addingVarganiInProgress = false;
-        const b = document.getElementById('btn-add-vargani');
-        if (b) { b.disabled = false; b.textContent = 'सेव्ह करा व पावती काढा'; }
-      }
-    }
-
     // ==================== OFFICIAL RECEIPT GENERATOR ====================
     function buildReceiptHTML(record) {
       const parts = getVarganiParts(record);
@@ -9428,19 +10133,36 @@
     function addStudent() {
       const name = requireInput('s-name', 'विद्यार्थ्याचे नाव');
       if (!name) return;
+      const exam = document.getElementById('s-exam').value;
+      const rawResult = document.getElementById('s-result').value.trim();
+      const elig = validateStudentEligibility(exam, rawResult);
+      if (!elig.ok) {
+        showToast(elig.msg, true);
+        document.getElementById('s-result')?.focus();
+        return;
+      }
+      const nowTs = Date.now();
+      const hasPhoto = !!staffMarksheetUploadData;
 
       state.registrations.students.push({
         id: uid('S'),
         name,
         parent: document.getElementById('s-parent').value.trim(),
-        exam: document.getElementById('s-exam').value,
-        result: document.getElementById('s-result').value.trim(),
-        marksheet: document.getElementById('s-marksheet').value,
-        gift: document.getElementById('s-gift').value
+        exam,
+        result: elig.formatted,
+        mobile: (document.getElementById('s-mobile')?.value || '').trim(),
+        marksheet: hasPhoto ? 'होय' : document.getElementById('s-marksheet').value,
+        marksheetPhoto: staffMarksheetUploadData || '',
+        marksheetPhotoName: staffMarksheetUploadName || '',
+        gift: document.getElementById('s-gift').value,
+        createdAt: nowTs,
+        updatedAt: nowTs
       });
+      staffMarksheetUploadData = '';
+      staffMarksheetUploadName = '';
       saveState();
       renderAll();
-      showToast('विद्यार्थ्याची नोंद झाली');
+      showToast(hasPhoto ? '✔ विद्यार्थ्याची नोंद व गुणपत्रिका फोटो सेव्ह झाली' : 'विद्यार्थ्याची नोंद झाली');
     }
 
     async function addCultural() {
@@ -9542,6 +10264,10 @@
     }
 
     function deleteRegItem(listKey, id) {
+      if (isMemberRole()) {
+        showToast('फक्त कार्यकर्ता / खजिनदार / अध्यक्ष नोंद काढू शकतात', true);
+        return;
+      }
       if ((listKey === 'vargani' || listKey === 'donations') && !isAdminRole()) {
         showToast('फक्त अध्यक्ष (Admin) वर्गणी किंवा देणगी नोंद काढू शकतात', true);
         return;

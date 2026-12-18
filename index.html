@@ -2009,13 +2009,25 @@
       if (!cfg.url || driveSyncInProgress) return;
       try {
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 3800);
-        const res = await fetch(cfg.url + '?action=get&t=' + Date.now(), { signal: controller.signal });
-        clearTimeout(timer);
-        const json = await res.json();
-        if (json && json.ok && json.data) {
-          applyMergedDriveState(json.data);
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        const timer = setTimeout(() => controller.abort(), 6000);
+        if (isFirebaseRealtimeUrl(cfg.url)) {
+          const idToken = await getValidFirebaseIdToken();
+          const fbRes = await fetch(buildFirebaseStateUrl(cfg.url, idToken), { cache: 'no-store', signal: controller.signal });
+          clearTimeout(timer);
+          if (!fbRes.ok) return;
+          const fbData = await fbRes.json();
+          if (fbData && typeof fbData === 'object') {
+            applyMergedDriveState(fbData);
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          }
+        } else {
+          const res = await fetch(cfg.url + '?action=get&t=' + Date.now(), { signal: controller.signal });
+          clearTimeout(timer);
+          const json = await res.json();
+          if (json && json.ok && json.data) {
+            applyMergedDriveState(json.data);
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          }
         }
       } catch (e) {
         // Offline or timeout: proceed safely with local sequence + auto-dedup on next sync
@@ -15297,9 +15309,10 @@
       applyLoginVisibility();
       if (userSession.loggedIn) {
         renderAll();
-        if (!isMemberRole()) {
-          setTimeout(() => syncWithGoogleDrive(true), 600);
-        }
+        setTimeout(() => syncWithGoogleDrive(true), 500);
+      } else {
+        // Auto-pull latest Firebase data on login screen for new mobiles
+        fetchLatestFromDriveBeforeCreate().catch(() => {});
       }
     });
   </script>

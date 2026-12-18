@@ -2089,7 +2089,16 @@
         deletedSet
       );
 
+      const remCuTs = Number(remoteData.culturalMaxEntriesUpdatedAt) || 0;
+      const locCuTs = Number(state.culturalMaxEntriesUpdatedAt) || 0;
+      const mergedCulturalMax = remCuTs > locCuTs && Number(remoteData.culturalMaxEntries) >= 1
+        ? Math.floor(Number(remoteData.culturalMaxEntries))
+        : (Number(state.culturalMaxEntries) >= 1 ? Math.floor(Number(state.culturalMaxEntries)) : (Number(remoteData.culturalMaxEntries) >= 1 ? Math.floor(Number(remoteData.culturalMaxEntries)) : DEFAULT_CULTURAL_MAX_ENTRIES));
+      const mergedCulturalMaxTs = Math.max(remCuTs, locCuTs);
+
       state = {
+        culturalMaxEntries: mergedCulturalMax,
+        culturalMaxEntriesUpdatedAt: mergedCulturalMaxTs,
         ...def,
         ...remoteData,
         currentPage: curPage,
@@ -3141,7 +3150,8 @@
           return (kName && kName === rawMobile.toLowerCase()) || (mob10 && kMob && kMob === mob10);
         });
         const displayName = matched ? matched.name : rawMobile;
-        userSession = { loggedIn: true, role: 'karyakarta', name: displayName, mobile: mob10 };
+        const resolvedMob = mob10 || (matched ? normMobile10(matched.mobile) : '');
+        userSession = { loggedIn: true, role: 'karyakarta', name: displayName, mobile: resolvedMob };
       } else if (selectedLoginRole === 'khajindar') {
         if (!mob10 || mob10.length !== 10) {
           showLoginErr('कृपया १० अंकी मोबाईल नंबर टाका.');
@@ -4692,8 +4702,16 @@
         if (previewEl) previewEl.innerHTML = '';
         return;
       }
-      if (file.size > 8 * 1024 * 1024) {
-        showToast('कृपया ८ MB पेक्षा लहान गुणपत्रिका फोटो निवडा.', true);
+      const minCertBytes = 20 * 1024;
+      const maxCertBytes = 100 * 1024;
+      const fileSizeKb = (file.size / 1024).toFixed(1);
+      if (file.size < minCertBytes || file.size > maxCertBytes) {
+        if (source === 'member') { memberMarksheetUploadData = ''; memberMarksheetUploadName = ''; }
+        else { staffMarksheetUploadData = ''; staffMarksheetUploadName = ''; }
+        if (previewEl) {
+          previewEl.innerHTML = `<div class="mt-1.5 p-2 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 font-semibold">⚠️ प्रमाणपत्र / गुणपत्रिका फाईलची साईझ २० KB ते १०० KB दरम्यान असावी! (सध्याची साईझ: ${fileSizeKb} KB)</div>`;
+        }
+        showToast(`फाईल साईझ २० KB ते १०० KB दरम्यान असावी! (निवडलेली फाईल: ${fileSizeKb} KB)`, true);
         inputEl.value = '';
         return;
       }
@@ -4785,10 +4803,25 @@
             </div>
             ${(() => {
               const heads = getCommitteeContactsByType('cultural');
-              if (!heads.length) return '';
-              return `<div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
-                📲 <strong>सांस्कृतिक समिती जबाबदार कार्यकर्ता:</strong> ${heads.map(h => `<strong>${esc(h.memberName)}</strong> (📱 ${esc(h.mobile)})`).join(' • ')} — फॉर्म सबमिट केल्यावर थेट त्यांच्या WhatsApp वर मेसेज जाईल.
-              </div>`;
+              const maxCulturalLimit = getCulturalMaxLimit();
+              const isFull = allCultural.length >= maxCulturalLimit;
+              const contactInfo = getCommitteeHeadDisplayText('cultural', 'श्री रुपेश राऊळ (मो. 84603 00774)');
+              let html = '';
+              if (heads.length) {
+                html += `<div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+                  📲 <strong>सांस्कृतिक समिती जबाबदार कार्यकर्ता:</strong> ${heads.map(h => `<strong>${esc(h.memberName)}</strong> (📱 ${esc(h.mobile)})`).join(' • ')} — फॉर्म सबमिट केल्यावर थेट त्यांच्या WhatsApp वर मेसेज जाईल.
+                </div>`;
+              }
+              if (isFull) {
+                html += `<div class="p-3 rounded-xl bg-red-50 border border-red-300 text-xs text-red-800 font-semibold leading-relaxed">
+                  ⚠️ <strong>नोंदणी मर्यादा पूर्ण (${allCultural.length}/${maxCulturalLimit}):</strong> सांस्कृतिक कार्यक्रमासाठी ${maxCulturalLimit} नावे पूर्ण झाली आहेत. नवीन नाव नोंदवण्यासाठी कृपया दिलेल्या कार्यकर्त्याशी संपर्क साधा: <strong>${esc(contactInfo)}</strong>
+                </div>`;
+              } else {
+                html += `<div class="text-[11px] font-semibold text-navy bg-navy-subtle/60 border border-navy/20 px-3 py-1.5 rounded-lg inline-block">
+                  सध्याच्या सांस्कृतिक नोंदी: <strong>${allCultural.length} / ${maxCulturalLimit}</strong> (बाकी जागा: ${Math.max(0, maxCulturalLimit - allCultural.length)})
+                </div>`;
+              }
+              return html;
             })()}
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
@@ -4859,9 +4892,57 @@
       `;
     }
 
+    const DEFAULT_CULTURAL_MAX_ENTRIES = 15;
+
+    function getCulturalMaxLimit() {
+      const val = Number(state.culturalMaxEntries);
+      return Number.isFinite(val) && val >= 1 ? Math.floor(val) : DEFAULT_CULTURAL_MAX_ENTRIES;
+    }
+
+    function saveCulturalMaxLimit() {
+      if (!canManageCommitteeSection('cultural')) {
+        showToast('फक्त सांस्कृतिक समिती जबाबदार कार्यकर्ता (किंवा अध्यक्ष) ही मर्यादा बदलू शकतात.', true);
+        return;
+      }
+      const inp = document.getElementById('cu-max-limit-input');
+      const val = parseInt(inp ? inp.value : '', 10);
+      if (!Number.isFinite(val) || val < 1 || val > 200) {
+        showToast('कृपया १ ते २०० दरम्यान वैध संख्या टाका.', true);
+        if (inp) inp.focus();
+        return;
+      }
+      state.culturalMaxEntries = val;
+      state.culturalMaxEntriesUpdatedAt = Date.now();
+      saveState();
+      renderAll();
+      showToast(`✔ सांस्कृतिक कार्यक्रम मर्यादा ${val} नावांवर सेट केली गेली`);
+    }
+
     function getCommitteeContactsByType(typeKey) {
       if (!Array.isArray(state.committeeContacts)) state.committeeContacts = [];
       return state.committeeContacts.filter(c => c && c.committeeType === typeKey && normMobile10(c.mobile).length === 10);
+    }
+
+    function getCommitteeHeadDisplayText(typeKey, fallbackText = '') {
+      const heads = getCommitteeContactsByType(typeKey);
+      if (heads.length) {
+        return heads.map(h => `${h.memberName} (मो. ${h.mobile})`).join(', ');
+      }
+      return fallbackText || 'अध्यक्षांनी अद्याप जबाबदार कार्यकर्ता नियुक्त केलेला नाही';
+    }
+
+    function canManageCommitteeSection(typeKey) {
+      if (isAdminRole()) return true;
+      if (isMemberRole()) return false;
+      const heads = getCommitteeContactsByType(typeKey);
+      if (!heads.length) return false;
+      const sessMob = normMobile10(userSession.mobile);
+      const sessName = String(userSession.name || '').trim().toLowerCase();
+      return heads.some(h => {
+        const hMob = normMobile10(h.mobile);
+        const hName = String(h.memberName || '').trim().toLowerCase();
+        return (sessMob && hMob && sessMob === hMob) || (sessName && hName && sessName === hName);
+      });
     }
 
     function buildCulturalWhatsAppMessage(entry) {
@@ -4897,6 +4978,13 @@
     }
 
     function submitMemberCulturalEntry() {
+      const existingCultural = Array.isArray(state.registrations.cultural) ? state.registrations.cultural : [];
+      const maxCulturalLimit = getCulturalMaxLimit();
+      if (existingCultural.length >= maxCulturalLimit) {
+        const contactInfo = getCommitteeHeadDisplayText('cultural', 'श्री रुपेश राऊळ (मो. 84603 00774)');
+        showToast(`⚠️ सांस्कृतिक कार्यक्रमासाठी ${maxCulturalLimit} नावांची मर्यादा पूर्ण झाली आहे! नवीन नाव नोंदवण्यासाठी कृपया दिलेल्या कार्यकर्त्याशी संपर्क साधा: ${contactInfo}`, true);
+        return;
+      }
       const name = requireInput('mcu-name', 'कलाकार / ग्रुपचे नाव');
       if (!name) return;
       const type = document.getElementById('mcu-type')?.value || 'नृत्य';
@@ -5058,7 +5146,7 @@
                 <input id="ms-mobile" type="tel" value="${esc(myMob)}" placeholder="१० अंकी मोबाईल नंबर" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
               </div>
               <div>
-                <label class="block font-semibold text-gray-700 mb-1">📷 गुणपत्रिका फोटो अपलोड (Marksheet Photo) *</label>
+                <label class="block font-semibold text-gray-700 mb-1">📷 गुणपत्रिका / प्रमाणपत्र फोटो अपलोड (20 KB ते 100 KB) *</label>
                 <input id="ms-marksheet-file" type="file" accept="image/*" onchange="handleStudentMarksheetFileChange('member', this)"
                   class="w-full px-2.5 py-1.5 text-xs bg-white border border-stone-300 rounded-lg" />
               </div>
@@ -6280,17 +6368,30 @@
     // ==================== REGISTERED MEMBER DIRECTORY ====================
     let memberDirectoryQuery = '';
     let memberDirectoryArea = 'ALL';
+    let memberDirectoryPage = 1;
+    const MEMBER_DIRECTORY_PAGE_SIZE = 10;
 
     function setMemberDirectoryQuery(value) {
       memberDirectoryQuery = value;
+      memberDirectoryPage = 1;
       const box = document.getElementById('member-directory-results');
       if (box) box.innerHTML = renderMemberDirectoryResults();
     }
 
     function setMemberDirectoryFilter(field, value) {
       if (field === 'area') memberDirectoryArea = value;
+      memberDirectoryPage = 1;
       const box = document.getElementById('member-directory-results');
       if (box) box.innerHTML = renderMemberDirectoryResults();
+    }
+
+    function setMemberDirectoryPage(page) {
+      memberDirectoryPage = Math.max(1, Number(page) || 1);
+      const box = document.getElementById('member-directory-results');
+      if (box) {
+        box.innerHTML = renderMemberDirectoryResults();
+        box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
 
     function computeConsecutiveSpans(people, field) {
@@ -6336,8 +6437,20 @@
         return `<div class="p-5 text-center text-sm text-gray-500 bg-white rounded-xl border border-stone-200">${all.length ? 'या शोधासाठी कोणतेही सदस्य सापडले नाहीत.' : 'अद्याप कोणत्याही सदस्याची नोंदणी झालेली नाही.'}</div>`;
       }
 
-      let totalPersons = 0;
-      const rowsHtml = filtered.map((p, famIdx) => {
+      const totalPersons = filtered.reduce((sum, p) => {
+        const famLen = Array.isArray(p.familyMembers) ? p.familyMembers.length : 0;
+        return sum + 1 + famLen;
+      }, 0);
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / MEMBER_DIRECTORY_PAGE_SIZE));
+      if (memberDirectoryPage > totalPages) memberDirectoryPage = totalPages;
+      if (memberDirectoryPage < 1) memberDirectoryPage = 1;
+      const startIdx = (memberDirectoryPage - 1) * MEMBER_DIRECTORY_PAGE_SIZE;
+      const endIdx = Math.min(startIdx + MEMBER_DIRECTORY_PAGE_SIZE, filtered.length);
+      const pageItems = filtered.slice(startIdx, endIdx);
+
+      const rowsHtml = pageItems.map((p, localIdx) => {
+        const famIdx = startIdx + localIdx;
         const isOwn = isMemberRole() && isOwnMemberProfile(p);
         const fam = Array.isArray(p.familyMembers) ? p.familyMembers : [];
         const people = [
@@ -6381,7 +6494,7 @@
         const talukaSpans = computeConsecutiveSpans(people, 'taluka');
         const gavSpans = computeConsecutiveSpans(people, 'gav');
 
-        totalPersons += people.length;
+
         const rowBg = isOwn ? 'bg-amber-50/90' : (famIdx % 2 === 1 ? 'bg-stone-50/50' : 'bg-white');
 
         return people.map((person, pIdx) => {
@@ -6434,9 +6547,45 @@
         }).join('');
       }).join('');
 
+      const buildPageButtons = () => {
+        if (totalPages <= 1) return '';
+        const pages = [];
+        for (let p = 1; p <= totalPages; p++) {
+          if (p === 1 || p === totalPages || (p >= memberDirectoryPage - 1 && p <= memberDirectoryPage + 1)) {
+            pages.push(p);
+          } else if (pages[pages.length - 1] !== '...') {
+            pages.push('...');
+          }
+        }
+        return pages.map(p => {
+          if (p === '...') return `<span class="px-1.5 text-xs text-gray-400">...</span>`;
+          const isCur = p === memberDirectoryPage;
+          return `<button type="button" onclick="setMemberDirectoryPage(${p})" class="min-w-[32px] h-8 px-2 text-xs font-bold rounded-lg border transition ${isCur ? 'bg-navy text-white border-navy shadow-xs' : 'bg-white text-gray-700 border-stone-300 hover:bg-navy-subtle hover:text-navy'}">${p}</button>`;
+        }).join('');
+      };
+
+      const paginationHtml = totalPages > 1 ? `
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2 p-2.5 bg-[#FAF7F3] border border-[#EAE4DC] rounded-xl text-xs">
+          <div class="text-gray-600 font-medium">
+            दाखवत आहे: <strong class="text-navy">${startIdx + 1} ते ${endIdx}</strong> / एकूण <strong>${filtered.length}</strong> नावे (पान <strong>${memberDirectoryPage} / ${totalPages}</strong>)
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="setMemberDirectoryPage(${memberDirectoryPage - 1})" ${memberDirectoryPage <= 1 ? 'disabled' : ''}
+              class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-stone-300 bg-white text-gray-700 hover:bg-stone-100 disabled:opacity-40 disabled:cursor-not-allowed transition">
+              ← मागील
+            </button>
+            ${buildPageButtons()}
+            <button type="button" onclick="setMemberDirectoryPage(${memberDirectoryPage + 1})" ${memberDirectoryPage >= totalPages ? 'disabled' : ''}
+              class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-navy bg-navy text-white hover:bg-navy-light disabled:opacity-40 disabled:cursor-not-allowed transition">
+              पुढील →
+            </button>
+          </div>
+        </div>
+      ` : '';
+
       return `
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-600 mb-2">
-          <span>एकूण समाजातील नोंदणीकृत कुटुंबे: <strong>${all.length}</strong></span>
+          <span>एकूण समाजातील नोंदणीकृत कुटुंबे: <strong>${all.length}</strong> ${filtered.length > MEMBER_DIRECTORY_PAGE_SIZE ? `• दाखवत आहे: <strong class="text-navy">${startIdx + 1}–${endIdx}</strong>` : ''}</span>
           <strong class="text-navy">${filtered.length} कुटुंबे • एकूण ${totalPersons} व्यक्ती</strong>
         </div>
         <div class="table-scroll-hint text-[11px] text-gray-400 text-right mb-1">← तक्ता डावीकडे-उजवीकडे स्क्रोल करा →</div>
@@ -6463,6 +6612,7 @@
             <tbody>${rowsHtml}</tbody>
           </table>
         </div>
+        ${paginationHtml}
       `;
     }
 
@@ -8872,13 +9022,21 @@
 
     function renderSubTabStudents() {
       const rows = state.registrations.students;
+      const canEditStudents = canManageCommitteeSection('students');
+      const studentsHeadTxt = getCommitteeHeadDisplayText('students');
       return `
         <div class="space-y-4">
           <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 flex flex-wrap items-center gap-x-4 gap-y-1">
             <span class="font-bold text-amber-900">📌 पात्रता नियम:</span>
             <span>• <strong>१०वी व १२वी:</strong> किमान <strong>७०% (Min. 70%)</strong></span>
             <span>• <strong>पदवी (Graduation):</strong> <strong>First Class</strong> आवश्यक</span>
+            <span>• <strong>प्रमाणपत्र साईझ:</strong> <strong>20 KB ते 100 KB</strong></span>
           </div>
+          ${!canEditStudents ? `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-800">
+            🔒 <strong>विद्यार्थी गुणगौरव यादी अधिकार (View Only):</strong> या यादीत नाव जोडणे, एडिट किंवा डिलीट करण्याचे अधिकार फक्त जबाबदार कार्यकर्त्याकडे (किंवा अध्यक्षांकडे) आहेत — <strong>${esc(studentsHeadTxt)}</strong>
+          </div>
+          ` : `
           <div class="p-4 rounded border border-gray-200 bg-gray-50 space-y-2.5">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
               <input id="s-name" type="text" placeholder="विद्यार्थ्याचे नाव *" onkeydown="if(event.key==='Enter') addStudent()" class="px-2.5 py-2 text-xs bg-white border border-gray-300 rounded" />
@@ -8902,11 +9060,12 @@
               <button type="button" onclick="addStudent()" class="px-4 py-2 text-xs font-semibold text-white bg-navy rounded hover:bg-navy-light">+ विद्यार्थी जोडा</button>
             </div>
             <div class="pt-2 border-t border-gray-200 flex flex-col sm:flex-row sm:items-center gap-2 text-xs">
-              <label class="font-semibold text-navy whitespace-nowrap">📷 गुणपत्रिका फोटो अपलोड (पर्यायी):</label>
+              <label class="font-semibold text-navy whitespace-nowrap">📷 गुणपत्रिका / प्रमाणपत्र (20 KB ते 100 KB):</label>
               <input id="s-marksheet-file" type="file" accept="image/*" onchange="handleStudentMarksheetFileChange('staff', this)" class="text-xs bg-white border border-gray-300 rounded px-2 py-1" />
               <div id="s-marksheet-preview"></div>
             </div>
           </div>
+          `}
 
           ${renderShowListButton('students', rows.length, 'विद्यार्थी यादी पहा (Show List)')}
           ${regListExpanded.students ? `
@@ -8937,21 +9096,30 @@
                     <td class="py-2.5 px-3">${esc(r.exam)}</td>
                     <td class="py-2.5 px-3 font-semibold">${esc(r.result || '-')}</td>
                     <td class="py-2.5 px-3 space-x-1 whitespace-nowrap">
-                      <button type="button" onclick="toggleRegField('students', '${r.id}', 'marksheet', 'होय', 'नाही')"
-                        class="px-2 py-0.5 text-xs font-semibold rounded border ${r.marksheet === 'होय' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}">
-                        ${r.marksheet}
-                      </button>
+                      ${canEditStudents
+                        ? `<button type="button" onclick="toggleRegField('students', '${r.id}', 'marksheet', 'होय', 'नाही')"
+                            class="px-2 py-0.5 text-xs font-semibold rounded border ${r.marksheet === 'होय' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}">
+                            ${r.marksheet}
+                          </button>`
+                        : `<span class="px-2 py-0.5 text-xs font-semibold rounded border ${r.marksheet === 'होय' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}">${r.marksheet}</span>`
+                      }
                       ${r.marksheetPhoto ? `<button type="button" onclick="viewStudentMarksheetModal('${r.id}')" class="px-2 py-0.5 text-[11px] font-semibold text-white bg-indigo-600 rounded hover:bg-indigo-700">🖼️ फोटो पहा</button>` : ''}
                     </td>
                     <td class="py-2.5 px-3">
-                      <button type="button" onclick="toggleRegField('students', '${r.id}', 'gift', 'होय', 'नाही')"
-                        class="px-2 py-0.5 text-xs font-semibold rounded border ${r.gift === 'होय' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-slate-100 text-slate-700 border-slate-200'}">
-                        ${r.gift}
-                      </button>
+                      ${canEditStudents
+                        ? `<button type="button" onclick="toggleRegField('students', '${r.id}', 'gift', 'होय', 'नाही')"
+                            class="px-2 py-0.5 text-xs font-semibold rounded border ${r.gift === 'होय' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-slate-100 text-slate-700 border-slate-200'}">
+                            ${r.gift}
+                          </button>`
+                        : `<span class="px-2 py-0.5 text-xs font-semibold rounded border ${r.gift === 'होय' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-slate-100 text-slate-700 border-slate-200'}">${r.gift}</span>`
+                      }
                     </td>
                     <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-2">
-                      <button type="button" onclick="openEditStudentModal('${r.id}')" title="नोंद एडिट करा (Edit)" class="text-navy font-medium hover:underline text-xs">✏️ एडिट</button>
-                      <button type="button" onclick="deleteRegItem('students', '${r.id}')" class="text-red-600 hover:underline text-xs" title="नोंद काढा (Delete)">🗑️ काढा</button>
+                      ${canEditStudents
+                        ? `<button type="button" onclick="openEditStudentModal('${r.id}')" title="नोंद एडिट करा (Edit)" class="text-navy font-medium hover:underline text-xs">✏️ एडिट</button>
+                           <button type="button" onclick="deleteRegItem('students', '${r.id}')" class="text-red-600 hover:underline text-xs" title="नोंद काढा (Delete)">🗑️ काढा</button>`
+                        : `<span class="text-[11px] text-gray-400">🔒</span>`
+                      }
                     </td>
                   </tr>
                 `).join('')}
@@ -8966,12 +9134,34 @@
     function renderSubTabCultural() {
       const rows = state.registrations.cultural;
       const totalMins = rows.reduce((s, r) => s + (Number(r.duration) || 0), 0);
+      const canEditCultural = canManageCommitteeSection('cultural');
+      const culturalHeadTxt = getCommitteeHeadDisplayText('cultural');
+      const maxCulturalLimit = getCulturalMaxLimit();
       return `
         <div class="space-y-4">
-          <div class="text-xs font-medium text-navy bg-navy-subtle border border-navy/20 px-3.5 py-2 rounded inline-block">
-            एकूण सांस्कृतिक सादरीकरणे: <strong>${rows.length}</strong> | एकूण कालावधी: <strong>${totalMins} मिनिटे</strong>
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div class="text-xs font-medium text-navy bg-navy-subtle border border-navy/20 px-3.5 py-2 rounded inline-block">
+              एकूण सांस्कृतिक सादरीकरणे: <strong>${rows.length} / ${maxCulturalLimit}</strong> | एकूण कालावधी: <strong>${totalMins} मिनिटे</strong>
+            </div>
+            ${canEditCultural ? `
+            <div class="flex flex-wrap items-center gap-2 p-2 rounded-xl bg-amber-50 border border-amber-300 text-xs">
+              <label for="cu-max-limit-input" class="font-bold text-amber-950 whitespace-nowrap">⚙️ कमाल नावे मर्यादा:</label>
+              <input id="cu-max-limit-input" type="number" min="1" max="200" value="${maxCulturalLimit}"
+                onkeydown="if(event.key==='Enter') saveCulturalMaxLimit()"
+                class="w-20 px-2 py-1 text-xs font-bold text-center bg-white border border-amber-400 rounded" />
+              <button type="button" onclick="saveCulturalMaxLimit()"
+                class="px-3 py-1 text-xs font-bold text-white bg-navy rounded hover:bg-navy-light">
+                सेव्ह करा
+              </button>
+            </div>
+            ` : ''}
           </div>
 
+          ${!canEditCultural ? `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-800">
+            🔒 <strong>सांस्कृतिक यादी अधिकार (View Only):</strong> या यादीत नाव जोडणे, एडिट किंवा डिलीट करण्याचे अधिकार फक्त जबाबदार कार्यकर्त्याकडे (किंवा अध्यक्षांकडे) आहेत — <strong>${esc(culturalHeadTxt)}</strong>
+          </div>
+          ` : `
           <div class="p-4 rounded border border-gray-200 bg-gray-50 space-y-3">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
               <input id="cu-name" type="text" placeholder="कलाकार / ग्रुपचे नाव *" onkeydown="if(event.key==='Enter') addCultural()" class="lg:col-span-2 px-2.5 py-2 text-xs bg-white border border-gray-300 rounded" />
@@ -8998,6 +9188,7 @@
               </div>
             </div>
           </div>
+          `}
 
           ${renderShowListButton('cultural', rows.length, 'सांस्कृतिक यादी पहा (Show List)')}
           ${regListExpanded.cultural ? `
@@ -9040,12 +9231,13 @@
                     <td class="py-2.5 px-3 text-gray-500 whitespace-nowrap">
                       <div class="inline-flex items-center gap-1">
                         <span class="font-semibold text-navy w-4 text-center">${i + 1}</span>
+                        ${canEditCultural ? `
                         <div class="flex flex-col gap-0.5">
                           <button type="button" onclick="moveCulturalItem(${i}, -1)" ${i === 0 ? 'disabled' : ''} title="वर घ्या (Move Up)"
                             class="px-1 py-0.5 text-[9px] leading-none rounded border border-gray-300 bg-white text-gray-700 hover:bg-navy hover:text-white disabled:opacity-30 disabled:cursor-not-allowed">▲</button>
                           <button type="button" onclick="moveCulturalItem(${i}, 1)" ${i === rows.length - 1 ? 'disabled' : ''} title="खाली घ्या (Move Down)"
                             class="px-1 py-0.5 text-[9px] leading-none rounded border border-gray-300 bg-white text-gray-700 hover:bg-navy hover:text-white disabled:opacity-30 disabled:cursor-not-allowed">▼</button>
-                        </div>
+                        </div>` : ''}
                       </div>
                     </td>
                     <td class="py-2.5 px-3 font-medium">
@@ -9056,15 +9248,21 @@
                     <td class="py-2.5 px-3 min-w-[170px]">${songCell}</td>
                     <td class="py-2.5 px-3 whitespace-nowrap">${r.duration} मिनिटे</td>
                     <td class="py-2.5 px-3">
-                      <button type="button" onclick="toggleRegField('cultural', '${r.id}', 'ready', 'होय', 'नाही')"
-                        class="px-2 py-0.5 text-xs font-semibold rounded border ${r.ready === 'होय' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}">
-                        ${r.ready}
-                      </button>
+                      ${canEditCultural
+                        ? `<button type="button" onclick="toggleRegField('cultural', '${r.id}', 'ready', 'होय', 'नाही')"
+                            class="px-2 py-0.5 text-xs font-semibold rounded border ${r.ready === 'होय' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}">
+                            ${r.ready}
+                          </button>`
+                        : `<span class="px-2 py-0.5 text-xs font-semibold rounded border ${r.ready === 'होय' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}">${r.ready}</span>`
+                      }
                     </td>
                     <td class="py-2.5 px-3 text-gray-600">${esc(r.contact || '-')}</td>
                     <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-2">
-                      <button type="button" onclick="openEditCulturalModal('${r.id}')" title="नोंद एडिट करा (Edit)" class="text-navy font-medium hover:underline text-xs">✏️ एडिट</button>
-                      <button type="button" onclick="deleteRegItem('cultural', '${r.id}')" class="text-red-600 hover:underline text-xs" title="नोंद काढा (Delete)">🗑️ काढा</button>
+                      ${canEditCultural
+                        ? `<button type="button" onclick="openEditCulturalModal('${r.id}')" title="नोंद एडिट करा (Edit)" class="text-navy font-medium hover:underline text-xs">✏️ एडिट</button>
+                           <button type="button" onclick="deleteRegItem('cultural', '${r.id}')" class="text-red-600 hover:underline text-xs" title="नोंद काढा (Delete)">🗑️ काढा</button>`
+                        : `<span class="text-[11px] text-gray-400">🔒</span>`
+                      }
                     </td>
                   </tr>
                 `;
@@ -9217,8 +9415,8 @@
     }
 
     function markSeniorCitizenHonoured(key, manualId, isHonoured) {
-      if (isMemberRole()) {
-        showToast('फक्त कार्यकर्ता / खजिनदार / अध्यक्ष सन्मान स्थिती बदलू शकतात.', true);
+      if (!canManageCommitteeSection('seniors')) {
+        showToast(`फक्त वरिष्ठ नागरिक समिती जबाबदार कार्यकर्ता (किंवा अध्यक्ष) बदल करू शकतात: ${getCommitteeHeadDisplayText('seniors')}`, true);
         return;
       }
       const actor = userSession.name || userSession.role || 'Staff';
@@ -9250,9 +9448,16 @@
 
     function renderSubTabSeniorCitizens() {
       const { all, pending, honoured } = getAutoAndManualSeniorCitizens();
+      const canEditSeniors = canManageCommitteeSection('seniors');
+      const seniorsHeadTxt = getCommitteeHeadDisplayText('seniors');
 
       return `
         <div class="space-y-4">
+          ${!canEditSeniors ? `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-800">
+            🔒 <strong>वरिष्ठ नागरिक यादी अधिकार (View Only):</strong> या यादीत नाव जोडणे, एडिट, सन्मान नोंद किंवा डिलीट करण्याचे अधिकार फक्त जबाबदार कार्यकर्त्याकडे (किंवा अध्यक्षांकडे) आहेत — <strong>${esc(seniorsHeadTxt)}</strong>
+          </div>
+          ` : ''}
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs font-medium text-navy bg-navy-subtle border border-navy/20 px-3.5 py-2 rounded">
               ७०+ वर्षे वरिष्ठ नागरिक (सत्कार बाकी): <strong class="text-amber-800">${pending.length}</strong> • सन्मान पूर्ण (यादीतून काढलेले): <strong class="text-emerald-700">${honoured.length}</strong> • एकूण: <strong>${all.length}</strong>
@@ -9296,11 +9501,15 @@
                       <td class="py-2.5 px-3 text-gray-600">${esc(r.mobile)}</td>
                       <td class="py-2.5 px-3 text-[11px] text-gray-600">${esc(r.notes)}</td>
                       <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1.5">
-                        <button type="button" onclick="markSeniorCitizenHonoured('${r.key}', '${r.manualId || ''}', true)"
-                          class="px-3 py-1 text-xs font-bold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 shadow-xs">
-                          ✔ सन्मान झाला
-                        </button>
-                        ${r.manualId ? `<button type="button" onclick="deleteRegItem('seniorCitizens', '${r.manualId}')" class="text-red-600 hover:underline text-xs" title="काढा">🗑️</button>` : ''}
+                        ${canEditSeniors
+                          ? `<button type="button" onclick="markSeniorCitizenHonoured('${r.key}', '${r.manualId || ''}', true)"
+                               class="px-3 py-1 text-xs font-bold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 shadow-xs">
+                               ✔ सन्मान झाला
+                             </button>
+                             ${r.manualId ? `<button type="button" onclick="openEditSeniorCitizenModal('${r.manualId}')" class="text-navy font-medium hover:underline text-xs" title="एडिट">✏️</button>` : ''}
+                             ${r.manualId ? `<button type="button" onclick="deleteRegItem('seniorCitizens', '${r.manualId}')" class="text-red-600 hover:underline text-xs" title="काढा">🗑️</button>` : ''}`
+                          : `<span class="text-[11px] text-gray-400">🔒 View Only</span>`
+                        }
                       </td>
                     </tr>
                   `).join('')
@@ -9321,10 +9530,13 @@
                         <div class="font-bold text-emerald-900 truncate">${i + 1}. ${esc(r.name)} (${esc(r.age)} वर्षे)</div>
                         <div class="text-[11px] text-gray-500">नोंद: ${esc(r.honouredBy || '-')} • ${esc(r.honouredAt || '')}</div>
                       </div>
-                      <button type="button" onclick="markSeniorCitizenHonoured('${r.key}', '${r.manualId || ''}', false)"
-                        class="px-2 py-1 text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded hover:bg-amber-100 shrink-0">
-                        ↩ पुन्हा बाकी करा
-                      </button>
+                      ${canEditSeniors
+                        ? `<button type="button" onclick="markSeniorCitizenHonoured('${r.key}', '${r.manualId || ''}', false)"
+                             class="px-2 py-1 text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded hover:bg-amber-100 shrink-0">
+                             ↩ पुन्हा बाकी करा
+                           </button>`
+                        : `<span class="text-[11px] text-emerald-700 font-semibold shrink-0">✔ पूर्ण</span>`
+                      }
                     </div>
                   `).join('')}
                 </div>`
@@ -9332,6 +9544,7 @@
           </div>
           ` : ''}
 
+          ${canEditSeniors ? `
           <div class="p-4 rounded border border-gray-200 bg-gray-50 space-y-3">
             <div class="text-xs font-bold text-navy">+ अतिरिक्त वरिष्ठ नागरिक मॅन्युअली जोडा (Manual Entry — पर्यायी)</div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
@@ -9360,6 +9573,7 @@
               </button>
             </div>
           </div>
+          ` : ''}
         </div>
       `;
     }
@@ -10143,6 +10357,10 @@
     }
 
     function addStudent() {
+      if (!canManageCommitteeSection('students')) {
+        showToast(`फक्त विद्यार्थी गुणगौरव समिती जबाबदार कार्यकर्ता (किंवा अध्यक्ष) नोंद करू शकतात: ${getCommitteeHeadDisplayText('students')}`, true);
+        return;
+      }
       const name = requireInput('s-name', 'विद्यार्थ्याचे नाव');
       if (!name) return;
       const exam = document.getElementById('s-exam').value;
@@ -10178,6 +10396,10 @@
     }
 
     async function addCultural() {
+      if (!canManageCommitteeSection('cultural')) {
+        showToast(`फक्त सांस्कृतिक समिती जबाबदार कार्यकर्ता (किंवा अध्यक्ष) नोंद करू शकतात: ${getCommitteeHeadDisplayText('cultural')}`, true);
+        return;
+      }
       const name = requireInput('cu-name', 'कलाकार / ग्रुपचे नाव');
       if (!name) return;
 
@@ -10235,6 +10457,10 @@
     }
 
     function addSeniorCitizen() {
+      if (!canManageCommitteeSection('seniors')) {
+        showToast(`फक्त वरिष्ठ नागरिक समिती जबाबदार कार्यकर्ता (किंवा अध्यक्ष) नोंद करू शकतात: ${getCommitteeHeadDisplayText('seniors')}`, true);
+        return;
+      }
       const name = requireInput('sc-name', 'वरिष्ठ नागरिकाचे नाव');
       if (!name) return;
 
@@ -10267,6 +10493,11 @@
     }
 
     function toggleRegField(listKey, id, field, valA, valB) {
+      const commMap = { cultural: 'cultural', students: 'students', seniorCitizens: 'seniors' };
+      if (commMap[listKey] && !canManageCommitteeSection(commMap[listKey])) {
+        showToast('या यादीत बदल करण्याचे अधिकार फक्त जबाबदार कार्यकर्त्याकडे (किंवा अध्यक्षांकडे) आहेत.', true);
+        return;
+      }
       const item = state.registrations[listKey].find(x => x.id === id);
       if (!item) return;
       item[field] = item[field] === valA ? valB : valA;
@@ -10282,6 +10513,11 @@
       }
       if ((listKey === 'vargani' || listKey === 'donations') && !isAdminRole()) {
         showToast('फक्त अध्यक्ष (Admin) वर्गणी किंवा देणगी नोंद काढू शकतात', true);
+        return;
+      }
+      const delCommMap = { cultural: 'cultural', students: 'students', seniorCitizens: 'seniors' };
+      if (delCommMap[listKey] && !canManageCommitteeSection(delCommMap[listKey])) {
+        showToast('या यादीतून नाव काढण्याचे अधिकार फक्त जबाबदार कार्यकर्त्याकडे (किंवा अध्यक्षांकडे) आहेत.', true);
         return;
       }
       openConfirmModal('नोंद कायमची काढायची का?', 'ही नोंद तुमच्या मोबाईलमधून आणि Google Drive मधून कायमची काढली जाईल.', () => {
@@ -10475,6 +10711,10 @@
     }
 
     function openEditStudentModal(id) {
+      if (!canManageCommitteeSection('students')) {
+        showToast('फक्त विद्यार्थी गुणगौरव समिती जबाबदार कार्यकर्ता (किंवा अध्यक्ष) एडिट करू शकतात.', true);
+        return;
+      }
       const r = state.registrations.students.find(x => x.id === id);
       if (!r) return;
 
@@ -10536,6 +10776,10 @@
     }
 
     function openEditCulturalModal(id) {
+      if (!canManageCommitteeSection('cultural')) {
+        showToast('फक्त सांस्कृतिक समिती जबाबदार कार्यकर्ता (किंवा अध्यक्ष) एडिट करू शकतात.', true);
+        return;
+      }
       const r = state.registrations.cultural.find(x => x.id === id);
       if (!r) return;
 
@@ -10661,6 +10905,10 @@
     }
 
     function openEditSeniorCitizenModal(id) {
+      if (!canManageCommitteeSection('seniors')) {
+        showToast('फक्त वरिष्ठ नागरिक समिती जबाबदार कार्यकर्ता (किंवा अध्यक्ष) एडिट करू शकतात.', true);
+        return;
+      }
       const r = (state.registrations.seniorCitizens || []).find(x => x.id === id);
       if (!r) return;
 
@@ -11211,6 +11459,10 @@
     }
 
     function moveCulturalItem(index, delta) {
+      if (!canManageCommitteeSection('cultural')) {
+        showToast('फक्त सांस्कृतिक समिती जबाबदार कार्यकर्ता (किंवा अध्यक्ष) क्रम बदलू शकतात.', true);
+        return;
+      }
       const list = state.registrations.cultural || [];
       const target = index + delta;
       if (target < 0 || target >= list.length) return;

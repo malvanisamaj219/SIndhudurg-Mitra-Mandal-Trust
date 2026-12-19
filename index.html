@@ -513,6 +513,13 @@
       .print-break-inside-avoid {
         break-inside: avoid;
       }
+      thead {
+        display: table-header-group;
+      }
+      tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
     }
 
     /* ===== ANIMATED OPENING SPLASH SCREEN ===== */
@@ -12718,40 +12725,135 @@
 
       // 10. MEMBER DIRECTORY
       if (secId === 'memberDirectory') {
-        const list = Array.isArray(state.memberProfiles) ? state.memberProfiles : [];
+        const all = Array.isArray(state.memberProfiles) ? state.memberProfiles : [];
+        const q = String(memberDirectoryQuery || '').trim().toLowerCase();
+        const filtered = all.filter(p => {
+          const fam = Array.isArray(p.familyMembers) ? p.familyMembers : [];
+          const searchable = [
+            p.fullName, p.mobile, p.taluka, p.gav, p.area, p.address, p.education, p.occupation, p.gender, p.maritalStatus,
+            ...fam.flatMap(f => [f.name, f.mobile, f.relation, f.gender, f.maritalStatus, f.education, f.occupation, f.area, f.taluka, f.gav, f.address])
+          ].join(' ').toLowerCase();
+          const areaMatch = memberDirectoryArea === 'ALL'
+            || String(p.area || '').trim() === memberDirectoryArea
+            || fam.some(f => String(f.area || '').trim() === memberDirectoryArea);
+          return (!q || searchable.includes(q)) && areaMatch;
+        }).sort((a, b) => String(a.fullName || '').localeCompare(String(b.fullName || ''), 'mr'));
+
+        const totalPersons = filtered.reduce((sum, p) => {
+          const famLen = Array.isArray(p.familyMembers) ? p.familyMembers.length : 0;
+          return sum + 1 + famLen;
+        }, 0);
+
+        const filterBadges = [];
+        if (memberDirectoryArea && memberDirectoryArea !== 'ALL') filterBadges.push(`विभाग: ${esc(memberDirectoryArea)}`);
+        if (q) filterBadges.push(`शोध: "${esc(memberDirectoryQuery)}"`);
+        const filterSuffix = filterBadges.length ? ` | फिल्टर: ${filterBadges.join(', ')}` : '';
+
+        const rowsHtml = filtered.map((p, famIdx) => {
+          const fam = Array.isArray(p.familyMembers) ? p.familyMembers : [];
+          const people = [
+            {
+              name: p.fullName || '-',
+              relation: 'स्वतः (Self)',
+              gender: p.gender || '-',
+              maritalStatus: p.maritalStatus || '-',
+              age: p.age || '-',
+              education: p.education || '-',
+              mobile: p.mobile || '-',
+              area: p.area || '-',
+              address: p.address || '-',
+              taluka: p.taluka || '-',
+              gav: p.gav || '-',
+              occupation: p.occupation || '-',
+              isPrimary: true
+            },
+            ...fam.map(f => {
+              const loc = resolveFamilyMemberLocation(f, p);
+              return {
+                name: f.name || '-',
+                relation: f.relation || '-',
+                gender: f.gender || '-',
+                maritalStatus: f.maritalStatus || '-',
+                age: f.age || '-',
+                education: f.education || '-',
+                mobile: f.mobile || '-',
+                area: loc.area || '-',
+                address: loc.address || '-',
+                taluka: loc.taluka || '-',
+                gav: loc.gav || '-',
+                occupation: f.occupation || '-',
+                isPrimary: false
+              };
+            })
+          ];
+
+          const areaSpans = computeConsecutiveSpans(people, 'area');
+          const addressSpans = computeConsecutiveSpans(people, 'address');
+          const talukaSpans = computeConsecutiveSpans(people, 'taluka');
+          const gavSpans = computeConsecutiveSpans(people, 'gav');
+          const rowBg = famIdx % 2 === 1 ? 'bg-gray-50' : 'bg-white';
+
+          return people.map((person, pIdx) => {
+            const isLastInFamily = pIdx === people.length - 1;
+            const bottomBorder = isLastInFamily ? 'border-b-2 border-b-gray-500' : '';
+            const mergedBottom = (span) => (pIdx + span === people.length) ? 'border-b-2 border-b-gray-500' : '';
+
+            const areaCell = areaSpans[pIdx] > 0
+              ? `<td rowspan="${areaSpans[pIdx]}" class="border border-gray-300 px-1.5 py-1 font-semibold text-navy align-middle ${mergedBottom(areaSpans[pIdx])}">${esc(person.area)}</td>`
+              : '';
+            const addressCell = addressSpans[pIdx] > 0
+              ? `<td rowspan="${addressSpans[pIdx]}" class="border border-gray-300 px-1.5 py-1 text-gray-800 align-middle ${mergedBottom(addressSpans[pIdx])}">${esc(person.address)}</td>`
+              : '';
+            const talukaCell = talukaSpans[pIdx] > 0
+              ? `<td rowspan="${talukaSpans[pIdx]}" class="border border-gray-300 px-1.5 py-1 text-gray-800 align-middle ${mergedBottom(talukaSpans[pIdx])}">${esc(person.taluka)}</td>`
+              : '';
+            const gavCell = gavSpans[pIdx] > 0
+              ? `<td rowspan="${gavSpans[pIdx]}" class="border border-gray-300 px-1.5 py-1 text-gray-800 align-middle ${mergedBottom(gavSpans[pIdx])}">${esc(person.gav)}</td>`
+              : '';
+
+            return `<tr class="${rowBg} ${bottomBorder} align-middle">
+              ${pIdx === 0 ? `<td rowspan="${people.length}" class="border border-gray-300 border-b-2 border-b-gray-500 px-1.5 py-1 text-center font-bold text-navy align-middle bg-gray-100">${famIdx + 1}</td>` : ''}
+              <td class="border border-gray-300 ${bottomBorder} px-1.5 py-1 ${person.isPrimary ? 'font-bold text-navy' : 'font-medium text-gray-900'}">${esc(person.name)}</td>
+              <td class="border border-gray-300 ${bottomBorder} px-1.5 py-1 text-gray-800">${esc(person.relation)}</td>
+              <td class="border border-gray-300 ${bottomBorder} px-1.5 py-1 text-gray-800">${esc(person.gender)}</td>
+              <td class="border border-gray-300 ${bottomBorder} px-1.5 py-1 text-gray-800">${esc(person.maritalStatus)}</td>
+              <td class="border border-gray-300 ${bottomBorder} px-1.5 py-1 text-center text-gray-800">${esc(person.age)}</td>
+              <td class="border border-gray-300 ${bottomBorder} px-1.5 py-1 text-gray-800">${esc(person.education)}</td>
+              <td class="border border-gray-300 ${bottomBorder} px-1.5 py-1 whitespace-nowrap font-medium text-gray-900">${esc(person.mobile)}</td>
+              ${areaCell}
+              ${addressCell}
+              ${talukaCell}
+              ${gavCell}
+              <td class="border border-gray-300 ${bottomBorder} px-1.5 py-1 text-gray-800">${esc(person.occupation)}</td>
+            </tr>`;
+          }).join('');
+        }).join('');
+
         return `
           <div class="mb-6">
-            <h2 class="text-sm font-bold text-navy border-b-2 border-navy pb-1 mb-2">नोंदणीकृत सदस्य व कुटुंब निर्देशिका (${list.length} कुटुंबे)</h2>
-            <table class="w-full text-[11px] border-collapse border border-gray-400">
-              <thead class="bg-gray-100">
-                <tr>
-                  <th class="border border-gray-400 p-1 text-left">#</th>
-                  <th class="border border-gray-400 p-1 text-left">सदस्य / कुटुंब प्रमुख</th>
-                  <th class="border border-gray-400 p-1 text-left">मोबाईल</th>
-                  <th class="border border-gray-400 p-1 text-left">मूळ गाव व तालुका</th>
-                  <th class="border border-gray-400 p-1 text-left">अहमदाबाद पत्ता / विभाग</th>
-                  <th class="border border-gray-400 p-1 text-left">शिक्षण / व्यवसाय</th>
-                  <th class="border border-gray-400 p-1 text-left">कुटुंबातील सदस्य</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${list.map((p, i) => {
-                  const fam = Array.isArray(p.familyMembers) ? p.familyMembers : [];
-                  const famTxt = fam.map(f => `${f.name} (${f.relation || '-'}, ${f.age || '-'})`).join('; ') || '-';
-                  return `
-                    <tr>
-                      <td class="border border-gray-300 p-1">${i + 1}</td>
-                      <td class="border border-gray-300 p-1 font-semibold">${esc(p.fullName)} (${esc(p.age || '-')} / ${esc(p.gender || '-')})</td>
-                      <td class="border border-gray-300 p-1">${esc(p.mobile || '-')}</td>
-                      <td class="border border-gray-300 p-1">${esc(p.gav || '-')}, ${esc(p.taluka || '-')}</td>
-                      <td class="border border-gray-300 p-1">${esc(p.area || '-')} — ${esc(p.address || '-')}</td>
-                      <td class="border border-gray-300 p-1">${esc(p.education || '-')} / ${esc(p.occupation || '-')}</td>
-                      <td class="border border-gray-300 p-1">${esc(famTxt)}</td>
-                    </tr>
-                  `;
-                }).join('')}
-              </tbody>
-            </table>
+            <h2 class="text-sm font-bold text-navy border-b-2 border-navy pb-1 mb-2">नोंदणीकृत सदस्य व कुटुंब निर्देशिका (${filtered.length} कुटुंबे • एकूण ${totalPersons} व्यक्ती${filterSuffix})</h2>
+            ${filtered.length ? `
+              <table class="w-full text-[9.5px] leading-tight border-collapse border border-gray-400">
+                <thead class="bg-gray-100 font-bold text-gray-800">
+                  <tr>
+                    <th class="border border-gray-400 px-1.5 py-1.5 text-center">Sr. No.</th>
+                    <th class="border border-gray-400 px-1.5 py-1.5 text-left">Name</th>
+                    <th class="border border-gray-400 px-1.5 py-1.5 text-left">Relation</th>
+                    <th class="border border-gray-400 px-1.5 py-1.5 text-left">Gender</th>
+                    <th class="border border-gray-400 px-1.5 py-1.5 text-left">Marital Status</th>
+                    <th class="border border-gray-400 px-1.5 py-1.5 text-center">Age</th>
+                    <th class="border border-gray-400 px-1.5 py-1.5 text-left">Education</th>
+                    <th class="border border-gray-400 px-1.5 py-1.5 text-left">Contact No.</th>
+                    <th class="border border-gray-400 px-1.5 py-1.5 text-left">Area</th>
+                    <th class="border border-gray-400 px-1.5 py-1.5 text-left">Address</th>
+                    <th class="border border-gray-400 px-1.5 py-1.5 text-left">Taluka</th>
+                    <th class="border border-gray-400 px-1.5 py-1.5 text-left">Gav</th>
+                    <th class="border border-gray-400 px-1.5 py-1.5 text-left">Occupation</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            ` : '<p class="text-xs text-gray-500">नोंदणीकृत सदस्य उपलब्ध नाहीत.</p>'}
           </div>
         `;
       }
@@ -12915,6 +13017,16 @@
         ? activePrintSections
         : ['karyakarta_collections'];
 
+      let dynPageStyle = document.getElementById('dynamic-print-page-style');
+      if (!dynPageStyle) {
+        dynPageStyle = document.createElement('style');
+        dynPageStyle.id = 'dynamic-print-page-style';
+        document.head.appendChild(dynPageStyle);
+      }
+      dynPageStyle.textContent = sectionsToRender.includes('memberDirectory')
+        ? '@media print { @page { size: A4 landscape; margin: 8mm; } }'
+        : '@media print { @page { size: A4 portrait; margin: 12mm; } }';
+
       const bodyHtml = sectionsToRender.map(secId => buildPrintSectionHTML(secId, { krkFilter, statusFilter, modeFilter })).join('');
 
       printEl.innerHTML = `
@@ -12942,6 +13054,8 @@
 
     window.addEventListener('afterprint', () => {
       printMode = 'report';
+      const dynPageStyle = document.getElementById('dynamic-print-page-style');
+      if (dynPageStyle) dynPageStyle.textContent = '';
     });
 
 

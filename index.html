@@ -3013,6 +3013,116 @@
       rejectOrDeleteKaryakartaAccount(id);
     }
 
+    let editingKaryakartaId = null;
+
+    function openEditKaryakartaModal(accId) {
+      if (!isAdminRole()) {
+        showToast('फक्त अध्यक्ष / सेक्रेटरी / उपाध्यक्ष / सह सेक्रेटरी कार्यकर्त्याची माहिती बदलू शकतात', true);
+        return;
+      }
+      const acc = (Array.isArray(state.karyakartas) ? state.karyakartas : []).find(k => k.id === accId);
+      if (!acc) return;
+      editingKaryakartaId = accId;
+
+      let modal = document.getElementById('edit-karyakarta-modal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'edit-karyakarta-modal';
+        modal.className = 'no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-3 sm:p-4';
+        modal.innerHTML = `
+          <div class="bg-white border border-gray-200 rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+            <div class="flex items-center justify-between border-b border-gray-200 pb-2.5">
+              <h3 class="text-sm sm:text-base font-bold text-navy">✏️ कार्यकर्त्याची माहिती संपादित करा (Edit Karyakarta)</h3>
+              <button type="button" onclick="closeEditKaryakartaModal()" class="px-2 py-1 text-xs text-gray-500 hover:text-gray-800 border border-gray-200 rounded-lg">✕</button>
+            </div>
+            <div class="space-y-3 text-xs">
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">कार्यकर्त्याचे पूर्ण नाव *</label>
+                <input id="ek-name" type="text" placeholder="पूर्ण नाव" onkeydown="if(event.key==='Enter') saveEditKaryakarta()"
+                  class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-navy" />
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">विभाग / एरिया (Area)</label>
+                <input id="ek-area" type="text" list="ek-area-options" placeholder="उदा. पालडी, मेघाणीनगर" onkeydown="if(event.key==='Enter') saveEditKaryakarta()"
+                  class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-navy" />
+                <datalist id="ek-area-options"></datalist>
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">१० अंकी मोबाईल क्रमांक</label>
+                <input id="ek-mobile" type="tel" maxlength="14" placeholder="उदा. 9876543210" onkeydown="if(event.key==='Enter') saveEditKaryakarta()"
+                  class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-navy" />
+              </div>
+              <p id="ek-error" class="hidden text-xs font-semibold text-red-600"></p>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-200">
+              <button type="button" onclick="closeEditKaryakartaModal()" class="px-3.5 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                रद्द करा
+              </button>
+              <button type="button" onclick="saveEditKaryakarta()" class="px-4 py-2 text-xs font-bold text-white bg-navy rounded-lg hover:bg-navy-light">
+                💾 सेव्ह करा (Save)
+              </button>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(modal);
+      }
+
+      const dl = document.getElementById('ek-area-options');
+      if (dl && typeof getAvailableSignupAreas === 'function') {
+        dl.innerHTML = getAvailableSignupAreas().map(a => `<option value="${esc(a)}"></option>`).join('');
+      }
+      const errEl = document.getElementById('ek-error');
+      if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+      document.getElementById('ek-name').value = acc.name || '';
+      document.getElementById('ek-area').value = acc.area || '';
+      document.getElementById('ek-mobile').value = acc.mobile || '';
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => { const el = document.getElementById('ek-name'); if (el) el.focus(); }, 50);
+    }
+
+    function closeEditKaryakartaModal() {
+      const modal = document.getElementById('edit-karyakarta-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      editingKaryakartaId = null;
+    }
+
+    function saveEditKaryakarta() {
+      if (!isAdminRole() || !editingKaryakartaId) return;
+      const errEl = document.getElementById('ek-error');
+      const showErr = (msg) => {
+        if (errEl) { errEl.textContent = msg; errEl.classList.remove('hidden'); }
+      };
+      const name = (document.getElementById('ek-name')?.value || '').trim();
+      const area = (document.getElementById('ek-area')?.value || '').trim();
+      const rawMob = (document.getElementById('ek-mobile')?.value || '').trim();
+      const mobile = rawMob ? normMobile10(rawMob) : '';
+
+      if (!name) { showErr('कृपया कार्यकर्त्याचे पूर्ण नाव टाका.'); return; }
+      if (rawMob && mobile.length !== 10) { showErr('कृपया वैध १० अंकी मोबाईल नंबर टाका.'); return; }
+
+      const list = Array.isArray(state.karyakartas) ? state.karyakartas : [];
+      if (mobile) {
+        const dup = list.find(k => k.id !== editingKaryakartaId && normMobile10(k.mobile) === mobile);
+        if (dup) { showErr(`'${mobile}' हा मोबाईल नंबर आधीच '${dup.name}' यांच्याकडे नोंदणीकृत आहे.`); return; }
+      }
+
+      const acc = list.find(k => k.id === editingKaryakartaId);
+      if (!acc) return;
+      acc.name = name;
+      acc.area = area;
+      acc.mobile = mobile;
+      acc.updatedAt = Date.now();
+      saveState();
+      closeEditKaryakartaModal();
+      renderAll();
+      showToast(`✔ कार्यकर्ता '${name}' यांची माहिती अपडेट झाली!`);
+    }
+
     function approveMemberAccount(accId, memberType = 'regular') {
       if (!canVerifyMembers()) {
         showToast('फक्त कार्यकर्ता / खजिनदार / अध्यक्ष सदस्य अर्ज Verify करू शकतात', true);
@@ -7438,7 +7548,11 @@
                         <div class="text-[11px] text-gray-600">📱 ${esc(k.mobile || '-')}</div>
                       </div>
                       <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" onclick="approveKaryakartaAccount('${k.id}')"
+                        <button type="button" onclick="openEditKaryakartaModal('${esc(k.id)}')"
+                          class="px-2 py-1 text-[11px] font-semibold text-navy bg-navy-subtle border border-navy/25 rounded hover:bg-navy hover:text-white">
+                          ✏️
+                        </button>
+                        <button type="button" onclick="approveKaryakartaAccount('${esc(k.id)}')"
                           class="px-2.5 py-1 text-[11px] font-bold text-white bg-emerald-600 rounded hover:bg-emerald-700">
                           ✔ Approve
                         </button>
@@ -7466,9 +7580,14 @@
                               ${k.area ? esc(k.area) + ' • ' : ''}📱 ${esc(k.mobile || '-')}
                             </div>
                           </div>
-                          <button type="button" onclick="deleteKaryakartaEntry('${k.id}')" title="कार्यकर्ता खाते काढा (Delete)" class="px-2 py-1 text-[11px] text-red-600 border border-red-200 rounded hover:bg-red-50 shrink-0">
-                            🗑️ काढा
-                          </button>
+                          <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" onclick="openEditKaryakartaModal('${esc(k.id)}')" title="नाव, एरिया, मोबाईल संपादित करा (Edit)" class="px-2 py-1 text-[11px] font-semibold text-navy bg-navy-subtle border border-navy/25 rounded hover:bg-navy hover:text-white transition">
+                              ✏️ Edit
+                            </button>
+                            <button type="button" onclick="deleteKaryakartaEntry('${esc(k.id)}')" title="कार्यकर्ता खाते काढा (Delete)" class="px-2 py-1 text-[11px] text-red-600 border border-red-200 rounded hover:bg-red-50">
+                              🗑️
+                            </button>
+                          </div>
                         </div>
                       `).join('')}
                     </div>`);

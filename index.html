@@ -22,6 +22,8 @@
   <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <!-- jsQR CDN for reliable mobile photo QR decoding on local/offline HTML files -->
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <!-- SheetJS (xlsx) CDN for real Excel (.xlsx) export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -716,11 +718,21 @@
                 <strong>Member प्रवेश:</strong> प्रथम <strong>Sign Up</strong> करून तुमचा मोबाईल नंबर व पासवर्ड सेट करा; त्यानंतर मोबाईल नंबर व पासवर्ड टाकून Login करा.
               </div>
 
-              <div id="login-signup-name-box" class="hidden">
-                <label class="block text-xs font-semibold text-gray-700 mb-1.5">पूर्ण नाव (Full Name) *</label>
-                <input id="login-signup-fullname" type="text" placeholder="तुमचे पूर्ण नाव टाका"
-                  onkeydown="if(event.key==='Enter') handleLoginSubmit()"
-                  class="w-full px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-navy" />
+              <div id="login-signup-name-box" class="hidden space-y-3">
+                <div>
+                  <label class="block text-xs font-semibold text-gray-700 mb-1.5">पूर्ण नाव (Full Name) *</label>
+                  <input id="login-signup-fullname" type="text" placeholder="तुमचे पूर्ण नाव टाका"
+                    onkeydown="if(event.key==='Enter') handleLoginSubmit()"
+                    class="w-full px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-navy" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-gray-700 mb-1.5">तुमचा विभाग / एरिया (Select Area) *</label>
+                  <select id="login-signup-area"
+                    class="w-full px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-navy">
+                    <option value="">-- विभाग / एरिया निवडा --</option>
+                  </select>
+                  <p class="text-[11px] text-gray-500 mt-1">निवडलेल्या एरियातील कार्यकर्त्याकडे तुमच्या पडताळणीचे (Verification) नोटिफिकेशन जाईल.</p>
+                </div>
               </div>
 
               <div id="login-name-box">
@@ -1335,9 +1347,14 @@
         <button type="button" onclick="closePrintOptionsModal()" class="px-3.5 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
           बंद करा (Cancel)
         </button>
-        <button type="button" onclick="printSelectedModules()" class="px-4 py-2 text-xs sm:text-sm font-bold text-white bg-navy rounded-lg hover:bg-navy-light shadow-xs">
-          🖨️ निवडलेला डेटा एकत्र प्रिंट करा (Print Selected)
-        </button>
+        <div class="flex flex-wrap items-center gap-2 ml-auto">
+          <button type="button" onclick="exportSelectedModulesExcel()" class="px-3.5 py-2 text-xs sm:text-sm font-bold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 shadow-xs transition">
+            📊 निवडलेला डेटा Excel (.xlsx) डाउनलोड करा
+          </button>
+          <button type="button" onclick="printSelectedModules()" class="px-3.5 py-2 text-xs sm:text-sm font-semibold text-navy bg-navy-subtle border border-navy/30 rounded-lg hover:bg-navy hover:text-white transition">
+            🖨️ प्रिंट (Print)
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -2825,8 +2842,75 @@
 
     function isAdminRole() { return userSession.role === 'admin'; }
     function isKhajindarOrAdmin() { return userSession.role === 'khajindar' || userSession.role === 'admin'; }
+    function isKhajindarRole() { return userSession.role === 'khajindar'; }
     function isKaryakartaRole() { return userSession.role === 'karyakarta'; }
     function isMemberRole() { return userSession.role === 'member'; }
+    function canVerifyMembers() { return isKaryakartaRole() || isKhajindarOrAdmin(); }
+    const DEFAULT_AREA_OPTIONS = ['पालडी', 'मेघाणीनगर', 'कृष्णनगर', 'बापूनगर', 'वस्त्राल', 'नरोडा', 'मणिनगर', 'घाटलोडिया', 'नवरंगपुरा', 'अस्लाली', 'इतर'];
+
+    function getAvailableSignupAreas() {
+      const set = new Map();
+      const add = (raw) => {
+        const clean = String(raw || '').trim();
+        if (!clean) return;
+        if (!set.has(clean.toLowerCase())) set.set(clean.toLowerCase(), clean);
+      };
+      (Array.isArray(state.karyakartas) ? state.karyakartas : []).forEach(k => add(k && k.area));
+      DEFAULT_AREA_OPTIONS.forEach(a => add(a));
+      return Array.from(set.values());
+    }
+
+    function refreshSignupAreaDropdown() {
+      const sel = document.getElementById('login-signup-area');
+      if (!sel) return;
+      const prev = sel.value;
+      const areas = getAvailableSignupAreas();
+      sel.innerHTML = `<option value="">-- विभाग / एरिया निवडा --</option>` +
+        areas.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join('');
+      if (prev && areas.includes(prev)) sel.value = prev;
+    }
+
+    function getCurrentKaryakartaRecord() {
+      if (!isKaryakartaRole()) return null;
+      const myMob = normMobile10(userSession.mobile);
+      const myName = String(userSession.name || '').trim().toLowerCase();
+      return (Array.isArray(state.karyakartas) ? state.karyakartas : []).find(k => {
+        if (!k) return false;
+        const km = normMobile10(k.mobile);
+        const kn = String(k.name || '').trim().toLowerCase();
+        return (myMob && km && myMob === km) || (myName && kn && myName === kn);
+      }) || null;
+    }
+
+    function isMemberAccountInMyArea(acc) {
+      if (!acc) return false;
+      if (isKhajindarOrAdmin()) return true;
+      const myRec = getCurrentKaryakartaRecord();
+      const myArea = String((myRec && myRec.area) || '').trim().toLowerCase();
+      if (!myArea) return true; // If karyakarta has no area set, show all
+      const memArea = String(acc.area || '').trim().toLowerCase();
+      if (!memArea) return true; // Legacy accounts with no area
+      return myArea === memArea;
+    }
+
+    function isFeeConfirmationForMe(acc) {
+      if (!acc || acc.feeStatus !== 'pending_confirmation') return false;
+      if (isKhajindarOrAdmin()) return true;
+      const myMob = normMobile10(userSession.mobile);
+      const myName = String(userSession.name || '').trim().toLowerCase();
+      const recMob = normMobile10(acc.feeReceiverMobile);
+      const recName = String(acc.feeReceiverName || '').trim().toLowerCase();
+      if (myMob && recMob && myMob === recMob) return true;
+      if (myName && recName && myName === recName) return true;
+      return false;
+    }
+
+    function getPendingMemberAccountsCount() {
+      const list = Array.isArray(state.memberAccounts) ? state.memberAccounts : [];
+      const pendingSignups = list.filter(m => m && m.status !== 'approved' && isMemberAccountInMyArea(m)).length;
+      const pendingFees = list.filter(m => m && isFeeConfirmationForMe(m)).length;
+      return pendingSignups + pendingFees;
+    }
 
     function normMobile10(val) {
       const d = String(val || '').replace(/\D/g, '');
@@ -2929,6 +3013,248 @@
       rejectOrDeleteKaryakartaAccount(id);
     }
 
+    function approveMemberAccount(accId, memberType = 'regular') {
+      if (!canVerifyMembers()) {
+        showToast('फक्त कार्यकर्ता / खजिनदार / अध्यक्ष सदस्य अर्ज Verify करू शकतात', true);
+        return;
+      }
+      if (!Array.isArray(state.memberAccounts)) state.memberAccounts = [];
+      const acc = state.memberAccounts.find(m => m.id === accId);
+      if (!acc) return;
+      const mType = memberType === 'new' ? 'new' : 'regular';
+      acc.status = 'approved';
+      acc.memberType = mType;
+      acc.feeStatus = mType === 'new' ? 'unpaid' : 'exempt';
+      acc.approvedBy = userSession.name || userSession.role || 'कार्यकर्ता';
+      acc.approvedAt = new Date().toLocaleDateString('mr-IN');
+      acc.updatedAt = Date.now();
+      saveState();
+      renderAll();
+      if (mType === 'new') {
+        showToast(`✔ '${acc.name}' यांना नवीन सदस्य म्हणून Approve केले! आता त्यांनी Login करून सदस्यत्व फी भरावी लागेल.`);
+      } else {
+        showToast(`✔ '${acc.name}' यांना नियमित सदस्य (Regular) म्हणून Approve केले! आता ते Login करू शकतात.`);
+      }
+    }
+
+    function confirmMemberFeePayment(accId) {
+      if (!canVerifyMembers()) return;
+      const acc = (state.memberAccounts || []).find(m => m.id === accId);
+      if (!acc) return;
+      if (!isFeeConfirmationForMe(acc)) {
+        showToast('हे पेमेंट दुसऱ्या कार्यकर्त्याकडे (Receiver) Confirm साठी आहे.', true);
+        return;
+      }
+      acc.feeStatus = 'confirmed';
+      acc.feeConfirmedBy = userSession.name || userSession.role || 'कार्यकर्ता';
+      acc.feeConfirmedAt = new Date().toLocaleDateString('mr-IN');
+      acc.updatedAt = Date.now();
+      saveState();
+      renderAll();
+      showToast(`✔ '${acc.name}' यांचे ₹${acc.feeAmount || 0} फी पेमेंट Confirm झाले! आता ते Family Details add/edit करू शकतात.`);
+    }
+
+    function rejectMemberFeePayment(accId) {
+      if (!canVerifyMembers()) return;
+      const acc = (state.memberAccounts || []).find(m => m.id === accId);
+      if (!acc) return;
+      openConfirmModal(
+        'फी पेमेंट नाकारायचे का?',
+        `'${acc.name}' यांनी नोंदवलेले ₹${acc.feeAmount || 0} पेमेंट नाकारल्यास त्यांना पुन्हा पेमेंट तपशील भरावा लागेल.`,
+        () => {
+          acc.feeStatus = 'unpaid';
+          acc.feeRejectedBy = userSession.name || userSession.role || 'कार्यकर्ता';
+          acc.feeRejectedAt = new Date().toLocaleDateString('mr-IN');
+          acc.updatedAt = Date.now();
+          saveState();
+          renderAll();
+          showToast('फी पेमेंट नाकारले गेले. सदस्य पुन्हा तपशील भरू शकतात.');
+        }
+      );
+    }
+
+    function submitMemberFeePayment() {
+      const myMob = normMobile10(userSession.mobile);
+      const acc = (state.memberAccounts || []).find(m => normMobile10(m.mobile) === myMob);
+      if (!acc) return;
+      const amt = Number(document.getElementById('mem-fee-amount')?.value || 0);
+      const mode = (document.getElementById('mem-fee-mode')?.value || 'Cash').trim();
+      const recRaw = (document.getElementById('mem-fee-receiver')?.value || '').trim();
+      const ref = (document.getElementById('mem-fee-ref')?.value || '').trim();
+
+      if (!amt || amt <= 0) {
+        showToast('कृपया योग्य फी रक्कम (₹) टाका.', true);
+        return;
+      }
+      if (!recRaw) {
+        showToast('कृपया फी स्वीकारणाऱ्या कार्यकर्त्याचे नाव (Receiver) निवडा.', true);
+        return;
+      }
+      const [recName, recMob] = recRaw.split('||');
+      acc.feeAmount = amt;
+      acc.feeMode = mode;
+      acc.feeReceiverName = (recName || '').trim();
+      acc.feeReceiverMobile = normMobile10(recMob || '');
+      acc.feeRef = ref;
+      acc.feeStatus = 'pending_confirmation';
+      acc.feeSubmittedAt = new Date().toLocaleDateString('mr-IN');
+      acc.updatedAt = Date.now();
+      saveState();
+      renderAll();
+      showToast(`✔ ₹${amt} फी तपशील '${acc.feeReceiverName}' यांच्याकडे Confirm साठी पाठवला गेला!`);
+    }
+
+    function resetMemberFeeSubmissionForEdit() {
+      const myMob = normMobile10(userSession.mobile);
+      const acc = (state.memberAccounts || []).find(m => normMobile10(m.mobile) === myMob);
+      if (!acc) return;
+      acc.feeStatus = 'unpaid';
+      acc.updatedAt = Date.now();
+      saveState();
+      renderAll();
+    }
+
+    function rejectOrDeleteMemberAccount(accId) {
+      if (!canVerifyMembers()) {
+        showToast('फक्त कार्यकर्ता / खजिनदार / अध्यक्ष सदस्य खाते काढू शकतात', true);
+        return;
+      }
+      openConfirmModal(
+        'सदस्य अर्ज / खाते काढायचे का?',
+        'हा सदस्य अर्ज नाकारला जाईल किंवा खाते काढले जाईल आणि या व्यक्तीला Login करता येणार नाही.',
+        () => {
+          markDeleted(accId);
+          state.memberAccounts = (state.memberAccounts || []).filter(m => m.id !== accId);
+          saveState();
+          renderAll();
+          showToast('सदस्य अर्ज / खाते काढले गेले');
+        }
+      );
+    }
+
+    function renderMemberVerificationPanel() {
+      if (!canVerifyMembers()) return '';
+      const mList = Array.isArray(state.memberAccounts) ? state.memberAccounts : [];
+      const pendingList = mList.filter(m => m && m.status !== 'approved' && isMemberAccountInMyArea(m));
+      const pendingFeeList = mList.filter(m => m && isFeeConfirmationForMe(m));
+      const approvedList = mList.filter(m => m && m.status === 'approved');
+      const myRec = getCurrentKaryakartaRecord();
+      const myAreaLabel = myRec && myRec.area ? ` • एरिया: ${esc(myRec.area)}` : '';
+
+      const pendingHtml = pendingList.length === 0
+        ? `<div class="p-2.5 rounded-lg bg-white border border-emerald-200 text-xs text-emerald-800">✔ सध्या ${myRec && myRec.area ? `'${esc(myRec.area)}' एरियामध्ये ` : ''}कोणताही प्रलंबित सदस्य Sign Up अर्ज नाही.</div>`
+        : `
+          <div class="p-3 rounded-lg bg-amber-50 border border-amber-300 space-y-2">
+            <div class="text-xs font-bold text-amber-900">⏳ पडताळणीसाठी प्रलंबित सदस्य Sign Up अर्ज (${pendingList.length})${myAreaLabel}</div>
+            <div class="grid grid-cols-1 gap-2.5">
+              ${pendingList.map(m => `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-lg bg-white border border-amber-200 text-xs">
+                  <div class="min-w-0">
+                    <div class="font-bold text-navy text-sm truncate">${esc(m.name || 'सदस्य')}</div>
+                    <div class="text-[11px] text-gray-600 mt-0.5">
+                      📱 ${esc(m.mobile || '-')}
+                      ${m.area ? ` • 📍 <strong class="text-navy">${esc(m.area)}</strong>` : ''}
+                      ${m.createdAt ? ' • ' + new Date(m.createdAt).toLocaleDateString('mr-IN') : ''}
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="approveMemberAccount('${esc(m.id)}', 'regular')"
+                      class="px-2.5 py-1.5 text-[11px] font-bold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition">
+                      ✔ Regular (नियमित)
+                    </button>
+                    <button type="button" onclick="approveMemberAccount('${esc(m.id)}', 'new')"
+                      class="px-2.5 py-1.5 text-[11px] font-bold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">
+                      🆕 New (फी आवश्यक)
+                    </button>
+                    <button type="button" onclick="rejectOrDeleteMemberAccount('${esc(m.id)}')"
+                      class="px-2 py-1.5 text-[11px] font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition">
+                      ✕ Reject
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+      const pendingFeeHtml = pendingFeeList.length === 0 ? '' : `
+        <div class="p-3 rounded-lg bg-blue-50 border border-blue-300 space-y-2">
+          <div class="text-xs font-bold text-blue-900">💰 नवीन सदस्य फी Payment Confirmation अर्ज (${pendingFeeList.length})</div>
+          <div class="grid grid-cols-1 gap-2.5">
+            ${pendingFeeList.map(m => `
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-lg bg-white border border-blue-200 text-xs">
+                <div class="min-w-0">
+                  <div class="font-bold text-navy text-sm">${esc(m.name || 'सदस्य')} — <span class="text-emerald-700">₹${Number(m.feeAmount || 0)}</span> (${esc(m.feeMode || 'Cash')})</div>
+                  <div class="text-[11px] text-gray-600 mt-0.5">
+                    📱 ${esc(m.mobile || '-')}
+                    ${m.area ? ` • 📍 ${esc(m.area)}` : ''}
+                    • Receiver: <strong>${esc(m.feeReceiverName || '-')}</strong>
+                    ${m.feeRef ? ` • Ref: ${esc(m.feeRef)}` : ''}
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="confirmMemberFeePayment('${esc(m.id)}')"
+                    class="px-2.5 py-1.5 text-[11px] font-bold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition">
+                    ✔ Payment Received
+                  </button>
+                  <button type="button" onclick="rejectMemberFeePayment('${esc(m.id)}')"
+                    class="px-2 py-1.5 text-[11px] font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition">
+                    ✕ Reject
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      const expanded = !!(typeof regListExpanded !== 'undefined' && regListExpanded.memberAccounts);
+      const rowsHtml = !expanded
+        ? ''
+        : (approvedList.length === 0
+            ? `<p class="text-xs text-gray-500">अद्याप कोणतेही मंजूर सदस्य खाते नाही.</p>`
+            : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                ${approvedList.map((m, idx) => {
+                  const typeBadge = m.memberType === 'new'
+                    ? (m.feeStatus === 'confirmed'
+                        ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">New • फी पूर्ण</span>'
+                        : '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">New • फी बाकी</span>')
+                    : '<span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-semibold">Regular</span>';
+                  return `
+                  <div class="flex items-center justify-between gap-2 p-2.5 rounded bg-white border border-gray-200 text-xs">
+                    <div class="min-w-0">
+                      <div class="font-bold text-navy truncate">${idx + 1}. ${esc(m.name || 'सदस्य')} ${typeBadge}</div>
+                      <div class="text-[11px] text-gray-500 truncate mt-0.5">
+                        📱 ${esc(m.mobile || '-')}${m.area ? ' • 📍 ' + esc(m.area) : ''}${m.approvedBy ? ' • ✔ ' + esc(m.approvedBy) : ''}
+                      </div>
+                    </div>
+                    <button type="button" onclick="rejectOrDeleteMemberAccount('${esc(m.id)}')" title="सदस्य खाते काढा (Remove)"
+                      class="px-2 py-1 text-[11px] text-red-600 border border-red-200 rounded hover:bg-red-50 shrink-0">
+                      🗑️
+                    </button>
+                  </div>`;
+                }).join('')}
+              </div>`);
+
+      return `
+        <section class="rounded-xl border border-navy/25 p-4 sm:p-5 bg-navy-subtle/40 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-navy">✅ सदस्य Sign Up पडताळणी व फी मंजुरी (Area Verification)</h3>
+              <p class="text-[11px] text-gray-600">Regular सदस्यांना थेट प्रवेश मिळतो; New सदस्यांना सदस्यत्व फी Confirm झाल्यावरच Family Details add/edit करता येतात.</p>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white border border-navy/20 text-navy">
+              मंजूर: ${approvedList.length} • अर्ज: ${pendingList.length} • फी: ${pendingFeeList.length}
+            </span>
+          </div>
+          ${pendingFeeHtml}
+          ${pendingHtml}
+          ${renderShowListButton('memberAccounts', approvedList.length, 'मंजूर सदस्य यादी पहा (Approved Members)')}
+          ${rowsHtml}
+        </section>
+      `;
+    }
+
     function refreshLoginKaryakartaSuggestions() {
       const sel = document.getElementById('login-karyakarta-select');
       if (sel) sel.remove();
@@ -2961,6 +3287,7 @@
       }
 
       if (signupNameBox) signupNameBox.classList.toggle('hidden', !isSignup);
+      if (isSignup && selectedLoginRole === 'member') refreshSignupAreaDropdown();
       if (forgotWrap) forgotWrap.classList.toggle('hidden', isSignup || selectedLoginRole === 'member');
 
       if (selectedLoginRole === 'member') {
@@ -3094,8 +3421,13 @@
 
         if (loginAuthMode === 'signup') {
           const fullName = (document.getElementById('login-signup-fullname')?.value || '').trim();
+          const selectedArea = (document.getElementById('login-signup-area')?.value || '').trim();
           if (!fullName) {
             showLoginErr('Sign Up साठी कृपया तुमचे पूर्ण नाव टाका.');
+            return;
+          }
+          if (!selectedArea) {
+            showLoginErr('Sign Up साठी कृपया तुमचा विभाग / एरिया निवडा.');
             return;
           }
           const exists = state.memberAccounts.find(m => normMobile10(m.mobile) === mob10);
@@ -3108,16 +3440,31 @@
             id: uid('MACC'),
             name: fullName,
             mobile: mob10,
+            area: selectedArea,
             password: pwd,
+            status: 'pending',
+            memberType: '',
+            feeStatus: '',
+            feeAmount: 0,
+            feeMode: '',
+            feeReceiverName: '',
+            feeReceiverMobile: '',
+            feeRef: '',
+            approvedBy: '',
+            approvedAt: '',
             createdAt: nowTs,
             updatedAt: nowTs
           });
           saveState();
-          memberModeTab = ''; newMemberFormOpen = false; regMemberEditMode = false; userSession = { loggedIn: true, role: 'member', name: fullName, mobile: mob10 };
-          saveUserSession();
-          applyLoginVisibility();
-          renderAll();
-          showToast('✔ Member Sign Up पूर्ण झाले व लॉगिन यशस्वी!');
+          const pwdInp = document.getElementById('login-pin-input');
+          if (pwdInp) pwdInp.value = '';
+          const nameInp = document.getElementById('login-signup-fullname');
+          if (nameInp) nameInp.value = '';
+          const areaInp = document.getElementById('login-signup-area');
+          if (areaInp) areaInp.value = '';
+          if (typeof setLoginAuthMode === 'function') setLoginAuthMode('login');
+          showLoginErr(`⏳ तुमचा Sign Up अर्ज (${selectedArea}) नोंदवला गेला आहे! '${selectedArea}' एरियातील कार्यकर्त्यांनी पडताळणी (Verify & Approve) केल्यावरच तुम्ही Login करू शकाल.`);
+          showToast(`⏳ अर्ज नोंदवला! '${selectedArea}' एरियाच्या कार्यकर्त्याकडे नोटिफिकेशन गेले आहे.`);
           return;
         }
 
@@ -3132,6 +3479,14 @@
         }
         if (String(acc.password || '').trim() !== pwd) {
           showLoginErr('चुकीचा Password! कृपया बरोबर पासवर्ड टाका.');
+          return;
+        }
+        if (acc.status !== 'approved') {
+          await fetchLatestFromDriveBeforeCreate();
+          acc = (state.memberAccounts || []).find(m => normMobile10(m.mobile) === mob10) || acc;
+        }
+        if (!acc || acc.status !== 'approved') {
+          showLoginErr('⏳ तुमचे सदस्य खाते अद्याप कार्यकर्त्यांकडून Verify & Approve झालेले नाही. मंजुरी मिळाल्यानंतरच तुम्ही Login करू शकाल.');
           return;
         }
         memberModeTab = ''; newMemberFormOpen = false; regMemberEditMode = false; userSession = { loggedIn: true, role: 'member', name: acc.name || 'सदस्य', mobile: mob10 };
@@ -3363,7 +3718,9 @@
       errEl.classList.add('hidden');
 
       if (role === 'member') {
-        userSession = { loggedIn: true, role: 'member', name: 'सदस्य' };
+        errEl.textContent = 'सदस्य म्हणून लॉगिन करण्यासाठी कृपया Logout करून मंजूर (Approved) मोबाईल नंबर व Password ने Login करा.';
+        errEl.classList.remove('hidden');
+        return;
       } else if (role === 'karyakarta') {
         const nm = document.getElementById('role-karyakarta-name').value.trim();
         if (!nm) {
@@ -5248,8 +5605,97 @@
       showToast('✔ विद्यार्थ्याची माहिती व गुणपत्रिका फोटो यशस्वीरित्या सेव्ह झाली!');
     }
 
+    function renderNewMemberFeeGate(acc) {
+      const isPending = acc.feeStatus === 'pending_confirmation';
+      const kList = (Array.isArray(state.karyakartas) ? state.karyakartas : []).filter(k => k && k.name);
+      const memArea = String(acc.area || '').trim().toLowerCase();
+      const sortedK = [...kList].sort((a, b) => {
+        const aMatch = memArea && String(a.area || '').trim().toLowerCase() === memArea ? 0 : 1;
+        const bMatch = memArea && String(b.area || '').trim().toLowerCase() === memArea ? 0 : 1;
+        return aMatch - bMatch || String(a.name || '').localeCompare(String(b.name || ''));
+      });
+      const receiverOptions = sortedK.map(k => {
+        const val = `${k.name}||${normMobile10(k.mobile)}`;
+        const label = `${k.name}${k.area ? ' (' + k.area + ')' : ''}${k.mobile ? ' — ' + normMobile10(k.mobile) : ''}`;
+        return `<option value="${esc(val)}">${esc(label)}</option>`;
+      }).join('');
+
+      return `
+        <div class="max-w-2xl mx-auto space-y-4">
+          <div class="heritage-hero-bg rounded-2xl p-4 sm:p-5 text-white shadow-md border border-gold/40">
+            <h2 class="text-lg sm:text-xl font-bold">Sindhudurg Mitra Mandal Trust — नवीन सदस्य फी</h2>
+            <p class="text-xs text-white/90 mt-1">नमस्कार <strong>${esc(acc.name || 'सदस्य')}</strong> (${esc(acc.area || '-')}) • मोबाईल: <strong>${esc(acc.mobile || '-')}</strong></p>
+          </div>
+          ${isPending ? `
+            <div class="rounded-2xl border-2 border-amber-300 bg-amber-50 p-5 sm:p-6 space-y-3 text-sm">
+              <div class="text-base font-bold text-amber-900">⏳ सदस्यत्व फी पेमेंट Confirm होण्याची प्रतीक्षा आहे</div>
+              <p class="text-xs text-amber-900/90 leading-relaxed">
+                तुमचे <strong>₹${Number(acc.feeAmount || 0)}</strong> (${esc(acc.feeMode || 'Cash')}) पेमेंट
+                <strong>${esc(acc.feeReceiverName || 'कार्यकर्ता')}</strong> यांच्याकडे पडताळणीसाठी पाठवले आहे.
+                त्यांनी <strong>Payment Received</strong> Confirm केल्यावरच तुम्ही <strong>Family Details</strong> add/edit करू शकाल आणि इतर सुविधा वापरू शकाल.
+              </p>
+              ${acc.feeRef ? `<div class="text-xs text-gray-700">Ref / UTR: <strong>${esc(acc.feeRef)}</strong></div>` : ''}
+              <div class="flex flex-wrap gap-2 pt-2">
+                <button type="button" onclick="resetMemberFeeSubmissionForEdit()" class="px-3.5 py-2 text-xs font-semibold text-navy bg-white border border-navy/30 rounded-lg hover:bg-navy-subtle">
+                  ✏️ तपशील बदला / पुन्हा सबमिट करा
+                </button>
+                <button type="button" onclick="window.location.reload()" class="px-3.5 py-2 text-xs font-semibold text-white bg-navy rounded-lg hover:bg-navy-light">
+                  🔄 स्टेटस तपासा (Refresh)
+                </button>
+              </div>
+            </div>
+          ` : `
+            <div class="rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm space-y-4">
+              <div>
+                <h3 class="text-base font-bold text-navy">💳 नवीन सदस्यत्व फी भरा (Membership Fee Required)</h3>
+                <p class="text-xs text-gray-600 mt-1">तुम्ही <strong>नवीन सदस्य (New Member)</strong> म्हणून मंजूर झाला आहात. Family Details add/edit करण्यासाठी कृपया सदस्यत्व फी भरून Receiver कार्यकर्त्याकडे Confirm करा.</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label class="block font-semibold text-gray-700 mb-1">फी रक्कम (Amount ₹) *</label>
+                  <input id="mem-fee-amount" type="number" min="1" value="${Number(acc.feeAmount || 500)}"
+                    class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-navy" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-gray-700 mb-1">पेमेंट पद्धत (Mode) *</label>
+                  <select id="mem-fee-mode" class="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg focus:outline-none focus:border-navy">
+                    <option value="Cash">Cash (रोख)</option>
+                    <option value="UPI">UPI (GPay / PhonePe / Paytm)</option>
+                    <option value="Bank">Bank Transfer</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block font-semibold text-gray-700 mb-1">Receiver कार्यकर्ता (ज्यांच्याकडे फी दिली) *</label>
+                  <select id="mem-fee-receiver" class="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg focus:outline-none focus:border-navy">
+                    <option value="">-- Receiver कार्यकर्ता निवडा --</option>
+                    ${receiverOptions}
+                  </select>
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block font-semibold text-gray-700 mb-1">Transaction / UTR / पावती नंबर (Optional)</label>
+                  <input id="mem-fee-ref" type="text" value="${esc(acc.feeRef || '')}" placeholder="UPI असल्यास UTR नंबर टाका"
+                    class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-navy" />
+                </div>
+              </div>
+              <button type="button" onclick="submitMemberFeePayment()"
+                class="w-full py-2.5 text-sm font-bold text-white bg-emerald-600 rounded-xl hover:bg-emerald-700 transition shadow-sm">
+                📤 फी पेमेंट Confirm साठी पाठवा
+              </button>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
     function renderMemberPortalView() {
       const profiles = Array.isArray(state.memberProfiles) ? state.memberProfiles : [];
+      if (isMemberRole()) {
+        const myMob = normMobile10(userSession.mobile);
+        const myAcc = myMob ? (state.memberAccounts || []).find(m => normMobile10(m.mobile) === myMob) : null;
+        if (myAcc && myAcc.memberType === 'new' && myAcc.feeStatus !== 'confirmed') {
+          return renderNewMemberFeeGate(myAcc);
+        }
+      }
       const myProfile = isMemberRole() ? (profiles.find(p => isOwnMemberProfile(p)) || null) : null;
       const hasRegisteredFamily = !!myProfile;
 
@@ -6253,14 +6699,45 @@
     }
 
     // ==================== NAVIGATION ====================
+    function getVisiblePages() {
+      if (isKaryakartaRole()) {
+        return [
+          { id: 1, title: 'सदस्य Approval व यादी', sub: 'Approval' },
+          { id: 3, title: 'नोंदणी व यादी', sub: 'Registrations' },
+          { id: 5, title: 'लाणी QR स्कॅनर', sub: 'Lani QR' },
+          { id: 6, title: 'सभा व ठराव (MOM)', sub: 'MOM' }
+        ];
+      }
+      if (isKhajindarRole()) {
+        return [
+          { id: 1, title: 'सदस्य Approval व यादी', sub: 'Approval' },
+          { id: 3, title: 'नोंदणी व यादी', sub: 'Registrations' },
+          { id: 4, title: 'अंदाजपत्रक व हिशेब', sub: 'Budget & Hisheb' },
+          { id: 6, title: 'ट्रस्ट ऑडिट व प्रशासन', sub: 'Trust Audit' }
+        ];
+      }
+      return PAGES;
+    }
+
     function renderNavigation() {
       const desktopNav = document.getElementById('desktop-nav');
       const mobileNav = document.querySelector('#mobile-nav > div');
+      const visiblePages = getVisiblePages();
 
-      const PAGE_ICONS = { 1: '👥', 2: '🏛️', 3: '📝', 4: '💰', 5: '📷', 6: '📊' };
-      desktopNav.innerHTML = PAGES.map(p => {
+      const PAGE_ICONS = isKaryakartaRole()
+        ? { 1: '✅', 3: '📝', 5: '📷', 6: '📜' }
+        : isKhajindarRole()
+          ? { 1: '✅', 3: '📝', 4: '💰', 6: '📊' }
+          : { 1: '👥', 2: '🏛️', 3: '📝', 4: '💰', 5: '📷', 6: '📊' };
+      const pendingMemCount = canVerifyMembers() ? getPendingMemberAccountsCount() : 0;
+
+      desktopNav.innerHTML = visiblePages.map((p, idx) => {
         const active = state.currentPage === p.id;
         const icon = PAGE_ICONS[p.id] || '•';
+        const dispNum = (isKaryakartaRole() || isKhajindarRole()) ? (idx + 1) : p.id;
+        const badge = (p.id === 1 && pendingMemCount > 0)
+          ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-amber-950 shrink-0">${pendingMemCount}</span>`
+          : `<span class="text-[10px] uppercase tracking-wider shrink-0 ${active ? 'text-amber-200' : 'text-gray-400'}">${p.sub.split(' ')[0]}</span>`;
         return `
           <button type="button" onclick="goToPage(${p.id})" title="${esc(p.title)} (${esc(p.sub)})"
             class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm transition flex items-center justify-between gap-2 ${
@@ -6272,16 +6749,19 @@
               <span class="w-6 h-6 rounded-lg text-xs flex items-center justify-center shrink-0 ${
                 active ? 'bg-white/20 text-white' : 'bg-stone-100 text-gray-700'
               }">${icon}</span>
-              <span class="truncate">${p.id}. ${p.title}</span>
+              <span class="truncate">${dispNum}. ${p.title}</span>
             </span>
-            <span class="text-[10px] uppercase tracking-wider shrink-0 ${active ? 'text-amber-200' : 'text-gray-400'}">${p.sub.split(' ')[0]}</span>
+            ${badge}
           </button>
         `;
       }).join('');
 
-      mobileNav.innerHTML = PAGES.map(p => {
+      mobileNav.innerHTML = visiblePages.map(p => {
         const active = state.currentPage === p.id;
         const icon = PAGE_ICONS[p.id] || '•';
+        const mBadge = (p.id === 1 && pendingMemCount > 0)
+          ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-amber-950">${pendingMemCount}</span>`
+          : '';
         return `
           <button type="button" onclick="goToPage(${p.id})"
             class="px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition flex items-center gap-1.5 ${
@@ -6291,21 +6771,29 @@
             }">
             <span>${icon}</span>
             <span>${p.title}</span>
+            ${mBadge}
           </button>
         `;
       }).join('');
 
-      // Bottom prev/next buttons
+      // Bottom prev/next buttons (respect visiblePages)
       const prevBtn = document.getElementById('btn-prev-page');
       const nextBtn = document.getElementById('btn-next-page');
       const ind = document.getElementById('page-indicator');
-      prevBtn.disabled = state.currentPage <= 1;
-      nextBtn.disabled = state.currentPage >= PAGES.length;
-      ind.textContent = `पान ${state.currentPage} / ${PAGES.length}`;
+      const curIdx = Math.max(0, visiblePages.findIndex(p => p.id === state.currentPage));
+      prevBtn.disabled = curIdx <= 0;
+      nextBtn.disabled = curIdx >= visiblePages.length - 1;
+      ind.textContent = `पान ${curIdx + 1} / ${visiblePages.length}`;
     }
 
     function goToPage(pageId) {
-      if (pageId < 1 || pageId > PAGES.length) return;
+      const visiblePages = getVisiblePages();
+      if (!visiblePages.some(p => p.id === pageId)) {
+        pageId = visiblePages[0] ? visiblePages[0].id : 1;
+      }
+      if (isKaryakartaRole() && pageId === 6) {
+        page6SubTab = 'mom';
+      }
       stopLaniCamera();
       state.currentPage = pageId;
       window._triggerPageAnim = true;
@@ -6315,7 +6803,12 @@
     }
 
     function navigateRelative(delta) {
-      goToPage(state.currentPage + delta);
+      const visiblePages = getVisiblePages();
+      const curIdx = visiblePages.findIndex(p => p.id === state.currentPage);
+      const nextIdx = (curIdx === -1 ? 0 : curIdx) + delta;
+      if (nextIdx >= 0 && nextIdx < visiblePages.length) {
+        goToPage(visiblePages[nextIdx].id);
+      }
     }
 
     // ==================== RENDER DISPATCHER ====================
@@ -6341,6 +6834,15 @@
       const container = document.getElementById('page-container');
 
       if (isMemberRole()) {
+        const myMob = normMobile10(userSession.mobile);
+        const myAcc = myMob ? (state.memberAccounts || []).find(m => normMobile10(m.mobile) === myMob) : null;
+        if (myAcc && myAcc.status !== 'approved') {
+          userSession = { loggedIn: false, role: 'member', name: '', mobile: '' };
+          saveUserSession();
+          applyLoginVisibility();
+          showToast('तुमचे सदस्य खाते अद्याप मंजूर (Approved) नाही. कृपया कार्यकर्त्यांशी संपर्क साधा.', true);
+          return;
+        }
         if (sidebar) sidebar.style.display = 'none';
         if (mobileNav) mobileNav.style.display = 'none';
         if (bottomNav) bottomNav.style.display = 'none';
@@ -6350,6 +6852,21 @@
         if (sidebar) sidebar.style.display = '';
         if (mobileNav) mobileNav.style.display = '';
         if (bottomNav) bottomNav.style.display = '';
+      }
+
+      if (isKaryakartaRole()) {
+        const allowedIds = [1, 3, 5, 6];
+        if (!allowedIds.includes(state.currentPage)) {
+          state.currentPage = 1;
+        }
+        if (state.currentPage === 6) {
+          page6SubTab = 'mom';
+        }
+      } else if (isKhajindarRole()) {
+        const allowedIds = [1, 3, 4, 6];
+        if (!allowedIds.includes(state.currentPage)) {
+          state.currentPage = 4;
+        }
       }
 
       renderNavigation();
@@ -6671,12 +7188,17 @@
                 </div>
               </div>
               <div class="flex flex-wrap gap-2 self-start sm:self-auto">
+                <button type="button" onclick="exportSingleModuleExcel('memberDirectory')" class="px-3.5 py-2 text-xs font-bold text-white bg-emerald-600 border border-emerald-400 rounded-md hover:bg-emerald-700 shadow-xs transition">
+                  📊 Excel डाउनलोड
+                </button>
                 <button type="button" onclick="openPrintOptionsModal('memberDirectory')" class="px-3.5 py-2 text-xs font-bold text-navy bg-amber-100 border border-gold-light rounded-md hover:bg-white shadow-xs transition">
-                  🖨️ सदस्य यादी प्रिंट (Print)
+                  🖨️ प्रिंट / सर्व Excel
                 </button>
               </div>
             </div>
           </div>
+
+          ${renderMemberVerificationPanel()}
 
           ${renderMemberDirectory()}
 
@@ -6684,10 +7206,11 @@
           <section class="rounded border border-gray-200 p-4 sm:p-5 bg-gray-50">
             <h3 class="text-sm font-bold text-gray-800 mb-3">इतर विभागांवर थेट जा (Quick Navigation)</h3>
             <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="goToPage(2)" class="px-3 py-2 text-xs font-medium bg-white border border-gray-300 rounded hover:border-navy hover:text-navy">२. कमिटी रचना</button>
-              <button type="button" onclick="goToPage(3)" class="px-3 py-2 text-xs font-medium bg-white border border-gray-300 rounded hover:border-navy hover:text-navy">३. नोंदणी व यादी (वर्गणी / देणगी / विद्यार्थी)</button>
-              ${isKhajindarOrAdmin() ? `<button type="button" onclick="goToPage(4)" class="px-3 py-2 text-xs font-semibold text-white bg-navy rounded hover:bg-navy-light">४. अंदाजपत्रक व हिशेब (खजिनदार)</button>` : ''}
-              <button type="button" onclick="goToPage(5)" class="px-3 py-2 text-xs font-medium bg-white border border-gray-300 rounded hover:border-navy hover:text-navy">५. लाणी QR स्कॅनर</button>
+              ${isAdminRole() ? `<button type="button" onclick="goToPage(2)" class="px-3 py-2 text-xs font-medium bg-white border border-gray-300 rounded hover:border-navy hover:text-navy">२. कमिटी रचना</button>` : ''}
+              <button type="button" onclick="goToPage(3)" class="px-3 py-2 text-xs font-medium bg-white border border-gray-300 rounded hover:border-navy hover:text-navy">📝 नोंदणी व यादी (वर्गणी / देणगी / विद्यार्थी)</button>
+              ${isKhajindarOrAdmin() ? `<button type="button" onclick="goToPage(4)" class="px-3 py-2 text-xs font-semibold text-white bg-navy rounded hover:bg-navy-light">💰 अंदाजपत्रक व हिशेब</button>` : ''}
+              ${!isKhajindarRole() ? `<button type="button" onclick="goToPage(5)" class="px-3 py-2 text-xs font-medium bg-white border border-gray-300 rounded hover:border-navy hover:text-navy">📷 लाणी QR स्कॅनर</button>` : ''}
+              ${isKhajindarRole() ? `<button type="button" onclick="goToPage(6)" class="px-3 py-2 text-xs font-medium bg-white border border-gray-300 rounded hover:border-navy hover:text-navy">📊 ट्रस्ट ऑडिट व प्रशासन</button>` : isKaryakartaRole() ? `<button type="button" onclick="goToPage(6)" class="px-3 py-2 text-xs font-medium bg-white border border-gray-300 rounded hover:border-navy hover:text-navy">📜 सभा व ठराव (MOM)</button>` : ''}
             </div>
           </section>
         </div>
@@ -7253,7 +7776,8 @@
       cultural: false,
       sweetDonors: false,
       seniorCitizens: false,
-      karyakartas: false
+      karyakartas: false,
+      memberAccounts: false
     };
 
     function toggleRegList(key) {
@@ -11935,10 +12459,16 @@
                   <div class="text-[11px] text-gray-600 mt-0.5 leading-relaxed">${esc(mod.desc)}</div>
                 </div>
               </label>
-              <button type="button" onclick="printSingleModule('${mod.id}')"
-                class="shrink-0 px-3 py-1.5 text-xs font-semibold text-white bg-navy rounded-lg hover:bg-navy-light shadow-xs">
-                🖨️ प्रिंट
-              </button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="exportSingleModuleExcel('${mod.id}')"
+                  class="px-2.5 py-1.5 text-xs font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 shadow-xs transition">
+                  📊 Excel
+                </button>
+                <button type="button" onclick="printSingleModule('${mod.id}')"
+                  class="px-2.5 py-1.5 text-xs font-semibold text-navy bg-white border border-navy/30 rounded-lg hover:bg-navy hover:text-white transition">
+                  🖨️ प्रिंट
+                </button>
+              </div>
             </div>
           `;
         }).join('');
@@ -11953,6 +12483,450 @@
       if (!modal) return;
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+    }
+
+    // ==================== EXCEL (.XLSX) EXPORT ENGINE ====================
+    function _getActiveKaryakartaFilterForExport() {
+      const sel = document.getElementById('print-filter-karyakarta');
+      if (isKaryakartaRole()) return String(userSession.name || '').trim();
+      const val = sel ? String(sel.value || 'ALL').trim() : 'ALL';
+      return val === 'ALL' ? '' : val;
+    }
+
+    function _csvEscapeCell(v) {
+      const str = String(v == null ? '' : v);
+      return '"' + str.replace(/"/g, '""') + '"';
+    }
+
+    function _downloadCsvFallback(rows, filenameBase) {
+      const csv = '\uFEFF' + rows.map(r => r.map(_csvEscapeCell).join(',')).join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${filenameBase}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function buildExcelSheetData(modId) {
+      const krkFilter = _getActiveKaryakartaFilterForExport().toLowerCase();
+      const matchKrk = (name) => !krkFilter || String(name || '').trim().toLowerCase() === krkFilter;
+
+      if (modId === 'memberDirectory') {
+        const list = Array.isArray(state.memberProfiles) ? state.memberProfiles : [];
+        const rows = [['क्र.', 'कुटुंब प्रमुख', 'मोबाईल', 'विभाग / एरिया', 'मूळ गाव', 'पत्ता', 'एकूण सदस्य', 'कुटुंबातील सदस्य नावे']];
+        list.forEach((p, idx) => {
+          const fm = Array.isArray(p.familyMembers) ? p.familyMembers : [];
+          const fmNames = fm.map(m => `${m.name || ''}${m.relation ? ' (' + m.relation + ')' : ''}`).filter(Boolean).join(', ');
+          rows.push([
+            idx + 1,
+            p.fullName || p.name || '',
+            p.mobile || '',
+            p.area || '',
+            p.gav || p.nativeVillage || '',
+            p.address || '',
+            1 + fm.length,
+            fmNames
+          ]);
+        });
+        return { sheetName: 'Members', rows };
+      }
+
+      if (modId === 'vargani') {
+        const list = (state.registrations.vargani || []).filter(v => matchKrk(v.receiverName));
+        const rows = [['क्र.', 'पावती क्र.', 'तारीख', 'सदस्य नाव', 'मोबाईल', 'रक्कम (₹)', 'पेमेंट पद्धत', 'स्थिती', 'स्वीकारणारा कार्यकर्ता', 'टिप']];
+        list.forEach((v, idx) => {
+          rows.push([
+            idx + 1,
+            v.receiptNo || '',
+            v.date || '',
+            v.name || '',
+            v.mobile || '',
+            Number(v.totalAmount != null ? v.totalAmount : (v.amount || 0)),
+            v.mode || '',
+            v.status || '',
+            v.receiverName || '',
+            v.note || v.remark || ''
+          ]);
+        });
+        return { sheetName: 'Vargani', rows };
+      }
+
+      if (modId === 'donations') {
+        const list = (state.registrations.donations || []).filter(d => matchKrk(d.receiverName));
+        const rows = [['क्र.', 'पावती क्र.', 'तारीख', 'देणगीदार नाव', 'मोबाईल', 'देणगी प्रकार', 'रक्कम (₹)', 'पेमेंट पद्धत', 'स्वीकारणारा कार्यकर्ता', 'टिप']];
+        list.forEach((d, idx) => {
+          rows.push([
+            idx + 1,
+            d.receiptNo || '',
+            d.date || '',
+            d.name || '',
+            d.mobile || '',
+            d.purpose || d.category || d.type || '',
+            Number(d.amount || 0),
+            d.mode || '',
+            d.receiverName || '',
+            d.note || d.remark || ''
+          ]);
+        });
+        return { sheetName: 'Donations', rows };
+      }
+
+      if (modId === 'students') {
+        const list = state.registrations.students || [];
+        const rows = [['क्र.', 'विद्यार्थी नाव', 'पालक नाव', 'परीक्षा / इयत्ता', 'निकाल / टक्केवारी', 'मोबाईल', 'गुणपत्रिका जमा', 'भेट दिली?']];
+        list.forEach((st, idx) => {
+          rows.push([
+            idx + 1,
+            st.name || '',
+            st.parent || '',
+            st.exam || '',
+            st.result || '',
+            st.mobile || '',
+            st.marksheet || '',
+            st.gift || ''
+          ]);
+        });
+        return { sheetName: 'Students', rows };
+      }
+
+      if (modId === 'cultural') {
+        const list = state.registrations.cultural || [];
+        const rows = [['क्र.', 'सहभागी नाव', 'कार्यक्रम / कला प्रकार', 'गट / वय', 'मोबाईल', 'टिप']];
+        list.forEach((c, idx) => {
+          rows.push([
+            idx + 1,
+            c.name || c.participantName || '',
+            c.item || c.program || c.category || c.type || '',
+            c.group || c.age || '',
+            c.mobile || '',
+            c.note || c.notes || c.remark || ''
+          ]);
+        });
+        return { sheetName: 'Cultural', rows };
+      }
+
+      if (modId === 'sweetDonors') {
+        const list = state.registrations.sweetDonors || [];
+        const rows = [['क्र.', 'देणगीदार नाव', 'स्वीट / वस्तू तपशील', 'प्राप्त झाले?']];
+        list.forEach((sd, idx) => {
+          rows.push([
+            idx + 1,
+            sd.name || '',
+            sd.item || '',
+            sd.checked || ''
+          ]);
+        });
+        return { sheetName: 'Sweet_Donors', rows };
+      }
+
+      if (modId === 'seniorCitizens') {
+        const list = state.registrations.seniorCitizens || [];
+        const rows = [['क्र.', 'वरिष्ठ नागरिक नाव', 'वय', 'मूळ गाव', 'मोबाईल', 'सत्कार झाला?', 'टिप']];
+        list.forEach((sc, idx) => {
+          rows.push([
+            idx + 1,
+            sc.name || '',
+            sc.age || '',
+            sc.gav || '',
+            sc.mobile || '',
+            sc.honoured || '',
+            sc.notes || ''
+          ]);
+        });
+        return { sheetName: 'Senior_Citizens', rows };
+      }
+
+      if (modId === 'laniPasses') {
+        const rows = [['क्र.', 'पावती क्र.', 'पास कोड', 'सदस्य नाव', 'मोबाईल', 'लाणी दिली?', 'वितरित वेळ']];
+        let idx = 0;
+        (state.registrations.vargani || []).forEach(v => {
+          const passes = Array.isArray(v.haldiPasses) ? v.haldiPasses : (Array.isArray(v.laniPasses) ? v.laniPasses : []);
+          if (passes.length === 0 && v.passCode) {
+            idx++;
+            rows.push([idx, v.receiptNo || '', v.passCode, v.name || '', v.mobile || '', v.laniGiven ? 'होय' : 'नाही', v.laniGivenAt || '']);
+          } else {
+            passes.forEach(p => {
+              idx++;
+              rows.push([idx, v.receiptNo || '', p.code || p.passCode || '', p.holderName || v.name || '', v.mobile || '', (p.redeemed || p.used || p.given) ? 'होय' : 'नाही', p.redeemedAt || p.givenAt || '']);
+            });
+          }
+        });
+        return { sheetName: 'Lani_Passes', rows };
+      }
+
+      if (modId === 'committees') {
+        const list = state.committees || [];
+        const rows = [['क्र.', 'कमिटी नाव', 'कार्यक्षेत्र', 'वरिष्ठ प्रमुख', 'मोबाईल', 'युवा प्रमुख', 'मोबाईल', 'स्वयंसेवक', 'टिप']];
+        list.forEach((c, idx) => {
+          rows.push([
+            idx + 1,
+            c.name || '',
+            c.scope || '',
+            c.seniorName || '',
+            c.seniorMobile || '',
+            c.youngName || '',
+            c.youngMobile || '',
+            c.volunteers || '',
+            c.notes || ''
+          ]);
+        });
+        return { sheetName: 'Committees', rows };
+      }
+
+      if (modId === 'budget') {
+        const expenses = (state.budget && Array.isArray(state.budget.expenses)) ? state.budget.expenses : [];
+        const rows = [['क्र.', 'खर्च प्रकार', 'विक्रेता / तपशील', 'अंदाजित (₹)', 'प्रत्यक्ष खर्च (₹)', 'आगाऊ (₹)', 'स्थिती']];
+        expenses.forEach((e, idx) => {
+          rows.push([
+            idx + 1,
+            e.category || '',
+            e.vendor || '',
+            Number(e.estimated || 0),
+            Number(e.actual || 0),
+            Number(e.advance || 0),
+            e.status || ''
+          ]);
+        });
+        return { sheetName: 'Budget_Expenses', rows };
+      }
+
+      if (modId === 'karyakarta_collections') {
+        const map = new Map();
+        const getEntry = (raw) => {
+          const nm = String(raw || 'अज्ञात').trim() || 'अज्ञात';
+          const key = nm.toLowerCase();
+          if (!map.has(key)) map.set(key, { name: nm, vargani: 0, donations: 0, deposited: 0 });
+          return map.get(key);
+        };
+        (state.registrations.vargani || []).forEach(v => {
+          if (v.status === 'Paid' || !v.status) getEntry(v.receiverName).vargani += Number(v.totalAmount != null ? v.totalAmount : (v.amount || 0));
+        });
+        (state.registrations.donations || []).forEach(d => {
+          getEntry(d.receiverName).donations += Number(d.amount || 0);
+        });
+        (state.karyakartaDeposits || []).forEach(dep => {
+          getEntry(dep.karyakartaName).deposited += Number(dep.amount || 0);
+        });
+        const rows = [['क्र.', 'कार्यकर्ता नाव', 'वर्गणी (₹)', 'देणगी (₹)', 'एकूण संकलन (₹)', 'खजिनदाराकडे जमा (₹)', 'बाकी रक्कम (₹)']];
+        let idx = 0;
+        Array.from(map.values()).filter(x => matchKrk(x.name)).sort((a, b) => a.name.localeCompare(b.name)).forEach(x => {
+          idx++;
+          const total = x.vargani + x.donations;
+          rows.push([idx, x.name, x.vargani, x.donations, total, x.deposited, total - x.deposited]);
+        });
+        return { sheetName: 'Karyakarta_Coll', rows };
+      }
+
+      if (modId === 'income_summary') {
+        const vTotal = (state.registrations.vargani || []).filter(v => v.status === 'Paid' || !v.status).reduce((s, v) => s + Number(v.totalAmount != null ? v.totalAmount : (v.amount || 0)), 0);
+        const dTotal = (state.registrations.donations || []).reduce((s, d) => s + Number(d.amount || 0), 0);
+        const prevBal = Number((state.budget && state.budget.previousYearBalance) || 0);
+        const otherDon = Number((state.budget && state.budget.otherDonations) || 0);
+        const totalExp = ((state.budget && state.budget.expenses) || []).reduce((s, e) => s + Number(e.actual || 0), 0);
+        const totalInc = prevBal + vTotal + dTotal + otherDon;
+        const rows = [
+          ['तपशील', 'रक्कम (₹)'],
+          ['मागील वर्षाची शिल्लक', prevBal],
+          ['एकूण वर्गणी संकलन', vTotal],
+          ['एकूण देणगी संकलन', dTotal],
+          ['इतर देणग्या', otherDon],
+          ['एकूण जमा (Total Income)', totalInc],
+          ['एकूण प्रत्यक्ष खर्च (Total Expense)', totalExp],
+          ['निव्वळ शिल्लक (Net Balance)', totalInc - totalExp]
+        ];
+        return { sheetName: 'Income_Summary', rows };
+      }
+
+      return null;
+    }
+
+    function _extractTablesFromAppHtml(htmlStr, fallbackTitle) {
+      const temp = document.createElement('div');
+      temp.innerHTML = htmlStr || '';
+      const tables = Array.from(temp.querySelectorAll('table'));
+      if (tables.length === 0) return null;
+
+      const allRows = [];
+      const merges = [];
+      let maxCols = 1;
+
+      const trustName = (state.trustDetails && state.trustDetails.trustNameEnglish) || 'Sindhudurg Mitra Mandal Trust';
+      const sammelanTitle = (typeof getActiveSammelan === 'function' && getActiveSammelan().title) || '';
+      const todayStr = new Date().toLocaleDateString('mr-IN');
+      const secHeadingEl = temp.querySelector('h2, h3');
+      const secTitle = (secHeadingEl ? secHeadingEl.textContent : fallbackTitle || '').replace(/\s+/g, ' ').trim();
+
+      allRows.push([`${trustName}${sammelanTitle ? ' — ' + sammelanTitle : ''}`]);
+      allRows.push([`${secTitle}   |   तारीख: ${todayStr}`]);
+      allRows.push([]);
+
+      tables.forEach((tbl, tIdx) => {
+        if (tIdx > 0) allRows.push([]);
+        // If there is a subheading right before this table inside its wrapper, include it
+        let subTitle = '';
+        const prevEl = tbl.previousElementSibling || (tbl.parentElement && tbl.parentElement.previousElementSibling);
+        if (prevEl && /^H[2-5]$/i.test(prevEl.tagName)) {
+          subTitle = prevEl.textContent.replace(/\s+/g, ' ').trim();
+          if (subTitle && subTitle !== secTitle) {
+            allRows.push([subTitle]);
+          }
+        }
+
+        const startRow = allRows.length;
+        const grid = [];
+        const trs = Array.from(tbl.querySelectorAll('tr'));
+        trs.forEach((tr, rOffset) => {
+          if (!grid[rOffset]) grid[rOffset] = [];
+          let cIdx = 0;
+          const cells = Array.from(tr.querySelectorAll('th, td'));
+          cells.forEach(cell => {
+            while (grid[rOffset][cIdx] !== undefined) cIdx++;
+            const rawText = (cell.innerText || cell.textContent || '').replace(/\s+/g, ' ').trim();
+            const colspan = Math.max(1, parseInt(cell.getAttribute('colspan') || '1', 10));
+            const rowspan = Math.max(1, parseInt(cell.getAttribute('rowspan') || '1', 10));
+            // Keep clean numeric value for pure INR/number cells where safe
+            let val = rawText;
+            const cleanedNum = rawText.replace(/[₹,\s]/g, '');
+            if (cleanedNum !== '' && /^-?\d+(\.\d+)?$/.test(cleanedNum) && !/^0\d{5,}$/.test(cleanedNum) && cleanedNum.length < 10) {
+              val = Number(cleanedNum);
+            }
+            grid[rOffset][cIdx] = val;
+            for (let dr = 0; dr < rowspan; dr++) {
+              if (!grid[rOffset + dr]) grid[rOffset + dr] = [];
+              for (let dc = 0; dc < colspan; dc++) {
+                if (dr === 0 && dc === 0) continue;
+                grid[rOffset + dr][cIdx + dc] = '';
+              }
+            }
+            if (colspan > 1 || rowspan > 1) {
+              merges.push({
+                s: { r: startRow + rOffset, c: cIdx },
+                e: { r: startRow + rOffset + rowspan - 1, c: cIdx + colspan - 1 }
+              });
+            }
+            cIdx += colspan;
+            if (cIdx > maxCols) maxCols = cIdx;
+          });
+        });
+        grid.forEach(row => allRows.push(row));
+      });
+
+      // Merge top banner title rows across full table width
+      if (maxCols > 1) {
+        merges.unshift({ s: { r: 1, c: 0 }, e: { r: 1, c: maxCols - 1 } });
+        merges.unshift({ s: { r: 0, c: 0 }, e: { r: 0, c: maxCols - 1 } });
+      }
+      return { rows: allRows, merges, maxCols };
+    }
+
+    function _getSheetNameForMod(modId) {
+      const names = {
+        memberDirectory: 'Member_Directory',
+        vargani: 'Vargani',
+        donations: 'Donations',
+        students: 'Students',
+        cultural: 'Cultural',
+        sweetDonors: 'Sweet_Donors',
+        seniorCitizens: 'Senior_Citizens',
+        laniPasses: 'Lani_Passes',
+        committees: 'Committees',
+        budget: 'Budget_Hisheb',
+        karyakarta_collections: 'Karyakarta_Coll',
+        income_summary: 'Income_Summary',
+        mom: 'MOM'
+      };
+      return names[modId] || modId;
+    }
+
+    function _exportModulesToExcel(modIds, filenameBase) {
+      const krkFilter = document.getElementById('print-filter-karyakarta')?.value || 'ALL';
+      const statusFilter = document.getElementById('print-filter-status')?.value || 'ALL';
+      const modeFilter = document.getElementById('print-filter-mode')?.value || 'ALL';
+      const opts = {
+        krkFilter: isKaryakartaRole() ? (userSession.name || 'ALL') : krkFilter,
+        statusFilter,
+        modeFilter
+      };
+
+      const sheets = [];
+      modIds.forEach(id => {
+        const modMeta = (typeof PRINT_MODULE_CATALOG !== 'undefined' ? PRINT_MODULE_CATALOG : []).find(m => m.id === id);
+        let built = null;
+        if (typeof buildPrintSectionHTML === 'function') {
+          try {
+            const htmlStr = buildPrintSectionHTML(id, opts);
+            built = _extractTablesFromAppHtml(htmlStr, modMeta ? modMeta.title : id);
+          } catch (e) {}
+        }
+        if (built && built.rows && built.rows.length > 0) {
+          sheets.push({ sheetName: _getSheetNameForMod(id), rows: built.rows, merges: built.merges || [] });
+        } else {
+          const fallback = buildExcelSheetData(id);
+          if (fallback) sheets.push({ sheetName: fallback.sheetName, rows: fallback.rows, merges: [] });
+        }
+      });
+
+      if (sheets.length === 0) {
+        showToast('Excel साठी किमान एक विभाग निवडा.', true);
+        return;
+      }
+      const dateTag = new Date().toISOString().slice(0, 10);
+      const fname = `${filenameBase}_${dateTag}`;
+
+      if (typeof XLSX !== 'undefined' && XLSX.utils && XLSX.writeFile) {
+        const wb = XLSX.utils.book_new();
+        sheets.forEach(sh => {
+          const ws = XLSX.utils.aoa_to_sheet(sh.rows);
+          if (sh.merges && sh.merges.length > 0) {
+            ws['!merges'] = sh.merges;
+          }
+          // Auto-size columns reasonably (skip merged banner rows 0-1 so width matches real data columns)
+          const colWidths = [];
+          sh.rows.forEach((r, rIdx) => {
+            if (rIdx <= 1) return;
+            r.forEach((cell, cIdx) => {
+              const len = String(cell == null ? '' : cell).length;
+              colWidths[cIdx] = Math.min(48, Math.max(colWidths[cIdx] || 10, len + 4));
+            });
+          });
+          ws['!cols'] = colWidths.map(w => ({ wch: w }));
+          const safeName = sh.sheetName.slice(0, 31).replace(/[\\/?*[\]:]/g, '_');
+          XLSX.utils.book_append_sheet(wb, ws, safeName);
+        });
+        XLSX.writeFile(wb, `${fname}.xlsx`);
+        showToast(`✔ App table format मध्ये Excel फाईल (${fname}.xlsx) डाउनलोड झाली!`);
+      } else {
+        const combinedRows = [];
+        sheets.forEach((sh, i) => {
+          if (i > 0) combinedRows.push([]);
+          sh.rows.forEach(r => combinedRows.push(r));
+        });
+        _downloadCsvFallback(combinedRows, fname);
+        showToast(`✔ CSV फाईल (${fname}.csv) डाउनलोड झाली (Excel मध्ये उघडू शकता)!`);
+      }
+    }
+
+    function exportSingleModuleExcel(modId) {
+      const allowed = getAllowedPrintModules();
+      if (!allowed.some(m => m.id === modId)) {
+        showToast('तुम्हाला हा विभाग डाउनलोड करण्याची परवानगी नाही.', true);
+        return;
+      }
+      _exportModulesToExcel([modId], `Sindhudurg_${modId}`);
+    }
+
+    function exportSelectedModulesExcel() {
+      const chks = Array.from(document.querySelectorAll('input[name="print-mod-chk"]:checked'));
+      const ids = chks.map(c => c.value).filter(Boolean);
+      if (ids.length === 0) {
+        showToast('कृपया किमान एक विभाग निवडा.', true);
+        return;
+      }
+      _exportModulesToExcel(ids, ids.length === 1 ? `Sindhudurg_${ids[0]}` : 'Sindhudurg_Trust_Report');
     }
 
     function selectPrintPreset(preset) {
@@ -15736,6 +16710,11 @@
     renderPage6SammelansAndAudit = function() {
       ensureMultiSammelanState(state);
       ensureTrustProState(state);
+
+      if (isKaryakartaRole()) {
+        page6SubTab = 'mom';
+        return `<div>${renderPage6MOMTab()}</div>`;
+      }
 
       const tabs = [
         { id: 'sammelans', label: '📅 संमेलने व ऑडिट' },

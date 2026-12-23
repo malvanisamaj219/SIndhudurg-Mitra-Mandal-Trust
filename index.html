@@ -2181,6 +2181,7 @@
         karyakartas: mergeById(remoteData.karyakartas, state.karyakartas, deletedSet),
         memberAccounts: mergeById(remoteData.memberAccounts, state.memberAccounts, deletedSet),
         memberProfiles: mergeById(remoteData.memberProfiles, state.memberProfiles, deletedSet),
+        memberSuggestions: mergeById(remoteData.memberSuggestions, state.memberSuggestions, deletedSet),
         committeeContacts: mergeById(remoteData.committeeContacts, state.committeeContacts, deletedSet),
         honouredSeniorKeys: { ...(remoteData.honouredSeniorKeys || {}), ...(state.honouredSeniorKeys || {}) },
         karyakartaDeposits: mergeById(remoteData.karyakartaDeposits, state.karyakartaDeposits, deletedSet),
@@ -2254,6 +2255,7 @@
         karyakartas: state.karyakartas,
         memberAccounts: state.memberAccounts,
         memberProfiles: state.memberProfiles,
+        memberSuggestions: state.memberSuggestions || [],
         karyakartaDeposits: state.karyakartaDeposits,
         escalations: state.escalations,
         budget: state.budget,
@@ -4242,6 +4244,11 @@
         newMemberFormOpen = false;
         regMemberEditMode = false;
         regMemberEditDraft = null;
+      } else if (mode === 'suggestions') {
+        memberModeTab = 'suggestions';
+        newMemberFormOpen = false;
+        regMemberEditMode = false;
+        regMemberEditDraft = null;
       } else if (mode === 'sammelan') {
         memberModeTab = 'sammelan';
         newMemberFormOpen = false;
@@ -6135,6 +6142,234 @@
       `;
     }
 
+
+    // ==================== MEMBER SUGGESTIONS (सूचना व अभिप्राय) ====================
+    function getMemberSuggestionsList() {
+      if (!Array.isArray(state.memberSuggestions)) state.memberSuggestions = [];
+      return state.memberSuggestions;
+    }
+
+    function submitMemberSuggestion(event) {
+      if (event) event.preventDefault();
+      const catEl = document.getElementById('sug-category');
+      const subjEl = document.getElementById('sug-subject');
+      const msgEl = document.getElementById('sug-message');
+      const anonEl = document.getElementById('sug-anonymous');
+      const category = (catEl ? catEl.value : '').trim() || 'इतर सूचना (Other)';
+      const subject = (subjEl ? subjEl.value : '').trim();
+      const message = (msgEl ? msgEl.value : '').trim();
+      const isAnon = !!(anonEl && anonEl.checked);
+
+      if (!message) {
+        showToast('कृपया तुमची सूचना किंवा अभिप्राय लिहा (Please enter your suggestion).', true);
+        if (msgEl) msgEl.focus();
+        return;
+      }
+
+      const myMob = normMobile10(userSession.mobile || '');
+      const profiles = Array.isArray(state.memberProfiles) ? state.memberProfiles : [];
+      const myProfile = isMemberRole() ? profiles.find(p => isOwnMemberProfile(p)) : null;
+      const memberName = isAnon
+        ? 'गोपनीय सदस्य (Anonymous)'
+        : ((myProfile && (myProfile.fullName || myProfile.name)) || userSession.name || 'सदस्य');
+
+      const entry = {
+        id: 'SUG_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6).toUpperCase(),
+        category,
+        subject: subject || category,
+        message,
+        isAnonymous: isAnon,
+        memberName,
+        memberMobile: myMob,
+        createdByRole: (userSession && userSession.role) || 'member',
+        status: 'pending',
+        adminReply: '',
+        createdAt: new Date().toISOString()
+      };
+
+      const list = getMemberSuggestionsList();
+      list.unshift(entry);
+      saveState();
+      showToast('✔ तुमची सूचना यशस्वीरित्या पाठवली गेली! (Suggestion submitted)');
+      renderAll();
+    }
+
+    function deleteMemberSuggestion(id) {
+      const list = getMemberSuggestionsList();
+      const item = list.find(s => s.id === id);
+      if (!item) return;
+      const myMob = normMobile10(userSession.mobile || '');
+      const canDelete = isAdminRole() || isKhajindarOrAdmin() || (myMob && normMobile10(item.memberMobile) === myMob && item.status === 'pending');
+      if (!canDelete) {
+        showToast('तुम्ही फक्त प्रलंबित असलेल्या स्वतःच्या सूचना काढू शकता.', true);
+        return;
+      }
+      if (!confirm('ही सूचना काढून टाकायची आहे का? (Delete this suggestion?)')) return;
+      if (!Array.isArray(state.deletedIds)) state.deletedIds = [];
+      state.deletedIds.push(id);
+      state.memberSuggestions = list.filter(s => s.id !== id);
+      saveState();
+      showToast('सूचना काढून टाकली.');
+      renderAll();
+    }
+
+    function updateSuggestionStatus(id, newStatus) {
+      if (!(isAdminRole() || isKaryakartaRole() || isKhajindarRole())) {
+        showToast('फक्त अ‍ॅडमिन / कार्यकर्ता स्थिती बदलू शकतात.', true);
+        return;
+      }
+      const list = getMemberSuggestionsList();
+      const item = list.find(s => s.id === id);
+      if (!item) return;
+      item.status = newStatus;
+      item.updatedAt = new Date().toISOString();
+      saveState();
+      showToast('स्थिती अपडेट केली.');
+      renderAll();
+    }
+
+    function saveSuggestionReply(id) {
+      if (!(isAdminRole() || isKaryakartaRole() || isKhajindarRole())) {
+        showToast('फक्त अ‍ॅडमिन / कार्यकर्ता उत्तर देऊ शकतात.', true);
+        return;
+      }
+      const inp = document.getElementById('sug-reply-' + id);
+      const reply = (inp ? inp.value : '').trim();
+      const list = getMemberSuggestionsList();
+      const item = list.find(s => s.id === id);
+      if (!item) return;
+      item.adminReply = reply;
+      if (reply && item.status === 'pending') item.status = 'reviewed';
+      item.repliedBy = (userSession && userSession.name) || 'Admin';
+      item.updatedAt = new Date().toISOString();
+      saveState();
+      showToast('✔ उत्तर जतन केले!');
+      renderAll();
+    }
+
+    function renderMemberSuggestionsView() {
+      const list = getMemberSuggestionsList();
+      const myMob = normMobile10(userSession.mobile || '');
+      const isManager = isAdminRole() || isKaryakartaRole() || isKhajindarRole();
+      const visibleList = isManager
+        ? list
+        : list.filter(s => myMob && normMobile10(s.memberMobile) === myMob);
+
+      const statusBadge = (st) => {
+        if (st === 'resolved') return '<span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">✔ पूर्ण (Resolved)</span>';
+        if (st === 'reviewed') return '<span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-blue-100 text-blue-800 border border-blue-200">👁 विचाराधीन (Reviewed)</span>';
+        return '<span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-100 text-amber-800 border border-amber-200">⏳ प्रलंबित (Pending)</span>';
+      };
+
+      const cardsHtml = visibleList.length === 0
+        ? `<div class="p-6 text-center rounded-xl border border-dashed border-gray-300 bg-gray-50 text-xs sm:text-sm text-gray-600">
+            ${isManager ? 'अद्याप कोणतीही सूचना प्राप्त झालेली नाही. (No suggestions yet.)' : 'तुम्ही अद्याप कोणतीही सूचना पाठवलेली नाही. वरील फॉर्म भरून तुमची सूचना किंवा अभिप्राय पाठवा!'}
+          </div>`
+        : visibleList.map(s => {
+            const dt = s.createdAt ? new Date(s.createdAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+            const canDelete = isAdminRole() || (myMob && normMobile10(s.memberMobile) === myMob && s.status === 'pending');
+            return `
+              <div class="p-4 rounded-xl border border-gray-200 bg-white shadow-sm space-y-2">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="px-2 py-0.5 text-[10px] font-semibold rounded-md bg-navy/10 text-navy">${esc(s.category || 'इतर')}</span>
+                      ${statusBadge(s.status)}
+                    </div>
+                    <h4 class="text-sm sm:text-base font-bold text-navy mt-1.5">${esc(s.subject || s.category || 'सूचना')}</h4>
+                    <div class="text-[11px] text-gray-500 mt-0.5">
+                      प्रेषक: <strong class="text-gray-700">${esc(s.memberName || 'सदस्य')}</strong>
+                      ${(isManager && !s.isAnonymous && s.memberMobile) ? ` • ${esc(s.memberMobile)}` : ''}
+                      ${dt ? ` • ${esc(dt)}` : ''}
+                    </div>
+                  </div>
+                  ${canDelete ? `<button type="button" onclick="deleteMemberSuggestion('${esc(s.id)}')" class="px-2.5 py-1 text-[11px] font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg">🗑️ काढा</button>` : ''}
+                </div>
+
+                <p class="text-xs sm:text-sm text-gray-800 whitespace-pre-wrap leading-relaxed bg-[#FAF7F3] border border-[#EAE4DC] rounded-lg p-3">${esc(s.message || '')}</p>
+
+                ${s.adminReply ? `
+                  <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs sm:text-sm">
+                    <div class="font-bold text-emerald-900 mb-0.5">💬 कार्यकारिणीचे उत्तर (${esc(s.repliedBy || 'Admin')}):</div>
+                    <div class="text-emerald-900 whitespace-pre-wrap">${esc(s.adminReply)}</div>
+                  </div>
+                ` : ''}
+
+                ${isManager ? `
+                  <div class="pt-2 border-t border-gray-100 flex flex-col sm:flex-row gap-2 sm:items-center">
+                    <select onchange="updateSuggestionStatus('${esc(s.id)}', this.value)" class="px-2.5 py-1.5 text-xs bg-white border border-gray-300 rounded-lg font-semibold text-navy">
+                      <option value="pending" ${s.status === 'pending' ? 'selected' : ''}>⏳ प्रलंबित (Pending)</option>
+                      <option value="reviewed" ${s.status === 'reviewed' ? 'selected' : ''}>👁 विचाराधीन (Reviewed)</option>
+                      <option value="resolved" ${s.status === 'resolved' ? 'selected' : ''}>✔ पूर्ण (Resolved)</option>
+                    </select>
+                    <input id="sug-reply-${esc(s.id)}" type="text" value="${esc(s.adminReply || '')}" placeholder="सदस्यासाठी उत्तर लिहा (Reply to member)..." class="flex-1 px-2.5 py-1.5 text-xs bg-white border border-gray-300 rounded-lg" />
+                    <button type="button" onclick="saveSuggestionReply('${esc(s.id)}')" class="px-3 py-1.5 text-xs font-bold text-white bg-navy hover:bg-navy/90 rounded-lg whitespace-nowrap">उत्तर जतन करा</button>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('');
+
+      return `
+        <div class="space-y-5">
+          <div class="p-4 sm:p-5 rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50/80 to-white shadow-sm">
+            <div class="flex items-start justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-navy">💡 सूचना व अभिप्राय (Suggestions &amp; Feedback)</h3>
+                <p class="text-xs text-gray-600 mt-0.5">संमेलन नियोजन, कार्यक्रम किंवा मंडळाच्या सुविधांबाबत तुमच्या मौल्यवान सूचना येथे नोंदवा.</p>
+              </div>
+            </div>
+
+            <form onsubmit="submitMemberSuggestion(event)" class="space-y-3.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-navy mb-1">विषय / विभाग (Category) *</label>
+                  <select id="sug-category" class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-400">
+                    <option value="संमेलन नियोजन (Event Planning)">संमेलन नियोजन (Event Planning)</option>
+                    <option value="सांस्कृतिक कार्यक्रम (Cultural Program)">सांस्कृतिक कार्यक्रम (Cultural Program)</option>
+                    <option value="अन्न व प्रसाद व्यवस्था (Food & Prasad)">अन्न व प्रसाद व्यवस्था (Food &amp; Prasad)</option>
+                    <option value="सदस्य सुविधा (Member Services)">सदस्य सुविधा (Member Services)</option>
+                    <option value="आर्थिक व वर्गणी (Finance & Vargani)">आर्थिक व वर्गणी (Finance &amp; Vargani)</option>
+                    <option value="इतर सूचना (Other)">इतर सूचना (Other)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-navy mb-1">शीर्षक (Subject)</label>
+                  <input id="sug-subject" type="text" placeholder="उदा. कार्यक्रमाच्या वेळेबाबत सूचना" class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-400" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-navy mb-1">तुमची सूचना / अभिप्राय (Your Suggestion) *</label>
+                <textarea id="sug-message" rows="4" required placeholder="तुमची सूचना किंवा सुधारणेबाबतचे विचार येथे सविस्तर लिहा..." class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <label class="inline-flex items-center gap-2 text-xs font-medium text-gray-700 cursor-pointer select-none">
+                  <input id="sug-anonymous" type="checkbox" class="rounded border-gray-300 text-amber-600 focus:ring-amber-400" />
+                  माझे नाव गोपनीय ठेवा (Submit anonymously)
+                </label>
+                <button type="submit" class="px-5 py-2.5 text-xs sm:text-sm font-bold text-white bg-amber-600 hover:bg-amber-700 rounded-xl shadow-sm transition">
+                  📨 सूचना पाठवा (Submit Suggestion)
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm sm:text-base font-bold text-navy">
+                ${isManager ? `📋 सर्व सदस्यांच्या सूचना (${visibleList.length})` : `📋 तुमच्या पाठवलेल्या सूचना (${visibleList.length})`}
+              </h3>
+            </div>
+            <div class="space-y-3">
+              ${cardsHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function renderMemberPortalView() {
       const profiles = Array.isArray(state.memberProfiles) ? state.memberProfiles : [];
       if (isMemberRole()) {
@@ -6153,6 +6388,7 @@
       const isCulturalTab = memberModeTab === 'cultural';
       const isStudentTab = memberModeTab === 'student';
       const isSammelanTab = memberModeTab === 'sammelan';
+      const isSuggestionsTab = memberModeTab === 'suggestions';
       const totalRegCount = profiles.length;
 
       const firstCardHtml = isMemberRole() && hasRegisteredFamily
@@ -6199,6 +6435,8 @@
         activeSectionHtml = renderMemberStudentView();
       } else if (isSammelanTab) {
         activeSectionHtml = renderMemberSammelanInfoAndPassView();
+      } else if (isSuggestionsTab) {
+        activeSectionHtml = renderMemberSuggestionsView();
       }
 
       return `
@@ -6272,6 +6510,19 @@
                 <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs ${isStudentTab ? 'bg-white/20 text-white' : 'bg-white text-navy'}">→</span>
               </div>
               <div class="text-xs ${isStudentTab ? 'text-white/90' : 'text-gray-600'} mt-1.5">विद्यार्थ्याची माहिती भरा व मार्कशीटचा फोटो अपलोड करा</div>
+            </button>
+
+            <button type="button" onclick="setMemberModeTab('suggestions')" title="सूचना व अभिप्राय नोंदवा (Suggestions)"
+              class="ufx-card p-4 sm:p-5 text-left rounded-2xl border-2 transition ${
+                isSuggestionsTab
+                  ? 'bg-amber-600 text-white border-amber-600 shadow-md'
+                  : 'border-[#EAE4DC] bg-[#FAF7F3] hover:bg-white'
+              }">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm sm:text-base font-bold ${isSuggestionsTab ? 'text-white' : 'text-navy'}">💡 सूचना व अभिप्राय (Suggestions)</span>
+                <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs ${isSuggestionsTab ? 'bg-white/20 text-white' : 'bg-white text-navy'}">→</span>
+              </div>
+              <div class="text-xs ${isSuggestionsTab ? 'text-white/90' : 'text-gray-600'} mt-1.5">संमेलन किंवा मंडळाच्या सुधारणेबाबत तुमच्या सूचना पाठवा व उत्तर पहा</div>
             </button>
           </div>
 
@@ -6928,6 +7179,7 @@
         memberAccounts: [],
 
         memberProfiles: [],
+        memberSuggestions: [],
 
         karyakartaDeposits: [],
 

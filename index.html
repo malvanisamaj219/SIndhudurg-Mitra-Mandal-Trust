@@ -6370,6 +6370,112 @@
       `;
     }
 
+    let suggestionStatusFilter = 'all';
+    function setSuggestionStatusFilter(f) {
+      suggestionStatusFilter = f || 'all';
+      renderAll();
+    }
+
+    function renderPage8Suggestions() {
+      const list = getMemberSuggestionsList();
+      const total = list.length;
+      const pending = list.filter(s => (s.status || 'pending') === 'pending').length;
+      const reviewed = list.filter(s => s.status === 'reviewed').length;
+      const resolved = list.filter(s => s.status === 'resolved').length;
+      const filtered = suggestionStatusFilter === 'all'
+        ? list
+        : list.filter(s => (s.status || 'pending') === suggestionStatusFilter);
+
+      const statusBadge = (st) => {
+        if (st === 'resolved') return '<span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">✔ पूर्ण (Resolved)</span>';
+        if (st === 'reviewed') return '<span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-blue-100 text-blue-800 border border-blue-200">👁 विचाराधीन (Reviewed)</span>';
+        return '<span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-100 text-amber-800 border border-amber-200">⏳ प्रलंबित (Pending)</span>';
+      };
+
+      const cardsHtml = filtered.length === 0
+        ? `<div class="p-8 text-center rounded-xl border border-dashed border-gray-300 bg-gray-50 text-xs sm:text-sm text-gray-600">या फिल्टरमध्ये सध्या कोणतीही सूचना उपलब्ध नाही.</div>`
+        : filtered.map(s => {
+            const dt = s.createdAt ? new Date(s.createdAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+            return `
+              <div class="p-4 rounded-xl border border-gray-200 bg-white shadow-sm space-y-2.5">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="px-2 py-0.5 text-[10px] font-semibold rounded-md bg-navy/10 text-navy">${esc(s.category || 'इतर')}</span>
+                      ${statusBadge(s.status)}
+                    </div>
+                    <h4 class="text-sm sm:text-base font-bold text-navy mt-1.5">${esc(s.subject || s.category || 'सूचना')}</h4>
+                    <div class="text-[11px] text-gray-500 mt-0.5">
+                      प्रेषक: <strong class="text-gray-800">${esc(s.memberName || 'सदस्य')}</strong>
+                      ${(!s.isAnonymous && s.memberMobile) ? ` • 📞 ${esc(s.memberMobile)}` : ''}
+                      ${dt ? ` • ${esc(dt)}` : ''}
+                    </div>
+                  </div>
+                  ${(isAdminRole() || isKhajindarRole()) ? `<button type="button" onclick="deleteMemberSuggestion('${esc(s.id)}')" class="px-2.5 py-1 text-[11px] font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg">🗑️ काढा</button>` : ''}
+                </div>
+
+                <p class="text-xs sm:text-sm text-gray-800 whitespace-pre-wrap leading-relaxed bg-[#FAF7F3] border border-[#EAE4DC] rounded-lg p-3">${esc(s.message || '')}</p>
+
+                ${s.adminReply ? `
+                  <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs sm:text-sm">
+                    <div class="font-bold text-emerald-900 mb-0.5">💬 कार्यकारिणीचे उत्तर (${esc(s.repliedBy || 'Admin')}):</div>
+                    <div class="text-emerald-900 whitespace-pre-wrap">${esc(s.adminReply)}</div>
+                  </div>
+                ` : ''}
+
+                <div class="pt-2 border-t border-gray-100 flex flex-col sm:flex-row gap-2 sm:items-center">
+                  <select onchange="updateSuggestionStatus('${esc(s.id)}', this.value)" class="px-2.5 py-1.5 text-xs bg-white border border-gray-300 rounded-lg font-semibold text-navy">
+                    <option value="pending" ${(s.status || 'pending') === 'pending' ? 'selected' : ''}>⏳ प्रलंबित (Pending)</option>
+                    <option value="reviewed" ${s.status === 'reviewed' ? 'selected' : ''}>👁 विचाराधीन (Reviewed)</option>
+                    <option value="resolved" ${s.status === 'resolved' ? 'selected' : ''}>✔ पूर्ण (Resolved)</option>
+                  </select>
+                  <input id="sug-reply-${esc(s.id)}" type="text" value="${esc(s.adminReply || '')}" placeholder="सदस्यासाठी उत्तर लिहा (Reply to member)..." class="flex-1 px-2.5 py-1.5 text-xs bg-white border border-gray-300 rounded-lg" />
+                  <button type="button" onclick="saveSuggestionReply('${esc(s.id)}')" class="px-3 py-1.5 text-xs font-bold text-white bg-navy hover:bg-navy/90 rounded-lg whitespace-nowrap">उत्तर जतन करा</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      return `
+        <div class="max-w-5xl mx-auto space-y-5">
+          <div class="p-4 sm:p-5 rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50/80 to-white shadow-sm">
+            <h2 class="text-lg sm:text-xl font-bold text-navy">💡 सदस्यांच्या सूचना व अभिप्राय (Member Suggestions)</h2>
+            <p class="text-xs sm:text-sm text-gray-600 mt-1">सदस्य पोर्टलवरून पाठवलेल्या सर्व सूचना येथे दिसतात. येथून स्थिती अपडेट करून उत्तर पाठवता येते.</p>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+              <div class="p-3 rounded-xl bg-white border border-gray-200">
+                <div class="text-[11px] font-semibold text-gray-500">एकूण सूचना</div>
+                <div class="text-xl font-bold text-navy">${total}</div>
+              </div>
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                <div class="text-[11px] font-semibold text-amber-800">⏳ प्रलंबित</div>
+                <div class="text-xl font-bold text-amber-900">${pending}</div>
+              </div>
+              <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
+                <div class="text-[11px] font-semibold text-blue-800">👁 विचाराधीन</div>
+                <div class="text-xl font-bold text-blue-900">${reviewed}</div>
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                <div class="text-[11px] font-semibold text-emerald-800">✔ पूर्ण</div>
+                <div class="text-xl font-bold text-emerald-900">${resolved}</div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 mt-4">
+              <button type="button" onclick="setSuggestionStatusFilter('all')" class="px-3 py-1.5 text-xs font-bold rounded-full border ${suggestionStatusFilter === 'all' ? 'bg-navy text-white border-navy' : 'bg-white text-gray-700 border-gray-300'}">सर्व (${total})</button>
+              <button type="button" onclick="setSuggestionStatusFilter('pending')" class="px-3 py-1.5 text-xs font-bold rounded-full border ${suggestionStatusFilter === 'pending' ? 'bg-amber-600 text-white border-amber-600' : 'bg-white text-amber-800 border-amber-300'}">प्रलंबित (${pending})</button>
+              <button type="button" onclick="setSuggestionStatusFilter('reviewed')" class="px-3 py-1.5 text-xs font-bold rounded-full border ${suggestionStatusFilter === 'reviewed' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-blue-800 border-blue-300'}">विचाराधीन (${reviewed})</button>
+              <button type="button" onclick="setSuggestionStatusFilter('resolved')" class="px-3 py-1.5 text-xs font-bold rounded-full border ${suggestionStatusFilter === 'resolved' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-emerald-800 border-emerald-300'}">पूर्ण (${resolved})</button>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            ${cardsHtml}
+          </div>
+        </div>
+      `;
+    }
+
     function renderMemberPortalView() {
       const profiles = Array.isArray(state.memberProfiles) ? state.memberProfiles : [];
       if (isMemberRole()) {
@@ -7001,7 +7107,8 @@
       { id: 3, title: 'नोंदणी व यादी', sub: 'Registrations' },
       { id: 4, title: 'अंदाजपत्रक व हिशेब', sub: 'Budget & Hisheb' },
       { id: 5, title: 'लाणी QR स्कॅनर', sub: 'Lani QR Module' },
-      { id: 6, title: 'ट्रस्ट ऑडिट व प्रशासन', sub: 'Trust Pro & Audit' }
+      { id: 6, title: 'ट्रस्ट ऑडिट व प्रशासन', sub: 'Trust Pro & Audit' },
+      { id: 8, title: 'सूचना व अभिप्राय', sub: 'Suggestions' }
     ];
 
     const PHASES = [
@@ -7231,8 +7338,7 @@
           const parsed = JSON.parse(saved);
           const def = getDefaultState();
           let safePage = Number(parsed.currentPage) || 1;
-          if (safePage === 7) safePage = 5;
-          else if (safePage < 1 || safePage > 6) safePage = 1;
+          if (safePage < 1 || safePage > 8) safePage = 1;
           return {
             ...def,
             ...parsed,
@@ -7480,14 +7586,16 @@
           { id: 7, title: 'सदस्य Approval व फी', sub: 'Approval' },
           { id: 3, title: 'नोंदणी व यादी', sub: 'Registrations' },
           { id: 5, title: 'लाणी QR स्कॅनर', sub: 'Lani QR' },
-          { id: 6, title: 'सभा व ठराव (MOM)', sub: 'MOM' }
+          { id: 6, title: 'सभा व ठराव (MOM)', sub: 'MOM' },
+          { id: 8, title: 'सूचना व अभिप्राय', sub: 'Suggestions' }
         ];
       }
       if (isKhajindarRole()) {
         return [
           { id: 3, title: 'नोंदणी व यादी', sub: 'Collections' },
           { id: 4, title: 'अंदाजपत्रक व हिशेब', sub: 'Budget & Hisheb' },
-          { id: 6, title: 'ट्रस्ट ऑडिट व प्रशासन', sub: 'Trust Audit' }
+          { id: 6, title: 'ट्रस्ट ऑडिट व प्रशासन', sub: 'Trust Audit' },
+          { id: 8, title: 'सूचना व अभिप्राय', sub: 'Suggestions' }
         ];
       }
       return PAGES;
@@ -7499,11 +7607,12 @@
       const visiblePages = getVisiblePages();
 
       const PAGE_ICONS = isKaryakartaRole()
-        ? { 1: '👥', 7: '✅', 3: '📝', 5: '📷', 6: '📜' }
+        ? { 1: '👥', 7: '✅', 3: '📝', 5: '📷', 6: '📜', 8: '💡' }
         : isKhajindarRole()
-          ? { 1: '👥', 7: '✅', 3: '📝', 4: '💰', 6: '📊' }
-          : { 1: '👥', 7: '✅', 2: '🏛️', 3: '📝', 4: '💰', 5: '📷', 6: '📊' };
+          ? { 1: '👥', 7: '✅', 3: '📝', 4: '💰', 6: '📊', 8: '💡' }
+          : { 1: '👥', 7: '✅', 2: '🏛️', 3: '📝', 4: '💰', 5: '📷', 6: '📊', 8: '💡' };
       const pendingMemCount = canVerifyMembers() ? getPendingMemberAccountsCount() : 0;
+      const pendingSugCount = (state.memberSuggestions || []).filter(s => (s.status || 'pending') === 'pending').length;
 
       desktopNav.innerHTML = visiblePages.map((p, idx) => {
         const active = state.currentPage === p.id;
@@ -7511,7 +7620,9 @@
         const dispNum = (isKaryakartaRole() || isKhajindarRole()) ? (idx + 1) : p.id;
         const badge = (p.id === 7 && pendingMemCount > 0)
           ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-amber-950 shrink-0">${pendingMemCount}</span>`
-          : `<span class="text-[10px] uppercase tracking-wider shrink-0 ${active ? 'text-amber-200' : 'text-gray-400'}">${p.sub.split(' ')[0]}</span>`;
+          : (p.id === 8 && pendingSugCount > 0)
+            ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-amber-950 shrink-0">${pendingSugCount}</span>`
+            : `<span class="text-[10px] uppercase tracking-wider shrink-0 ${active ? 'text-amber-200' : 'text-gray-400'}">${p.sub.split(' ')[0]}</span>`;
         return `
           <button type="button" onclick="goToPage(${p.id})" title="${esc(p.title)} (${esc(p.sub)})"
             class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm transition flex items-center justify-between gap-2 ${
@@ -7535,7 +7646,9 @@
         const icon = PAGE_ICONS[p.id] || '•';
         const mBadge = (p.id === 7 && pendingMemCount > 0)
           ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-amber-950">${pendingMemCount}</span>`
-          : '';
+          : (p.id === 8 && pendingSugCount > 0)
+            ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-amber-950">${pendingSugCount}</span>`
+            : '';
         return `
           <button type="button" onclick="goToPage(${p.id})"
             class="px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition flex items-center gap-1.5 ${
@@ -7629,7 +7742,7 @@
       }
 
       if (isKaryakartaRole()) {
-        const allowedIds = [1, 7, 3, 5, 6];
+        const allowedIds = [1, 7, 3, 5, 6, 8];
         if (!allowedIds.includes(state.currentPage)) {
           state.currentPage = 1;
         }
@@ -7637,7 +7750,7 @@
           page6SubTab = 'mom';
         }
       } else if (isKhajindarRole()) {
-        const allowedIds = [3, 4, 6];
+        const allowedIds = [3, 4, 6, 8];
         if (!allowedIds.includes(state.currentPage)) {
           state.currentPage = 4;
         }
@@ -7654,6 +7767,7 @@
         case 5: container.innerHTML = renderPage7LaniScannerModule(); break;
         case 6: container.innerHTML = renderPage6SammelansAndAudit(); break;
         case 7: container.innerHTML = renderPage7MemberApproval(); break;
+        case 8: container.innerHTML = renderPage8Suggestions(); break;
         default: container.innerHTML = renderPage1MemberDirectory(); break;
       }
       if (window._triggerPageAnim) {

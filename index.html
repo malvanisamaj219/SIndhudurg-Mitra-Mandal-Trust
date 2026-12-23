@@ -729,7 +729,7 @@
                   <label class="block text-xs font-semibold text-gray-700 mb-1.5">तुमचा विभाग / एरिया (Select Area) *</label>
                   <select id="login-signup-area"
                     class="w-full px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-navy">
-                    <option value="">-- विभाग / एरिया निवडा --</option>
+                    <option value="">-- विभाग / एरिया निवडा (Select Area) --</option>
                   </select>
                   <p class="text-[11px] text-gray-500 mt-1">निवडलेल्या एरियातील कार्यकर्त्याकडे तुमच्या पडताळणीचे (Verification) नोटिफिकेशन जाईल.</p>
                 </div>
@@ -2162,6 +2162,9 @@
             if (rem[k] && String(rem[k]).trim() !== '') out[k] = rem[k];
             if (loc[k] && String(loc[k]).trim() !== '') out[k] = loc[k];
           });
+          if (out.presidentName && /(?:संतोष|સંતોષ)\s*(?:विश्वास|વિશ્વાસ)\s*(?:गावडे|ગાવડે)/.test(out.presidentName)) {
+            out.presidentName = 'श्री संतोष विश्राम गावडे';
+          }
           return out;
         })(),
         committees: mergedCommittees,
@@ -2846,18 +2849,151 @@
     function isKaryakartaRole() { return userSession.role === 'karyakarta'; }
     function isMemberRole() { return userSession.role === 'member'; }
     function canVerifyMembers() { return isKaryakartaRole() || isKhajindarOrAdmin(); }
-    const DEFAULT_AREA_OPTIONS = ['पालडी', 'मेघाणीनगर', 'कृष्णनगर', 'बापूनगर', 'वस्त्राल', 'नरोडा', 'मणिनगर', 'घाटलोडिया', 'नवरंगपुरा', 'अस्लाली', 'इतर'];
+    const DEFAULT_AREA_OPTIONS = [
+      'अमराईवाडी (Amraiwadi)',
+      'असारवा (Asarwa)',
+      'अस्लाली (Aslali)',
+      'आंबली (Ambli)',
+      'इसनपूर (Isanpur)',
+      'उस्मानपुरा (Usmanpura)',
+      'ओढव (Odhav)',
+      'कलापीनगर (Kalapinagar)',
+      'कालूपूर (Kalupur)',
+      'कुबेरनगर (Kubernagar)',
+      'कृष्णनगर (Krishnanagar)',
+      'खोखरा (Khokhra)',
+      'गोता (Gota)',
+      'घाटलोडिया (Ghatlodia)',
+      'घोडासर (Ghodasar)',
+      'चांदखेडा (Chandkheda)',
+      'चांदलोडिया (Chandlodia)',
+      'जुहापुरा (Juhapura)',
+      'थलतेज (Thaltej)',
+      'दाणीलीमडा (Danilimda)',
+      'नरोडा (Naroda)',
+      'नवा नरोडा (Nava Naroda)',
+      'नवरंगपुरा (Navrangpura)',
+      'नवा वाडज (Nava Vadaj)',
+      'नाना चिलोडा (Nana Chiloda)',
+      'नारनपुरा (Naranpura)',
+      'निकोळ (Nikol)',
+      'पालडी (Paldi)',
+      'प्रह्लादनगर (Prahlad Nagar)',
+      'बापूनगर (Bapunagar)',
+      'बोडकदेव (Bodakdev)',
+      'बोपल (Bopal)',
+      'मणिनगर (Maninagar)',
+      'मेघाणीनगर (Meghaninagar)',
+      'मोटेरा (Motera)',
+      'रखियाल (Rakhial)',
+      'राणीप (Ranip)',
+      'लांभा (Lambha)',
+      'वटवा (Vatva)',
+      'वाडज (Vadaj)',
+      'वासणा (Vasna)',
+      'वस्त्राल (Vastral)',
+      'वस्त्रापूर (Vastrapur)',
+      'सरखेज (Sarkhej)',
+      'सरसपूर (Saraspur)',
+      'साऊथ बोपल (South Bopal)',
+      'साबरमती (Sabarmati)',
+      'सायन्स सिटी (Science City)',
+      'सीटीएम (CTM)',
+      'सॅटेलाईट (Satellite)',
+      'सैजपूर बोघा (Saijpur Bogha)',
+      'सोला (Sola)',
+      'शाहआलम (Shah-e-Alam)',
+      'शाहीबाग (Shahibaug)',
+      'हंसपुरा (Hanspura)',
+      'हाटकेश्वर (Hatkeshwar)',
+      'इतर (Others)'
+    ];
+
+    const AREA_ALIAS_MAP = {
+      'बापुनगर': 'बापूनगर (Bapunagar)',
+      'bapunagar': 'बापूनगर (Bapunagar)',
+      'रखीयाल': 'रखियाल (Rakhial)',
+      'रखियाल': 'रखियाल (Rakhial)',
+      'rakhial': 'रखियाल (Rakhial)',
+      'वस्त्रापुर': 'वस्त्रापूर (Vastrapur)',
+      'वस्त्रापूर': 'वस्त्रापूर (Vastrapur)',
+      'vastrapur': 'वस्त्रापूर (Vastrapur)',
+      'मणीनगर': 'मणिनगर (Maninagar)',
+      'मणिनगर': 'मणिनगर (Maninagar)',
+      'maninagar': 'मणिनगर (Maninagar)',
+      'wadaj': 'वाडज (Vadaj)',
+      'vadaj': 'वाडज (Vadaj)',
+      'वाडज': 'वाडज (Vadaj)',
+      'वाटवा': 'वटवा (Vatva)',
+      'वटवा': 'वटवा (Vatva)',
+      'vatva': 'वटवा (Vatva)',
+      'nava naroda': 'नवा नरोडा (Nava Naroda)',
+      'नवा नरोडा': 'नवा नरोडा (Nava Naroda)',
+      'hanspura': 'हंसपुरा (Hanspura)',
+      'हंसपुरा': 'हंसपुरा (Hanspura)',
+      'nana chiloda': 'नाना चिलोडा (Nana Chiloda)',
+      'नाना चिलोडा': 'नाना चिलोडा (Nana Chiloda)',
+      'इतर': 'इतर (Others)',
+      'others': 'इतर (Others)'
+    };
+
+    function _simplifyDevanagariForMatch(str) {
+      return String(str || '').trim().toLowerCase()
+        .replace(/\s+/g, ' ')
+        .replace(/ी/g, 'ि')
+        .replace(/ू/g, 'ु');
+    }
+
+    function normalizeAreaToCanonical(raw) {
+      const clean = String(raw || '').trim();
+      if (!clean) return '';
+      const low = clean.toLowerCase().replace(/\s+/g, ' ');
+      if (AREA_ALIAS_MAP[low]) return AREA_ALIAS_MAP[low];
+      const simp = _simplifyDevanagariForMatch(clean);
+      for (const opt of DEFAULT_AREA_OPTIONS) {
+        const keys = _areaMatchKeys(opt);
+        if (keys.some(k => k === low || _simplifyDevanagariForMatch(k) === simp)) {
+          return opt;
+        }
+      }
+      return clean;
+    }
+
+    function renderAhmedabadAreaOptions(selectedVal) {
+      const areas = getAvailableSignupAreas();
+      const cur = normalizeAreaToCanonical(selectedVal);
+      const hasExact = cur && areas.includes(cur);
+      return `<option value="">-- अहमदाबाद परिसर निवडा (Select Area) --</option>` +
+        areas.map(a => `<option value="${esc(a)}" ${cur === a ? 'selected' : ''}>${esc(a)}</option>`).join('') +
+        ((cur && !hasExact) ? `<option value="${esc(cur)}" selected>${esc(cur)}</option>` : '');
+    }
+
+    function handleMemberAreaDropdownChange(val, isEdit) {
+      const obj = isEdit ? regMemberEditDraft : memberFormState;
+      if (!obj) return;
+      if (val === 'इतर (Others)' || val === 'इतर') {
+        obj.area = 'इतर (Others)';
+        obj.customArea = obj.customArea || '';
+      } else {
+        obj.area = val;
+        obj.customArea = '';
+      }
+      renderAll();
+    }
+
+    function _areaMatchKeys(raw) {
+      const clean = String(raw || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      if (!clean) return [];
+      const keys = [clean];
+      const paren = clean.match(/\(([^)]+)\)/);
+      if (paren && paren[1]) keys.push(paren[1].trim());
+      const beforeParen = clean.replace(/\([^)]*\)/g, '').trim();
+      if (beforeParen) keys.push(beforeParen);
+      return keys;
+    }
 
     function getAvailableSignupAreas() {
-      const set = new Map();
-      const add = (raw) => {
-        const clean = String(raw || '').trim();
-        if (!clean) return;
-        if (!set.has(clean.toLowerCase())) set.set(clean.toLowerCase(), clean);
-      };
-      (Array.isArray(state.karyakartas) ? state.karyakartas : []).forEach(k => add(k && k.area));
-      DEFAULT_AREA_OPTIONS.forEach(a => add(a));
-      return Array.from(set.values());
+      return [...DEFAULT_AREA_OPTIONS];
     }
 
     function refreshSignupAreaDropdown() {
@@ -2865,7 +3001,7 @@
       if (!sel) return;
       const prev = sel.value;
       const areas = getAvailableSignupAreas();
-      sel.innerHTML = `<option value="">-- विभाग / एरिया निवडा --</option>` +
+      sel.innerHTML = `<option value="">-- विभाग / एरिया निवडा (Select Area) --</option>` +
         areas.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join('');
       if (prev && areas.includes(prev)) sel.value = prev;
     }
@@ -3609,11 +3745,11 @@
           showLoginErr('कृपया कार्यकर्ता PIN टाका.');
           return;
         }
-        if (pwd !== getKaryakartaPin() && pwd !== getAdminPin()) {
+        if (pwd !== getKaryakartaPin() && pwd !== getKhajindarPin() && pwd !== getAdminPin()) {
           await fetchLatestFromDriveBeforeCreate();
         }
-        if (pwd !== getKaryakartaPin() && pwd !== getAdminPin()) {
-          showLoginErr('चुकीचा PIN! कृपया योग्य कार्यकर्ता PIN टाका.');
+        if (pwd !== getKaryakartaPin() && pwd !== getKhajindarPin() && pwd !== getAdminPin()) {
+          showLoginErr('चुकीचा PIN / Password! कृपया योग्य कार्यकर्ता किंवा खजानची PIN टाका.');
           return;
         }
         const matched = (state.karyakartas || []).find(k => {
@@ -3621,7 +3757,10 @@
           const kMob = normMobile10(k.mobile);
           return (kName && kName === rawMobile.toLowerCase()) || (mob10 && kMob && kMob === mob10);
         });
-        const displayName = matched ? matched.name : rawMobile;
+        const matchedKhajindar = (!matched && mob10 && typeof findMatchingTreeLeader === 'function')
+          ? findMatchingTreeLeader(mob10, 'khajindar')
+          : null;
+        const displayName = matched ? matched.name : (matchedKhajindar ? matchedKhajindar.name : rawMobile);
         const resolvedMob = mob10 || (matched ? normMobile10(matched.mobile) : '');
         userSession = { loggedIn: true, role: 'karyakarta', name: displayName, mobile: resolvedMob };
       } else if (selectedLoginRole === 'khajindar') {
@@ -3887,16 +4026,93 @@
       showToast(`रोल बदलला: ${role === 'admin' ? 'अध्यक्ष / Admin' : role === 'khajindar' ? 'खजिनदार' : role === 'member' ? 'सदस्य (Member)' : 'कार्यकर्ता (' + userSession.name + ')'}`);
     }
 
-        const SINDHUDURG_TALUKAS = [
-      'कुडाळ (Kudal)',
-      'मालवण (Malvan)',
-      'सावंतवाडी (Sawantwadi)',
-      'वेंगुर्ले (Vengurla)',
-      'कणकवली (Kankavli)',
-      'देवगड (Devgad)',
-      'वैभववाडी (Vaibhavwadi)',
-      'दोडामार्ग (Dodamarg)'
-    ];
+    const OTHER_LOC_OPTION = 'इतर (Others)';
+
+    const KONKAN_DISTRICTS_TALUKAS = {
+      'सिंधुदुर्ग (Sindhudurg)': [
+        'कुडाळ (Kudal)',
+        'मालवण (Malvan)',
+        'सावंतवाडी (Sawantwadi)',
+        'वेंगुर्ले (Vengurla)',
+        'कणकवली (Kankavli)',
+        'देवगड (Devgad)',
+        'वैभववाडी (Vaibhavwadi)',
+        'दोडामार्ग (Dodamarg)'
+      ],
+      'रत्नागिरी (Ratnagiri)': [
+        'रत्नागिरी (Ratnagiri)',
+        'चिपळूण (Chiplun)',
+        'खेड (Khed)',
+        'दापोली (Dapoli)',
+        'गुहागर (Guhagar)',
+        'संगमेश्वर (Sangameshwar)',
+        'लांजा (Lanja)',
+        'राजापूर (Rajapur)',
+        'मंडणगड (Mandangad)'
+      ],
+      'रायगड (Raigad)': [
+        'अलिबाग (Alibag)',
+        'पेण (Pen)',
+        'पनवेल (Panvel)',
+        'उरण (Uran)',
+        'कर्जत (Karjat)',
+        'खालापूर (Khalapur)',
+        'रोहा (Roha)',
+        'सुधागड (Sudhagad)',
+        'माणगाव (Mangaon)',
+        'तळा (Tala)',
+        'श्रीवर्धन (Shrivardhan)',
+        'म्हसळा (Mhasla)',
+        'महाड (Mahad)',
+        'पोलादपूर (Poladpur)',
+        'मुरुड (Murud)'
+      ],
+      'ठाणे (Thane)': [
+        'ठाणे (Thane)',
+        'कल्याण (Kalyan)',
+        'उल्हासनगर (Ulhasnagar)',
+        'अंबरनाथ (Ambernath)',
+        'भिवंडी (Bhiwandi)',
+        'शहापूर (Shahapur)',
+        'मुरबाड (Murbad)'
+      ],
+      'पालघर (Palghar)': [
+        'पालघर (Palghar)',
+        'वसई (Vasai)',
+        'डहाणू (Dahanu)',
+        'तलासरी (Talasari)',
+        'जव्हार (Jawhar)',
+        'मोखाडा (Mokhada)',
+        'वाडा (Wada)',
+        'विक्रमगड (Vikramgad)'
+      ],
+      'मुंबई उपनगर (Mumbai Suburban)': [
+        'अंधेरी (Andheri)',
+        'बोरिवली (Borivali)',
+        'कुर्ला (Kurla)'
+      ],
+      'मुंबई शहर (Mumbai City)': [
+        'मुंबई शहर (Mumbai City)'
+      ]
+    };
+
+    const SINDHUDURG_TALUKAS = KONKAN_DISTRICTS_TALUKAS['सिंधुदुर्ग (Sindhudurg)'];
+
+    function inferDistrictFromTaluka(talukaVal) {
+      const t = String(talukaVal || '').trim();
+      if (!t) return '';
+      for (const [dist, list] of Object.entries(KONKAN_DISTRICTS_TALUKAS)) {
+        if (list.includes(t)) return dist;
+      }
+      return OTHER_LOC_OPTION;
+    }
+
+    function renderDistrictOptions(selectedVal) {
+      const dists = Object.keys(KONKAN_DISTRICTS_TALUKAS);
+      return `<option value="">-- जिल्हा निवडा (Select District) --</option>` +
+        dists.map(d => `<option value="${esc(d)}" ${selectedVal === d ? 'selected' : ''}>${esc(d)}</option>`).join('') +
+        `<option value="${OTHER_LOC_OPTION}" ${selectedVal === OTHER_LOC_OPTION ? 'selected' : ''}>${OTHER_LOC_OPTION}</option>`;
+    }
 
     function makeEmptyFamilyMember() {
       return {
@@ -4128,10 +4344,16 @@
         return;
       }
 
-      const taluka = String(memberFormState.taluka || '').trim();
+      const rawDistrict = String(memberFormState.district || '').trim();
+      const district = rawDistrict === OTHER_LOC_OPTION ? String(memberFormState.customDistrict || '').trim() : rawDistrict;
+      const rawTaluka = String(memberFormState.taluka || '').trim();
+      const taluka = (rawDistrict === OTHER_LOC_OPTION || rawTaluka === OTHER_LOC_OPTION)
+        ? String(memberFormState.customTaluka || '').trim()
+        : rawTaluka;
       const gav = String(memberFormState.gav || '').trim();
       const address = String(memberFormState.address || '').trim();
-      const area = String(memberFormState.area || '').trim();
+      const rawArea = String(memberFormState.area || '').trim();
+      const area = (rawArea === 'इतर (Others)' || rawArea === 'इतर') ? String(memberFormState.customArea || '').trim() : rawArea;
       const education = String(memberFormState.education || '').trim();
       const occupation = String(memberFormState.occupation || '').trim();
 
@@ -4184,6 +4406,7 @@
         gender: String(memberFormState.gender || '').trim(),
         maritalStatus: String(memberFormState.maritalStatus || '').trim(),
         mobile,
+        district,
         taluka,
         gav,
         address,
@@ -4271,7 +4494,22 @@
         gender: target.gender || '',
         maritalStatus: target.maritalStatus || '',
         mobile: target.mobile || '',
-        taluka: target.taluka || '',
+        district: target.district ? (KONKAN_DISTRICTS_TALUKAS[target.district] ? target.district : OTHER_LOC_OPTION) : inferDistrictFromTaluka(target.taluka),
+        customDistrict: (target.district && !KONKAN_DISTRICTS_TALUKAS[target.district]) ? target.district : '',
+        taluka: (() => {
+          const d = target.district ? (KONKAN_DISTRICTS_TALUKAS[target.district] ? target.district : OTHER_LOC_OPTION) : inferDistrictFromTaluka(target.taluka);
+          const t = String(target.taluka || '').trim();
+          if (!t) return '';
+          if (d && KONKAN_DISTRICTS_TALUKAS[d] && KONKAN_DISTRICTS_TALUKAS[d].includes(t)) return t;
+          return OTHER_LOC_OPTION;
+        })(),
+        customTaluka: (() => {
+          const d = target.district ? (KONKAN_DISTRICTS_TALUKAS[target.district] ? target.district : OTHER_LOC_OPTION) : inferDistrictFromTaluka(target.taluka);
+          const t = String(target.taluka || '').trim();
+          if (!t) return '';
+          if (d && KONKAN_DISTRICTS_TALUKAS[d] && KONKAN_DISTRICTS_TALUKAS[d].includes(t)) return '';
+          return t;
+        })(),
         gav: target.gav || '',
         address: target.address || '',
         area: target.area || '',
@@ -4350,10 +4588,16 @@
         return;
       }
 
-      const taluka = String(regMemberEditDraft.taluka || '').trim();
+      const rawDistrict = String(regMemberEditDraft.district || '').trim();
+      const district = rawDistrict === OTHER_LOC_OPTION ? String(regMemberEditDraft.customDistrict || '').trim() : rawDistrict;
+      const rawTaluka = String(regMemberEditDraft.taluka || '').trim();
+      const taluka = (rawDistrict === OTHER_LOC_OPTION || rawTaluka === OTHER_LOC_OPTION)
+        ? String(regMemberEditDraft.customTaluka || '').trim()
+        : rawTaluka;
       const gav = String(regMemberEditDraft.gav || '').trim();
       const address = String(regMemberEditDraft.address || '').trim();
-      const area = String(regMemberEditDraft.area || '').trim();
+      const rawArea = String(regMemberEditDraft.area || '').trim();
+      const area = (rawArea === 'इतर (Others)' || rawArea === 'इतर') ? String(regMemberEditDraft.customArea || '').trim() : rawArea;
       const memberObj = { taluka, gav, address, area };
 
       const cleanedFamily = (regMemberEditDraft.familyMembers || [])
@@ -4384,6 +4628,7 @@
         gender: String(regMemberEditDraft.gender || '').trim(),
         maritalStatus: String(regMemberEditDraft.maritalStatus || '').trim(),
         mobile,
+        district,
         taluka,
         gav,
         address,
@@ -4404,9 +4649,37 @@
       setTimeout(() => syncWithGoogleDrive(true), 200);
     }
 
-    function renderTalukaOptions(selectedVal) {
-      return `<option value="">-- तालुका निवडा --</option>` +
-        SINDHUDURG_TALUKAS.map(t => `<option value="${esc(t)}" ${selectedVal === t ? 'selected' : ''}>${esc(t)}</option>`).join('');
+    function renderTalukaOptions(selectedVal, districtVal) {
+      const d = districtVal || '';
+      const list = (d && KONKAN_DISTRICTS_TALUKAS[d]) ? KONKAN_DISTRICTS_TALUKAS[d] : SINDHUDURG_TALUKAS;
+      return `<option value="">-- तालुका निवडा (Select Taluka) --</option>` +
+        list.map(t => `<option value="${esc(t)}" ${selectedVal === t ? 'selected' : ''}>${esc(t)}</option>`).join('') +
+        `<option value="${OTHER_LOC_OPTION}" ${selectedVal === OTHER_LOC_OPTION ? 'selected' : ''}>${OTHER_LOC_OPTION}</option>`;
+    }
+
+    function handleMemberDistrictChange(val, isEdit) {
+      const obj = isEdit ? regMemberEditDraft : memberFormState;
+      if (!obj) return;
+      obj.district = val;
+      if (val === OTHER_LOC_OPTION) {
+        obj.taluka = OTHER_LOC_OPTION;
+      } else {
+        obj.customDistrict = '';
+        const list = KONKAN_DISTRICTS_TALUKAS[val] || [];
+        if (!list.includes(obj.taluka)) {
+          obj.taluka = '';
+          obj.customTaluka = '';
+        }
+      }
+      renderAll();
+    }
+
+    function handleMemberTalukaChange(val, isEdit) {
+      const obj = isEdit ? regMemberEditDraft : memberFormState;
+      if (!obj) return;
+      obj.taluka = val;
+      if (val !== OTHER_LOC_OPTION) obj.customTaluka = '';
+      renderAll();
     }
 
     function renderFamilyLocationSection(fm, idx, isEditMode) {
@@ -4441,8 +4714,8 @@
                   </select>
                 </div>
                 <div>
-                  <label class="block text-[11px] font-medium text-gray-700 mb-1">गाव (Gav)</label>
-                  <input type="text" value="${esc(fm.gav)}" placeholder="मूळ गाव" oninput="${updFn('gav', 'this.value')}"
+                  <label class="block text-[11px] font-medium text-gray-700 mb-1">मूळ गाव (Village / Gav)</label>
+                  <input type="text" value="${esc(fm.gav)}" placeholder="मूळ गाव (Village / Gav)" oninput="${updFn('gav', 'this.value')}"
                     class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
                 </div>
                 <div>
@@ -4510,13 +4783,13 @@
             </div>
             <div>
               <label class="block text-[11px] font-medium text-gray-700 mb-1">मोबाईल क्रमांक (Mobile Number)</label>
-              <input type="tel" value="${esc(fm.mobile)}" placeholder="१० अंकी मोबाईल नंबर"
+              <input type="tel" value="${esc(fm.mobile)}" placeholder="१० अंकी मोबाईल नंबर (10-digit Mobile)"
                 oninput="updateMemberFormFamilyRow(${idx}, 'mobile', this.value)"
                 class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
             </div>
             <div>
-              <label class="block text-[11px] font-medium text-gray-700 mb-1">शिक्षण (Education)</label>
-              <input type="text" value="${esc(fm.education)}" placeholder="उदा. B.Com / B.E. / HSC"
+              <label class="block text-[11px] font-medium text-gray-700 mb-1">Education</label>
+              <input type="text" value="${esc(fm.education)}" placeholder="e.g. SSC / HSC / Diploma / B.Com / B.E."
                 oninput="updateMemberFormFamilyRow(${idx}, 'education', this.value)"
                 class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
             </div>
@@ -4573,38 +4846,67 @@
             </div>
             <div>
               <label class="block text-xs font-semibold text-gray-700 mb-1">मोबाईल क्रमांक (Mobile Number) *</label>
-              <input id="mp-member-mobile" type="tel" value="${esc(memberFormState.mobile)}" placeholder="१० अंकी मोबाईल नंबर"
+              <input id="mp-member-mobile" type="tel" value="${esc(memberFormState.mobile)}" placeholder="१० अंकी मोबाईल नंबर (10-digit Mobile)"
                 oninput="updateMemberFormField('mobile', this.value)"
                 class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-gray-700 mb-1">तालुका (सिंधुदुर्ग)</label>
-              <select id="mp-member-taluka" onchange="updateMemberFormField('taluka', this.value)"
+              <label class="block text-xs font-semibold text-gray-700 mb-1">जिल्हा (District — Konkan)</label>
+              <select id="mp-member-district" onchange="handleMemberDistrictChange(this.value, false)"
                 class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg">
-                ${renderTalukaOptions(memberFormState.taluka)}
+                ${renderDistrictOptions(memberFormState.district || '')}
               </select>
+              ${memberFormState.district === OTHER_LOC_OPTION ? `
+                <input id="mp-member-custom-district" type="text" value="${esc(memberFormState.customDistrict || '')}" placeholder="तुमचा जिल्हा लिहा (Enter District) *"
+                  oninput="updateMemberFormField('customDistrict', this.value)"
+                  class="mt-1.5 w-full px-3 py-2 text-sm bg-white border border-amber-400 rounded-lg" />
+              ` : ''}
             </div>
             <div>
-              <label class="block text-xs font-semibold text-gray-700 mb-1">गाव (Gav)</label>
-              <input id="mp-member-gav" type="text" value="${esc(memberFormState.gav)}" placeholder="मूळ गाव"
+              <label class="block text-xs font-semibold text-gray-700 mb-1">तालुका (Taluka)</label>
+              ${memberFormState.district === OTHER_LOC_OPTION ? `
+                <input id="mp-member-custom-taluka" type="text" value="${esc(memberFormState.customTaluka || '')}" placeholder="तुमचा तालुका लिहा (Enter Taluka) *"
+                  oninput="updateMemberFormField('customTaluka', this.value)"
+                  class="w-full px-3 py-2 text-sm bg-white border border-amber-400 rounded-lg" />
+              ` : `
+                <select id="mp-member-taluka" onchange="handleMemberTalukaChange(this.value, false)"
+                  class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg">
+                  ${renderTalukaOptions(memberFormState.taluka, memberFormState.district || '')}
+                </select>
+                ${memberFormState.taluka === OTHER_LOC_OPTION ? `
+                  <input id="mp-member-custom-taluka" type="text" value="${esc(memberFormState.customTaluka || '')}" placeholder="तुमचा तालुका लिहा (Enter Taluka) *"
+                    oninput="updateMemberFormField('customTaluka', this.value)"
+                    class="mt-1.5 w-full px-3 py-2 text-sm bg-white border border-amber-400 rounded-lg" />
+                ` : ''}
+              `}
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">मूळ गाव (Village / Gav)</label>
+              <input id="mp-member-gav" type="text" value="${esc(memberFormState.gav)}" placeholder="मूळ गाव (Village / Gav)"
                 oninput="updateMemberFormField('gav', this.value)"
                 class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-gray-700 mb-1">परिसर / विभाग (Area)</label>
-              <input id="mp-member-area" type="text" value="${esc(memberFormState.area)}" placeholder="उदा. पालडी / नवरंगपुरा"
-                oninput="updateMemberFormField('area', this.value)"
-                class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
+              <label class="block text-xs font-semibold text-gray-700 mb-1">अहमदाबाद परिसर / विभाग (Ahmedabad Area)</label>
+              <select id="mp-member-area" onchange="handleMemberAreaDropdownChange(this.value, false)"
+                class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg">
+                ${renderAhmedabadAreaOptions(memberFormState.area)}
+              </select>
+              ${(memberFormState.area === 'इतर (Others)' || memberFormState.area === 'इतर') ? `
+                <input id="mp-member-custom-area" type="text" value="${esc(memberFormState.customArea || '')}" placeholder="परिसराचे नाव लिहा (Enter Area) *"
+                  oninput="updateMemberFormField('customArea', this.value)"
+                  class="mt-1.5 w-full px-3 py-2 text-sm bg-white border border-amber-400 rounded-lg" />
+              ` : ''}
             </div>
             <div class="sm:col-span-2 lg:col-span-3">
               <label class="block text-xs font-semibold text-gray-700 mb-1">निवासी पत्ता (Resident Address)</label>
-              <input id="mp-member-address" type="text" value="${esc(memberFormState.address)}" placeholder="संपूर्ण निवासी पत्ता"
+              <input id="mp-member-address" type="text" value="${esc(memberFormState.address)}" placeholder="संपूर्ण निवासी पत्ता (Full Resident Address)"
                 oninput="updateMemberFormField('address', this.value)"
                 class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-gray-700 mb-1">शिक्षण (Education)</label>
-              <input id="mp-member-education" type="text" value="${esc(memberFormState.education)}" placeholder="उदा. B.Com / B.E. / Diploma"
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Education</label>
+              <input id="mp-member-education" type="text" value="${esc(memberFormState.education)}" placeholder="e.g. SSC / HSC / Diploma / B.Com / B.E."
                 oninput="updateMemberFormField('education', this.value)"
                 class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
             </div>
@@ -4717,7 +5019,7 @@
                   class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
               </div>
               <div>
-                <label class="block text-[11px] font-medium text-gray-700 mb-1">शिक्षण (Education)</label>
+                <label class="block text-[11px] font-medium text-gray-700 mb-1">Education</label>
                 <input type="text" value="${esc(fm.education)}" oninput="updateRegEditFamilyRow(${idx}, 'education', this.value)"
                   class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
               </div>
@@ -4777,21 +5079,51 @@
                   class="w-full px-3 py-2 text-sm ${isMemberRole() ? 'bg-stone-100 text-gray-600 cursor-not-allowed' : 'bg-white'} border border-stone-300 rounded-lg" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-gray-700 mb-1">तालुका (सिंधुदुर्ग)</label>
-                <select onchange="updateRegEditDraftField('taluka', this.value)"
+                <label class="block text-xs font-semibold text-gray-700 mb-1">जिल्हा (District — Konkan)</label>
+                <select onchange="handleMemberDistrictChange(this.value, true)"
                   class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg">
-                  ${renderTalukaOptions(regMemberEditDraft.taluka)}
+                  ${renderDistrictOptions(regMemberEditDraft.district || '')}
                 </select>
+                ${regMemberEditDraft.district === OTHER_LOC_OPTION ? `
+                  <input type="text" value="${esc(regMemberEditDraft.customDistrict || '')}" placeholder="तुमचा जिल्हा लिहा (Enter District) *"
+                    oninput="updateRegEditDraftField('customDistrict', this.value)"
+                    class="mt-1.5 w-full px-3 py-2 text-sm bg-white border border-amber-400 rounded-lg" />
+                ` : ''}
               </div>
               <div>
-                <label class="block text-xs font-semibold text-gray-700 mb-1">गाव (Gav)</label>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">तालुका (Taluka)</label>
+                ${regMemberEditDraft.district === OTHER_LOC_OPTION ? `
+                  <input type="text" value="${esc(regMemberEditDraft.customTaluka || '')}" placeholder="तुमचा तालुका लिहा (Enter Taluka) *"
+                    oninput="updateRegEditDraftField('customTaluka', this.value)"
+                    class="w-full px-3 py-2 text-sm bg-white border border-amber-400 rounded-lg" />
+                ` : `
+                  <select onchange="handleMemberTalukaChange(this.value, true)"
+                    class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg">
+                    ${renderTalukaOptions(regMemberEditDraft.taluka, regMemberEditDraft.district || '')}
+                  </select>
+                  ${regMemberEditDraft.taluka === OTHER_LOC_OPTION ? `
+                    <input type="text" value="${esc(regMemberEditDraft.customTaluka || '')}" placeholder="तुमचा तालुका लिहा (Enter Taluka) *"
+                      oninput="updateRegEditDraftField('customTaluka', this.value)"
+                      class="mt-1.5 w-full px-3 py-2 text-sm bg-white border border-amber-400 rounded-lg" />
+                  ` : ''}
+                `}
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">मूळ गाव (Village / Gav)</label>
                 <input type="text" value="${esc(regMemberEditDraft.gav)}" oninput="updateRegEditDraftField('gav', this.value)"
                   class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
               </div>
               <div>
-                <label class="block text-[11px] font-medium text-gray-700 mb-1">परिसर / विभाग (Area)</label>
-                <input type="text" value="${esc(regMemberEditDraft.area)}" oninput="updateRegEditDraftField('area', this.value)"
-                  class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
+                <label class="block text-[11px] font-medium text-gray-700 mb-1">अहमदाबाद परिसर / विभाग (Ahmedabad Area)</label>
+                <select onchange="handleMemberAreaDropdownChange(this.value, true)"
+                  class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg">
+                  ${renderAhmedabadAreaOptions(regMemberEditDraft.area)}
+                </select>
+                ${(regMemberEditDraft.area === 'इतर (Others)' || regMemberEditDraft.area === 'इतर') ? `
+                  <input type="text" value="${esc(regMemberEditDraft.customArea || '')}" placeholder="परिसराचे नाव लिहा (Enter Area) *"
+                    oninput="updateRegEditDraftField('customArea', this.value)"
+                    class="mt-1.5 w-full px-3 py-2 text-sm bg-white border border-amber-400 rounded-lg" />
+                ` : ''}
               </div>
               <div class="sm:col-span-2 lg:col-span-3">
                 <label class="block text-xs font-semibold text-gray-700 mb-1">निवासी पत्ता (Resident Address)</label>
@@ -4799,7 +5131,7 @@
                   class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-gray-700 mb-1">शिक्षण (Education)</label>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Education</label>
                 <input type="text" value="${esc(regMemberEditDraft.education)}" oninput="updateRegEditDraftField('education', this.value)"
                   class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
               </div>
@@ -4838,9 +5170,15 @@
       }
 
       if (isMemberRole()) {
+        if (memberModeTab === 'edit' || regMemberEditMode) {
+          return `
+            <div class="space-y-4">
+              ${detailsCardHtml}
+            </div>
+          `;
+        }
         return `
           <div class="space-y-4">
-            ${detailsCardHtml}
             ${renderMemberDirectory()}
           </div>
         `;
@@ -4966,7 +5304,7 @@
             <div class="pt-3 border-t-2 border-gray-800">
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center text-xs sm:text-sm">
                 <div>
-                  <div class="font-bold">श्री संतोष गावडे - अध्यक्ष</div>
+                  <div class="font-bold">श्री संतोष विश्राम गावडे - अध्यक्ष</div>
                   <div class="text-gray-700">(मो. 99740 14229)</div>
                 </div>
                 <div>
@@ -5318,7 +5656,7 @@
               </div>
               <div>
                 <label class="block font-semibold text-gray-700 mb-1">संपर्क मोबाईल नंबर *</label>
-                <input id="mcu-contact" type="tel" value="${esc(myMob)}" placeholder="१० अंकी मोबाईल नंबर" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
+                <input id="mcu-contact" type="tel" value="${esc(myMob)}" placeholder="१० अंकी मोबाईल नंबर (10-digit Mobile)" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
               </div>
               <div id="mcu-dance-fields">
                 <label class="block font-semibold text-gray-700 mb-1">गाण्याचे नाव (नृत्यासाठी)</label>
@@ -5617,7 +5955,7 @@
               </div>
               <div>
                 <label class="block font-semibold text-gray-700 mb-1">संपर्क मोबाईल नंबर *</label>
-                <input id="ms-mobile" type="tel" value="${esc(myMob)}" placeholder="१० अंकी मोबाईल नंबर" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
+                <input id="ms-mobile" type="tel" value="${esc(myMob)}" placeholder="१० अंकी मोबाईल नंबर (10-digit Mobile)" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
               </div>
               <div>
                 <label class="block font-semibold text-gray-700 mb-1">📷 गुणपत्रिका / प्रमाणपत्र फोटो अपलोड (20 KB ते 100 KB) *</label>
@@ -6035,6 +6373,45 @@
       };
     }
 
+    function editKaryakartaCollectionEntry(typeLabel, entryId) {
+      if (!isKhajindarOrAdmin()) return;
+      if (typeof closeCustomModal === 'function') closeCustomModal();
+      const m = document.getElementById('custom-modal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+      if (typeLabel === 'देणगी') {
+        openEditDonationModal(entryId);
+      } else {
+        openEditVarganiModal(entryId);
+      }
+    }
+
+    function deleteKaryakartaCollectionEntry(typeLabel, entryId, kName) {
+      if (!isKhajindarOrAdmin()) return;
+      const listKey = typeLabel === 'देणगी' ? 'donations' : 'vargani';
+      if (typeof closeCustomModal === 'function') closeCustomModal();
+      const m = document.getElementById('custom-modal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+      deleteRegItem(listKey, entryId);
+    }
+
+    function quickAddCollectionForKaryakarta(subTab, kName) {
+      if (!isKhajindarOrAdmin()) return;
+      if (typeof closeCustomModal === 'function') closeCustomModal();
+      const m = document.getElementById('custom-modal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+      state.regSubTab = subTab;
+      if (subTab === 'vargani' && typeof varganiFormOpen !== 'undefined') varganiFormOpen = true;
+      goToPage(3);
+      setTimeout(() => {
+        const recEl = document.getElementById(subTab === 'donations' ? 'don-receiver' : 'v-receiver')
+          || document.getElementById(subTab === 'donations' ? 'donation-receiver' : 'vargani-receiver');
+        if (recEl && kName) {
+          recEl.value = kName;
+        }
+        showToast(`✔ '${kName}' यांच्यासाठी नवीन ${subTab === 'donations' ? 'देणगी' : 'वर्गणी'} नोंद करा.`);
+      }, 120);
+    }
+
     function openKaryakartaDepositModal(kName) {
       if (!isKhajindarOrAdmin()) return;
       const stats = getKaryakartaStats(kName);
@@ -6053,17 +6430,29 @@
                   <span class="text-gray-500">(${esc(h.mode)} • ${esc(h.date)})</span>
                   ${h.remark ? `<div class="text-[11px] text-gray-500">${esc(h.remark)}</div>` : ''}
                 </div>
-                ${isAdminRole() ? `<button type="button" onclick="deleteKaryakartaDeposit('${h.id}', '${esc(kName)}')" class="text-[11px] text-red-600 hover:underline shrink-0" title="नोंद काढा (Delete)">🗑️ काढा</button>` : ''}
+                ${isKhajindarOrAdmin() ? `<button type="button" onclick="deleteKaryakartaDeposit('${h.id}', '${esc(kName)}')" class="text-[11px] text-red-600 hover:underline shrink-0" title="नोंद काढा (Delete)">🗑️ काढा</button>` : ''}
               </div>
             `).join('')}
           </div>`;
 
-      const entriesListHtml = stats.entries.length === 0
+      const quickAddBar = `
+        <div class="flex flex-wrap items-center gap-1.5 mb-2">
+          <button type="button" onclick="quickAddCollectionForKaryakarta('vargani', '${esc(kName)}')"
+            class="px-2.5 py-1 text-[11px] font-bold text-white bg-navy rounded hover:bg-navy-light transition">
+            ➕ नवीन वर्गणी जोडा
+          </button>
+          <button type="button" onclick="quickAddCollectionForKaryakarta('donations', '${esc(kName)}')"
+            class="px-2.5 py-1 text-[11px] font-bold text-white bg-emerald-600 rounded hover:bg-emerald-700 transition">
+            ➕ नवीन देणगी जोडा
+          </button>
+        </div>
+      `;
+      const entriesListHtml = quickAddBar + (stats.entries.length === 0
         ? `<p class="text-[11px] text-gray-500">अद्याप कोणतीही पेमेंट नोंद नाही.</p>`
-        : `<div class="max-h-44 overflow-y-auto border border-gray-200 rounded divide-y divide-gray-100 text-xs">
+        : `<div class="max-h-56 overflow-y-auto border border-gray-200 rounded divide-y divide-gray-100 text-xs">
             ${stats.entries.map((en, idx) => `
-              <div class="px-2.5 py-1.5 flex items-center justify-between gap-2 bg-white">
-                <div class="min-w-0">
+              <div class="px-2.5 py-2 flex flex-wrap items-center justify-between gap-2 bg-white hover:bg-stone-50">
+                <div class="min-w-0 flex-1">
                   <div class="font-semibold text-gray-900 truncate">${idx + 1}. ${esc(en.memberName)} <span class="text-[10px] font-normal text-gray-500">(${esc(en.type)} • ${esc(en.receiptNo)})</span></div>
                   <div class="text-[10px] text-gray-500">${en.date ? esc(en.date) + ' • ' : ''}${en.status === 'Paid' ? '✔ जमा (Paid)' : '⏳ बाकी (Pending)'}</div>
                 </div>
@@ -6072,10 +6461,20 @@
                     ${en.mode === 'UPI' ? '📱 UPI' : '💵 Cash'}
                   </span>
                   <span class="font-bold text-navy">${formatINR(en.amount)}</span>
+                  ${isKhajindarOrAdmin() ? `
+                    <button type="button" onclick="editKaryakartaCollectionEntry('${esc(en.type)}', '${esc(en.id)}')" title="नोंद संपादित करा (Edit)"
+                      class="px-1.5 py-0.5 text-[10px] font-semibold text-navy bg-navy-subtle border border-navy/25 rounded hover:bg-navy hover:text-white transition">
+                      ✏️
+                    </button>
+                    <button type="button" onclick="deleteKaryakartaCollectionEntry('${esc(en.type)}', '${esc(en.id)}', '${esc(kName)}')" title="नोंद काढा (Delete)"
+                      class="px-1.5 py-0.5 text-[10px] font-semibold text-red-700 bg-red-50 border border-red-200 rounded hover:bg-red-100 transition">
+                      🗑️
+                    </button>
+                  ` : ''}
                 </div>
               </div>
             `).join('')}
-          </div>`;
+          </div>`);
 
       const bodyHtml = `
         <div class="grid grid-cols-3 gap-2 text-center text-xs">
@@ -6278,6 +6677,12 @@
                                 ${en.mode === 'UPI' ? '📱 UPI' : '💵 Cash'}
                               </span>
                               <span class="font-bold text-navy">${formatINR(en.amount)}</span>
+                              ${isKhajindarOrAdmin() ? `
+                                <button type="button" onclick="editKaryakartaCollectionEntry('${esc(en.type)}', '${esc(en.id)}')" title="Edit"
+                                  class="px-1.5 py-0.5 text-[10px] font-semibold text-navy bg-navy-subtle border border-navy/25 rounded hover:bg-navy hover:text-white">✏️</button>
+                                <button type="button" onclick="deleteKaryakartaCollectionEntry('${esc(en.type)}', '${esc(en.id)}', '${esc(r.kName)}')" title="Delete"
+                                  class="px-1.5 py-0.5 text-[10px] font-semibold text-red-700 bg-red-50 border border-red-200 rounded hover:bg-red-100">🗑️</button>
+                              ` : ''}
                             </div>
                           </div>
                         `).join('')}
@@ -6340,6 +6745,7 @@
     // Page Metadata (Adhava, Checklist & Velapatrak removed; Member Directory is Page 1)
     const PAGES = [
       { id: 1, title: 'सदस्य निर्देशिका', sub: 'Member Directory' },
+      { id: 7, title: 'सदस्य Approval व फी', sub: 'Approval & Fee' },
       { id: 2, title: 'कमिटी रचना', sub: 'Committees' },
       { id: 3, title: 'नोंदणी व यादी', sub: 'Registrations' },
       { id: 4, title: 'अंदाजपत्रक व हिशेब', sub: 'Budget & Hisheb' },
@@ -6371,7 +6777,7 @@
         filters: { phase: 'ALL', committee: 'ALL', status: 'ALL' },
 
         orgLeadership: {
-          presidentName: 'श्री संतोष विश्वास गावडे',
+          presidentName: 'श्री संतोष विश्राम गावडे',
           presidentMobile: '99740 14229',
           vicePresidentName: 'श्री रविकांत गावडे',
           vicePresidentMobile: '99138 10081',
@@ -6548,7 +6954,7 @@
           regNo: 'GUJ/23664/AHMEDABAD',
           societyRegNo: 'F/23245/Ahmedabad',
           societyRegDate: '30/10/2026',
-          applicantName: 'સंतोष विश्वास गावडे',
+          applicantName: 'संतोष विश्राम गावडे',
           issueDate: '30/10/2026',
           authority: 'નાયબ ચેરિટી કમિશનર, અમદાવાદ પ્રદેશ, અમદાવાદ'
         },
@@ -6585,6 +6991,9 @@
           if (!merged.presidentName && !merged.vicePresidentName && (!merged.secretaryName || merged.secretaryName === 'श्री') && !merged.treasurerName) {
             return { ...def.orgLeadership };
           }
+          if (merged.presidentName && /संतोष\s+विश्वास\s+गावडे/.test(merged.presidentName)) {
+            merged.presidentName = merged.presidentName.replace(/संतोष\s+विश्वास\s+गावडे/g, 'संतोष विश्राम गावडे');
+          }
           return merged;
         })(),
             registrations: { ...def.registrations, ...(parsed.registrations || {}) },
@@ -6601,6 +7010,9 @@
               regNo: 'GUJ/23664/AHMEDABAD',
               societyRegNo: 'F/23245/Ahmedabad',
               societyRegDate: '30/10/2026',
+              applicantName: (parsed.trustDetails && parsed.trustDetails.applicantName && !/વિશ્વાસ|विश्वास/.test(parsed.trustDetails.applicantName))
+                ? parsed.trustDetails.applicantName
+                : 'संतोष विश्राम गावडे',
               issueDate: '30/10/2026'
             }
           };
@@ -6812,7 +7224,8 @@
     function getVisiblePages() {
       if (isKaryakartaRole()) {
         return [
-          { id: 1, title: 'सदस्य Approval व यादी', sub: 'Approval' },
+          { id: 1, title: 'सदस्य निर्देशिका', sub: 'Directory' },
+          { id: 7, title: 'सदस्य Approval व फी', sub: 'Approval' },
           { id: 3, title: 'नोंदणी व यादी', sub: 'Registrations' },
           { id: 5, title: 'लाणी QR स्कॅनर', sub: 'Lani QR' },
           { id: 6, title: 'सभा व ठराव (MOM)', sub: 'MOM' }
@@ -6820,8 +7233,7 @@
       }
       if (isKhajindarRole()) {
         return [
-          { id: 1, title: 'सदस्य Approval व यादी', sub: 'Approval' },
-          { id: 3, title: 'नोंदणी व यादी', sub: 'Registrations' },
+          { id: 3, title: 'नोंदणी व यादी', sub: 'Collections' },
           { id: 4, title: 'अंदाजपत्रक व हिशेब', sub: 'Budget & Hisheb' },
           { id: 6, title: 'ट्रस्ट ऑडिट व प्रशासन', sub: 'Trust Audit' }
         ];
@@ -6835,17 +7247,17 @@
       const visiblePages = getVisiblePages();
 
       const PAGE_ICONS = isKaryakartaRole()
-        ? { 1: '✅', 3: '📝', 5: '📷', 6: '📜' }
+        ? { 1: '👥', 7: '✅', 3: '📝', 5: '📷', 6: '📜' }
         : isKhajindarRole()
-          ? { 1: '✅', 3: '📝', 4: '💰', 6: '📊' }
-          : { 1: '👥', 2: '🏛️', 3: '📝', 4: '💰', 5: '📷', 6: '📊' };
+          ? { 1: '👥', 7: '✅', 3: '📝', 4: '💰', 6: '📊' }
+          : { 1: '👥', 7: '✅', 2: '🏛️', 3: '📝', 4: '💰', 5: '📷', 6: '📊' };
       const pendingMemCount = canVerifyMembers() ? getPendingMemberAccountsCount() : 0;
 
       desktopNav.innerHTML = visiblePages.map((p, idx) => {
         const active = state.currentPage === p.id;
         const icon = PAGE_ICONS[p.id] || '•';
         const dispNum = (isKaryakartaRole() || isKhajindarRole()) ? (idx + 1) : p.id;
-        const badge = (p.id === 1 && pendingMemCount > 0)
+        const badge = (p.id === 7 && pendingMemCount > 0)
           ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-amber-950 shrink-0">${pendingMemCount}</span>`
           : `<span class="text-[10px] uppercase tracking-wider shrink-0 ${active ? 'text-amber-200' : 'text-gray-400'}">${p.sub.split(' ')[0]}</span>`;
         return `
@@ -6869,7 +7281,7 @@
       mobileNav.innerHTML = visiblePages.map(p => {
         const active = state.currentPage === p.id;
         const icon = PAGE_ICONS[p.id] || '•';
-        const mBadge = (p.id === 1 && pendingMemCount > 0)
+        const mBadge = (p.id === 7 && pendingMemCount > 0)
           ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-amber-950">${pendingMemCount}</span>`
           : '';
         return `
@@ -6965,7 +7377,7 @@
       }
 
       if (isKaryakartaRole()) {
-        const allowedIds = [1, 3, 5, 6];
+        const allowedIds = [1, 7, 3, 5, 6];
         if (!allowedIds.includes(state.currentPage)) {
           state.currentPage = 1;
         }
@@ -6973,7 +7385,7 @@
           page6SubTab = 'mom';
         }
       } else if (isKhajindarRole()) {
-        const allowedIds = [1, 3, 4, 6];
+        const allowedIds = [3, 4, 6];
         if (!allowedIds.includes(state.currentPage)) {
           state.currentPage = 4;
         }
@@ -6989,6 +7401,7 @@
         case 4: container.innerHTML = renderPage5Budget(); break;
         case 5: container.innerHTML = renderPage7LaniScannerModule(); break;
         case 6: container.innerHTML = renderPage6SammelansAndAudit(); break;
+        case 7: container.innerHTML = renderPage7MemberApproval(); break;
         default: container.innerHTML = renderPage1MemberDirectory(); break;
       }
       if (window._triggerPageAnim) {
@@ -7043,10 +7456,254 @@
       return spans;
     }
 
+    function detectMemberDirectoryDuplicates() {
+      const all = Array.isArray(state.memberProfiles) ? state.memberProfiles : [];
+      const mobMap = new Map();
+      const nameMap = new Map();
+      all.forEach(p => {
+        if (!p) return;
+        const m = normMobile10(p.mobile);
+        if (m && m.length === 10) {
+          mobMap.set(m, (mobMap.get(m) || 0) + 1);
+        }
+        const n = String(p.fullName || '').trim().replace(/\s+/g, ' ').toLowerCase();
+        if (n) {
+          if (!nameMap.has(n)) nameMap.set(n, { label: String(p.fullName || '').trim(), count: 0 });
+          nameMap.get(n).count++;
+        }
+      });
+      const dupMobiles = Array.from(mobMap.entries()).filter(([, c]) => c > 1).map(([mob, count]) => ({ mob, count }));
+      const dupNames = Array.from(nameMap.entries()).filter(([, v]) => v.count > 1).map(([key, v]) => ({ key, label: v.label, count: v.count }));
+      const dupMobSet = new Set(dupMobiles.map(x => x.mob));
+      const dupNameSet = new Set(dupNames.map(x => x.key));
+      return { dupMobiles, dupNames, dupMobSet, dupNameSet };
+    }
+
+    function filterMemberDirectoryToText(val) {
+      memberDirectoryQuery = String(val || '').trim();
+      memberDirectoryPage = 1;
+      renderAll();
+    }
+
+    let editingDirMemberId = null;
+
+    function openEditDirectoryMemberModal(id) {
+      if (isMemberRole()) {
+        startEditRegisteredMember(id);
+        return;
+      }
+      const list = Array.isArray(state.memberProfiles) ? state.memberProfiles : [];
+      const p = list.find(x => x.id === id);
+      if (!p) return;
+      editingDirMemberId = id;
+
+      let modal = document.getElementById('edit-dir-member-modal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'edit-dir-member-modal';
+        modal.className = 'no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-3 sm:p-4 overflow-y-auto';
+        modal.innerHTML = `
+          <div class="bg-white border border-gray-200 rounded-2xl max-w-lg w-full p-5 shadow-xl my-auto space-y-4">
+            <div class="flex items-center justify-between border-b border-gray-200 pb-2.5">
+              <h3 class="text-sm sm:text-base font-bold text-navy">✏️ सदस्य माहिती संपादित करा (Edit Member)</h3>
+              <button type="button" onclick="closeEditDirectoryMemberModal()" class="px-2 py-1 text-xs text-gray-500 hover:text-gray-800 border border-gray-200 rounded-lg">✕</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="sm:col-span-2">
+                <label class="block font-semibold text-gray-700 mb-1">पूर्ण नाव (Full Name) *</label>
+                <input id="edm-name" type="text" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-navy" />
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">मोबाईल क्रमांक (Mobile)</label>
+                <input id="edm-mobile" type="tel" maxlength="14" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-navy" />
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">परिसर / एरिया (Area)</label>
+                <input id="edm-area" type="text" list="edm-area-list" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-navy" />
+                <datalist id="edm-area-list"></datalist>
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">वय (Age)</label>
+                <input id="edm-age" type="text" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-navy" />
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">लिंग (Gender)</label>
+                <select id="edm-gender" class="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg focus:outline-none focus:border-navy">
+                  <option value="">-</option>
+                  <option value="पुरुष (Male)">पुरुष (Male)</option>
+                  <option value="महिला (Female)">महिला (Female)</option>
+                  <option value="इतर (Other)">इतर (Other)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">तालुका (Taluka)</label>
+                <input id="edm-taluka" type="text" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-navy" />
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">मूळ मूळ गाव (Village / Gav)</label>
+                <input id="edm-gav" type="text" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-navy" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-semibold text-gray-700 mb-1">संपूर्ण पत्ता (Address)</label>
+                <input id="edm-address" type="text" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-navy" />
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">Education</label>
+                <input id="edm-edu" type="text" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-navy" />
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">व्यवसाय (Occupation)</label>
+                <input id="edm-occ" type="text" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-navy" />
+              </div>
+              <p id="edm-error" class="sm:col-span-2 hidden text-xs font-semibold text-red-600"></p>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-200">
+              <button type="button" onclick="closeEditDirectoryMemberModal()" class="px-3.5 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">रद्द करा</button>
+              <button type="button" onclick="saveEditDirectoryMember()" class="px-4 py-2 text-xs font-bold text-white bg-navy rounded-lg hover:bg-navy-light">💾 सेव्ह करा</button>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(modal);
+      }
+
+      const dl = document.getElementById('edm-area-list');
+      if (dl && typeof getAvailableSignupAreas === 'function') {
+        dl.innerHTML = getAvailableSignupAreas().map(a => `<option value="${esc(a)}"></option>`).join('');
+      }
+      const errEl = document.getElementById('edm-error');
+      if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+      document.getElementById('edm-name').value = p.fullName || '';
+      document.getElementById('edm-mobile').value = p.mobile || '';
+      document.getElementById('edm-area').value = p.area || '';
+      document.getElementById('edm-age').value = p.age || '';
+      document.getElementById('edm-gender').value = p.gender || '';
+      document.getElementById('edm-taluka').value = p.taluka || '';
+      document.getElementById('edm-gav').value = p.gav || '';
+      document.getElementById('edm-address').value = p.address || '';
+      document.getElementById('edm-edu').value = p.education || '';
+      document.getElementById('edm-occ').value = p.occupation || '';
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditDirectoryMemberModal() {
+      const modal = document.getElementById('edit-dir-member-modal');
+      if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+      editingDirMemberId = null;
+    }
+
+    function saveEditDirectoryMember() {
+      if (isMemberRole() || !editingDirMemberId) return;
+      const errEl = document.getElementById('edm-error');
+      const showErr = (msg) => { if (errEl) { errEl.textContent = msg; errEl.classList.remove('hidden'); } };
+
+      const fullName = (document.getElementById('edm-name')?.value || '').trim();
+      const rawMob = (document.getElementById('edm-mobile')?.value || '').trim();
+      const mobile = rawMob ? normMobile10(rawMob) : '';
+      if (!fullName) { showErr('कृपया पूर्ण नाव टाका.'); return; }
+      if (rawMob && mobile.length !== 10) { showErr('कृपया वैध १० अंकी मोबाईल नंबर टाका.'); return; }
+
+      const list = Array.isArray(state.memberProfiles) ? state.memberProfiles : [];
+      const p = list.find(x => x.id === editingDirMemberId);
+      if (!p) return;
+
+      // Warn if duplicate mobile exists (still allow save or notify clearly)
+      const dupMob = mobile ? list.find(x => x.id !== editingDirMemberId && normMobile10(x.mobile) === mobile) : null;
+      p.fullName = fullName;
+      p.mobile = mobile;
+      p.area = (document.getElementById('edm-area')?.value || '').trim();
+      p.age = (document.getElementById('edm-age')?.value || '').trim();
+      p.gender = (document.getElementById('edm-gender')?.value || '').trim();
+      p.taluka = (document.getElementById('edm-taluka')?.value || '').trim();
+      p.gav = (document.getElementById('edm-gav')?.value || '').trim();
+      p.address = (document.getElementById('edm-address')?.value || '').trim();
+      p.education = (document.getElementById('edm-edu')?.value || '').trim();
+      p.occupation = (document.getElementById('edm-occ')?.value || '').trim();
+      p.updatedAt = Date.now();
+      saveState();
+      closeEditDirectoryMemberModal();
+      renderAll();
+      if (dupMob) {
+        showToast(`⚠️ माहिती सेव्ह झाली, पण '${mobile}' हा मोबाईल नंबर '${dupMob.fullName}' यांच्याकडे आधीच आहे (Duplicate)!`, true);
+      } else {
+        showToast(`✔ '${fullName}' यांची माहिती अपडेट झाली!`);
+      }
+    }
+
+    function deleteMemberProfileEntry(id) {
+      if (isMemberRole()) {
+        showToast('सदस्य निर्देशिकेतील नोंद काढण्याचा अधिकार फक्त कार्यकर्ता / खजिनदार / अध्यक्ष यांना आहे.', true);
+        return;
+      }
+      const list = Array.isArray(state.memberProfiles) ? state.memberProfiles : [];
+      const p = list.find(x => x.id === id);
+      if (!p) return;
+      openConfirmModal(
+        'सदस्य निर्देशिकेतून काढायचे का?',
+        `'${p.fullName || 'सदस्य'}' (${p.mobile || '-'}) यांचे संपूर्ण कुटुंब सदस्य निर्देशिकेतून कायमचे काढले जाईल.`,
+        () => {
+          markDeleted(id);
+          state.memberProfiles = (state.memberProfiles || []).filter(x => x.id !== id);
+          saveState();
+          renderAll();
+          showToast(`✔ '${p.fullName || 'सदस्य'}' निर्देशिकेतून काढले गेले.`);
+        }
+      );
+    }
+
+    function toMarathiGender(val) {
+      const v = String(val || '').trim();
+      const l = v.toLowerCase();
+      if (!v || v === '-') return '-';
+      if (l === 'male' || l.startsWith('male ')) return 'पुरुष';
+      if (l === 'female' || l.startsWith('female ')) return 'महिला';
+      if (l === 'other' || l === 'others') return 'इतर';
+      return v.replace(/\s*\([^)]*\)/g, '').trim() || v;
+    }
+
+    function toMarathiMarital(val) {
+      const v = String(val || '').trim();
+      const l = v.toLowerCase();
+      if (!v || v === '-') return '-';
+      if (l === 'married' || l.includes('विवाहित') && !l.includes('अविवाहित')) return 'विवाहित';
+      if (l === 'unmarried' || l === 'single' || l.includes('अविवाहित')) return 'अविवाहित';
+      if (l === 'widow' || l.includes('विधवा')) return 'विधवा';
+      if (l === 'widower' || l.includes('विधुर')) return 'विधुर';
+      if (l === 'divorced' || l.includes('घटस्फोटित')) return 'घटस्फोटित';
+      return v.replace(/\s*\([^)]*\)/g, '').trim() || v;
+    }
+
+    function toMarathiRelation(val) {
+      const v = String(val || '').trim();
+      if (!v || v === '-') return '-';
+      const clean = v.replace(/\s*\([^)]*\)/g, '').trim();
+      const map = {
+        'self': 'स्वतः',
+        'wife': 'पत्नी',
+        'husband': 'पती',
+        'son': 'मुलगा',
+        'daughter': 'मुलगी',
+        'father': 'वडील',
+        'mother': 'आई',
+        'brother': 'भाऊ',
+        'sister': 'बहीण',
+        'grandfather': 'आजोबा',
+        'grandmother': 'आजी',
+        'daughter-in-law': 'सून',
+        'son-in-law': 'जावई',
+        'grandson': 'नातू',
+        'granddaughter': 'नात',
+        'other': 'इतर'
+      };
+      return map[clean.toLowerCase()] || clean || v;
+    }
+
     function renderMemberDirectoryResults() {
       const all = Array.isArray(state.memberProfiles) ? state.memberProfiles : [];
       const q = String(memberDirectoryQuery || '').trim().toLowerCase();
       const myMob = isMemberRole() ? normMobile10(userSession.mobile) : '';
+      const { dupMobSet, dupNameSet } = !isMemberRole() ? detectMemberDirectoryDuplicates() : { dupMobSet: new Set(), dupNameSet: new Set() };
 
       const filtered = all.filter(p => {
         const fam = Array.isArray(p.familyMembers) ? p.familyMembers : [];
@@ -7151,26 +7808,34 @@
             ? `<td rowspan="${gavSpans[pIdx]}" class="py-2 px-3 whitespace-nowrap text-gray-700 align-middle border-l border-stone-100 ${mergedBorder(gavSpans[pIdx])}">${esc(person.gav)}</td>`
             : '';
 
-          const actionCell = isMemberRole()
-            ? (pIdx === 0
+          const isDupName = !isMemberRole() && person.isPrimary && dupNameSet.has(String(person.name || '').trim().replace(/\s+/g, ' ').toLowerCase());
+          const isDupMob = !isMemberRole() && person.isPrimary && dupMobSet.has(normMobile10(person.mobile));
+
+          const actionCell = (pIdx === 0)
+            ? (isMemberRole()
                 ? `<td rowspan="${people.length}" class="py-2 px-3 text-center whitespace-nowrap border-l border-b-2 border-stone-300 align-middle">
                     ${isOwn
                       ? `<button type="button" onclick="startEditRegisteredMember('${p.id}')" class="px-2.5 py-1 text-[11px] font-bold text-white bg-bhagwa rounded hover:bg-bhagwa-dark shadow-xs">✏️ Edit</button>`
                       : `<span class="text-[11px] text-gray-400">फक्त पहा</span>`
                     }
                   </td>`
-                : '')
+                : `<td rowspan="${people.length}" class="py-2 px-3 text-center whitespace-nowrap border-l border-b-2 border-stone-300 align-middle">
+                    <div class="flex items-center justify-center gap-1">
+                      <button type="button" onclick="openEditDirectoryMemberModal('${esc(p.id)}')" title="सदस्य माहिती संपादित करा (Edit)" class="px-2 py-1 text-[11px] font-semibold text-navy bg-navy-subtle border border-navy/25 rounded hover:bg-navy hover:text-white transition">✏️ Edit</button>
+                      <button type="button" onclick="deleteMemberProfileEntry('${esc(p.id)}')" title="निर्देशिकेतून काढा (Delete)" class="px-2 py-1 text-[11px] font-semibold text-red-700 bg-red-50 border border-red-200 rounded hover:bg-red-100 transition">🗑️</button>
+                    </div>
+                  </td>`)
             : '';
 
           return `<tr class="${rowBg} ${borderCls} text-xs align-middle">
             ${pIdx === 0 ? `<td rowspan="${people.length}" class="py-2.5 px-3 text-center font-bold text-navy border-r border-b-2 border-stone-300 align-middle ${isOwn ? 'bg-amber-100/80' : 'bg-stone-50/80'}">${famIdx + 1}${isOwn ? '<div class="text-[10px] font-bold text-bhagwa-dark">तुमचे कुटुंब</div>' : ''}</td>` : ''}
-            <td class="py-2 px-3 whitespace-nowrap ${person.isPrimary ? 'font-bold text-navy' : 'font-medium text-gray-800'}">${esc(person.name)}</td>
-            <td class="py-2 px-3 whitespace-nowrap text-gray-700">${esc(person.relation)}</td>
-            <td class="py-2 px-3 whitespace-nowrap text-gray-700">${esc(person.gender)}</td>
-            <td class="py-2 px-3 whitespace-nowrap text-gray-700">${esc(person.maritalStatus)}</td>
+            <td class="py-2 px-3 whitespace-nowrap ${person.isPrimary ? 'font-bold text-navy' : 'font-medium text-gray-800'} ${isDupName ? 'bg-red-50' : ''}">${esc(person.name)}${isDupName ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-red-100 text-red-800 text-[10px] font-bold">⚠️ Duplicate</span>' : ''}</td>
+            <td class="py-2 px-3 whitespace-nowrap text-gray-700">${esc(toMarathiRelation(person.relation))}</td>
+            <td class="py-2 px-3 whitespace-nowrap text-gray-700">${esc(toMarathiGender(person.gender))}</td>
+            <td class="py-2 px-3 whitespace-nowrap text-gray-700">${esc(toMarathiMarital(person.maritalStatus))}</td>
             <td class="py-2 px-3 whitespace-nowrap text-center text-gray-700">${esc(person.age)}</td>
             <td class="py-2 px-3 whitespace-nowrap text-gray-700">${esc(person.education)}</td>
-            <td class="py-2 px-3 whitespace-nowrap font-medium text-gray-800">${esc(person.mobile)}</td>
+            <td class="py-2 px-3 whitespace-nowrap font-medium text-gray-800 ${isDupMob ? 'bg-red-50' : ''}">${esc(person.mobile)}${isDupMob ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-red-100 text-red-800 text-[10px] font-bold">⚠️ Duplicate</span>' : ''}</td>
             ${areaCell}
             ${addressCell}
             ${talukaCell}
@@ -7227,20 +7892,20 @@
           <table class="w-full text-left border-collapse">
             <thead class="bg-stone-100 border-b border-stone-300 text-xs font-bold text-gray-700">
               <tr>
-                <th class="py-2.5 px-3 text-center border-r border-stone-200 whitespace-nowrap">Sr. No.</th>
-                <th class="py-2.5 px-3 whitespace-nowrap">Name</th>
-                <th class="py-2.5 px-3 whitespace-nowrap">Relation</th>
-                <th class="py-2.5 px-3 whitespace-nowrap">Gender</th>
-                <th class="py-2.5 px-3 whitespace-nowrap">Marital Status</th>
-                <th class="py-2.5 px-3 text-center whitespace-nowrap">Age</th>
+                <th class="py-2.5 px-3 text-center border-r border-stone-200 whitespace-nowrap">अ.क्र.</th>
+                <th class="py-2.5 px-3 whitespace-nowrap">नाव</th>
+                <th class="py-2.5 px-3 whitespace-nowrap">नाते</th>
+                <th class="py-2.5 px-3 whitespace-nowrap">लिंग</th>
+                <th class="py-2.5 px-3 whitespace-nowrap">वैवाहिक स्थिती</th>
+                <th class="py-2.5 px-3 text-center whitespace-nowrap">वय</th>
                 <th class="py-2.5 px-3 whitespace-nowrap">Education</th>
-                <th class="py-2.5 px-3 whitespace-nowrap">Contact No.</th>
-                <th class="py-2.5 px-3 whitespace-nowrap">Area</th>
-                <th class="py-2.5 px-3 whitespace-nowrap">Address</th>
-                <th class="py-2.5 px-3 whitespace-nowrap">Taluka</th>
-                <th class="py-2.5 px-3 whitespace-nowrap">Gav</th>
-                <th class="py-2.5 px-3 whitespace-nowrap">Occupation</th>
-                ${isMemberRole() ? '<th class="py-2.5 px-3 text-center whitespace-nowrap border-l border-stone-200">Action</th>' : ''}
+                <th class="py-2.5 px-3 whitespace-nowrap">मोबाईल क्र.</th>
+                <th class="py-2.5 px-3 whitespace-nowrap">परिसर</th>
+                <th class="py-2.5 px-3 whitespace-nowrap">पत्ता</th>
+                <th class="py-2.5 px-3 whitespace-nowrap">तालुका</th>
+                <th class="py-2.5 px-3 whitespace-nowrap">गाव</th>
+                <th class="py-2.5 px-3 whitespace-nowrap">व्यवसाय</th>
+                <th class="py-2.5 px-3 text-center whitespace-nowrap border-l border-stone-200">कृती</th>
               </tr>
             </thead>
             <tbody>${rowsHtml}</tbody>
@@ -7253,6 +7918,15 @@
     function renderMemberDirectory() {
       const all = Array.isArray(state.memberProfiles) ? state.memberProfiles : [];
       const areas = [...new Set(all.map(p => String(p.area || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'mr'));
+      const dupInfo = !isMemberRole() ? detectMemberDirectoryDuplicates() : { dupMobiles: [], dupNames: [] };
+      const dupBannerHtml = (!isMemberRole() && (dupInfo.dupMobiles.length > 0 || dupInfo.dupNames.length > 0)) ? `
+        <div class="p-3 rounded-xl bg-red-50 border border-red-300 text-xs text-red-900 space-y-1.5">
+          <div class="font-bold">⚠️ सदस्य निर्देशिकेत Duplicate नोंदी आढळल्या (कृपया तपासा व दुरुस्त / Delete करा):</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${dupInfo.dupMobiles.map(d => `<button type="button" onclick="filterMemberDirectoryToText('${esc(d.mob)}')" class="px-2 py-0.5 rounded-full bg-white border border-red-300 text-red-800 font-semibold hover:bg-red-100">📱 ${esc(d.mob)} (${d.count} वेळा)</button>`).join('')}
+            ${dupInfo.dupNames.map(d => `<button type="button" onclick="filterMemberDirectoryToText('${esc(d.label)}')" class="px-2 py-0.5 rounded-full bg-white border border-amber-400 text-amber-900 font-semibold hover:bg-amber-100">👤 ${esc(d.label)} (${d.count} वेळा)</button>`).join('')}
+          </div>
+        </div>` : '';
       return `<section class="rounded-xl border border-amber-200 bg-amber-50/50 p-4 sm:p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -7264,6 +7938,7 @@
             <span class="px-3 py-1 rounded-full bg-navy text-white text-xs font-bold">${all.length} सदस्य</span>
           </div>
         </div>
+        ${dupBannerHtml}
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <input type="search" value="${esc(memberDirectoryQuery)}" oninput="setMemberDirectoryQuery(this.value)" placeholder="नाव, मोबाईल, गाव किंवा कुटुंब सदस्य शोधा..." class="sm:col-span-2 w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white" />
           <select onchange="setMemberDirectoryFilter('area', this.value)" class="w-full px-3 py-2 text-xs font-semibold border border-stone-300 rounded-lg bg-white">
@@ -7273,6 +7948,34 @@
         </div>
         <div id="member-directory-results">${renderMemberDirectoryResults()}</div>
       </section>`;
+    }
+
+    // ==================== PAGE 7: MEMBER APPROVAL & FEE VERIFICATION ====================
+    function renderPage7MemberApproval() {
+      const mList = Array.isArray(state.memberAccounts) ? state.memberAccounts : [];
+      const pendingCount = mList.filter(m => m && m.status !== 'approved' && isMemberAccountInMyArea(m)).length;
+      const pendingFeeCount = mList.filter(m => m && isFeeConfirmationForMe(m)).length;
+      const approvedCount = mList.filter(m => m && m.status === 'approved').length;
+
+      return `
+        <div class="space-y-6">
+          <div class="heritage-hero-bg rounded-xl p-4 sm:p-5 text-white relative overflow-hidden shadow-md border border-gold/40">
+            <div class="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <h2 class="text-lg sm:text-xl font-bold text-white">✅ सदस्य Approval व सदस्यत्व फी पडताळणी</h2>
+                <p class="text-xs text-white/90 mt-1">
+                  प्रलंबित अर्ज: <strong>${pendingCount}</strong> • फी Confirm बाकी: <strong>${pendingFeeCount}</strong> • मंजूर खाती: <strong>${approvedCount}</strong>
+                </p>
+              </div>
+              <button type="button" onclick="goToPage(1)" class="self-start sm:self-auto px-3.5 py-2 text-xs font-bold text-navy bg-amber-100 border border-gold-light rounded-md hover:bg-white transition">
+                👥 सदस्य निर्देशिका पहा
+              </button>
+            </div>
+          </div>
+
+          ${renderMemberVerificationPanel()}
+        </div>
+      `;
     }
 
     // ==================== PAGE 1: MEMBER DIRECTORY (सदस्य निर्देशिका) ====================
@@ -7308,14 +8011,13 @@
             </div>
           </div>
 
-          ${renderMemberVerificationPanel()}
-
           ${renderMemberDirectory()}
 
           <!-- QUICK JUMP ACTIONS -->
           <section class="rounded border border-gray-200 p-4 sm:p-5 bg-gray-50">
             <h3 class="text-sm font-bold text-gray-800 mb-3">इतर विभागांवर थेट जा (Quick Navigation)</h3>
             <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="goToPage(7)" class="px-3 py-2 text-xs font-semibold text-navy bg-amber-50 border border-amber-300 rounded hover:bg-amber-100">✅ सदस्य Approval व फी</button>
               ${isAdminRole() ? `<button type="button" onclick="goToPage(2)" class="px-3 py-2 text-xs font-medium bg-white border border-gray-300 rounded hover:border-navy hover:text-navy">२. कमिटी रचना</button>` : ''}
               <button type="button" onclick="goToPage(3)" class="px-3 py-2 text-xs font-medium bg-white border border-gray-300 rounded hover:border-navy hover:text-navy">📝 नोंदणी व यादी (वर्गणी / देणगी / विद्यार्थी)</button>
               ${isKhajindarOrAdmin() ? `<button type="button" onclick="goToPage(4)" class="px-3 py-2 text-xs font-semibold text-white bg-navy rounded hover:bg-navy-light">💰 अंदाजपत्रक व हिशेब</button>` : ''}
@@ -7661,7 +8363,7 @@
                   </div>
                   <div class="sm:col-span-2 lg:col-span-4 p-2.5 rounded-lg bg-white border border-stone-200">
                     <span class="text-[10px] text-gray-500 block">ज्यांना दाखला दिला त्यांचे नाव व खाते</span>
-                    <span class="font-semibold text-gray-900">${esc(td.applicantName || 'સંતોષ વિશ્વાસ ગાવડે')} • खाते: ${esc(td.regionAccount || 'અમદાવાદ')} • दाखला क्र.: ${esc(td.certificateNo || '70526')}</span>
+                    <span class="font-semibold text-gray-900">${esc((td.applicantName && !/विश्वास|વિશ્વાસ|સંતોષ|ગાવડે/.test(td.applicantName)) ? td.applicantName : 'संतोष विश्राम गावडे')} • खाते: ${esc(td.regionAccount || 'અમદાવાદ')} • दाखला क्र.: ${esc(td.certificateNo || '70526')}</span>
                   </div>
                 </div>
               </div>
@@ -11279,7 +11981,7 @@
         showToast('फक्त कार्यकर्ता / खजिनदार / अध्यक्ष नोंद काढू शकतात', true);
         return;
       }
-      if ((listKey === 'vargani' || listKey === 'donations') && !isAdminRole()) {
+      if ((listKey === 'vargani' || listKey === 'donations') && !isKhajindarOrAdmin()) {
         showToast('फक्त अध्यक्ष (Admin) वर्गणी किंवा देणगी नोंद काढू शकतात', true);
         return;
       }
@@ -12312,6 +13014,9 @@
               regNo: 'GUJ/23664/AHMEDABAD',
               societyRegNo: 'F/23245/Ahmedabad',
               societyRegDate: '30/10/2026',
+              applicantName: (parsed.trustDetails && parsed.trustDetails.applicantName && !/વિશ્વાસ|विश्वास/.test(parsed.trustDetails.applicantName))
+                ? parsed.trustDetails.applicantName
+                : 'संतोष विश्राम गावडे',
               issueDate: '30/10/2026'
             }
           };
@@ -13929,19 +14634,19 @@
               <table class="w-full text-[9.5px] leading-tight border-collapse border border-gray-400">
                 <thead class="bg-gray-100 font-bold text-gray-800">
                   <tr>
-                    <th class="border border-gray-400 px-1.5 py-1.5 text-center">Sr. No.</th>
-                    <th class="border border-gray-400 px-1.5 py-1.5 text-left">Name</th>
-                    <th class="border border-gray-400 px-1.5 py-1.5 text-left">Relation</th>
-                    <th class="border border-gray-400 px-1.5 py-1.5 text-left">Gender</th>
-                    <th class="border border-gray-400 px-1.5 py-1.5 text-left">Marital Status</th>
-                    <th class="border border-gray-400 px-1.5 py-1.5 text-center">Age</th>
+                    <th class="border border-gray-400 px-1.5 py-1.5 text-center">अ.क्र.</th>
+                    <th class="border border-gray-400 px-1.5 py-1.5 text-left">नाव</th>
+                    <th class="border border-gray-400 px-1.5 py-1.5 text-left">नाते</th>
+                    <th class="border border-gray-400 px-1.5 py-1.5 text-left">लिंग</th>
+                    <th class="border border-gray-400 px-1.5 py-1.5 text-left">वैवाहिक स्थिती</th>
+                    <th class="border border-gray-400 px-1.5 py-1.5 text-center">वय</th>
                     <th class="border border-gray-400 px-1.5 py-1.5 text-left">Education</th>
-                    <th class="border border-gray-400 px-1.5 py-1.5 text-left">Contact No.</th>
-                    <th class="border border-gray-400 px-1.5 py-1.5 text-left">Area</th>
-                    <th class="border border-gray-400 px-1.5 py-1.5 text-left">Address</th>
-                    <th class="border border-gray-400 px-1.5 py-1.5 text-left">Taluka</th>
-                    <th class="border border-gray-400 px-1.5 py-1.5 text-left">Gav</th>
-                    <th class="border border-gray-400 px-1.5 py-1.5 text-left">Occupation</th>
+                    <th class="border border-gray-400 px-1.5 py-1.5 text-left">मोबाईल क्र.</th>
+                    <th class="border border-gray-400 px-1.5 py-1.5 text-left">परिसर</th>
+                    <th class="border border-gray-400 px-1.5 py-1.5 text-left">पत्ता</th>
+                    <th class="border border-gray-400 px-1.5 py-1.5 text-left">तालुका</th>
+                    <th class="border border-gray-400 px-1.5 py-1.5 text-left">गाव</th>
+                    <th class="border border-gray-400 px-1.5 py-1.5 text-left">व्यवसाय</th>
                   </tr>
                 </thead>
                 <tbody>${rowsHtml}</tbody>
@@ -15146,6 +15851,9 @@
       }
       if (remoteData.trustDetails) {
         state.trustDetails = { ...(state.trustDetails || {}), ...remoteData.trustDetails };
+        if (!state.trustDetails.applicantName || /विश्वास|વિશ્વાસ|સંતોષ/.test(state.trustDetails.applicantName)) {
+          state.trustDetails.applicantName = 'संतोष विश्राम गावडे';
+        }
       }
 
       ensureMultiSammelanState(state);
@@ -15252,7 +15960,7 @@
           closingNote: 'अध्यक्षांच्या परवानगीने आभार प्रदर्शन करून सभा समाप्त झाल्याचे जाहीर करण्यात आले.',
           signSecretary: 'श्री हेमंत राणे',
           signTreasurer: 'श्री सुधीर पेडणेकर',
-          signPresident: 'श्री संतोष विश्वास गावडे',
+          signPresident: 'श्री संतोष विश्राम गावडे',
           title: 'साधारण सभा / कार्यकारिणी सभा इतिवृत्त व ठराव (०६/१२/२०२६)',
           details: 'पूर्ण झालेली कामे, जेवणाचा मेन्यू, स्पॉन्सर नोंद ठराव क्र. ०१ ते ०३ आणि ८ कामांचे वाटप मंजूर.',
           status: 'सर्वानुमते मंजूर (Approved)',
@@ -16036,7 +16744,7 @@
       const closingNote = (document.getElementById('mom-closing')?.value || '').trim() || 'अध्यक्षांच्या परवानगीने आभार प्रदर्शन करून सभा समाप्त झाल्याचे जाहीर करण्यात आले.';
       const signSecretary = (document.getElementById('mom-sign-sec')?.value || '').trim() || org.secretaryName || 'श्री हेमंत राणे';
       const signTreasurer = (document.getElementById('mom-sign-treas')?.value || '').trim() || org.treasurerName || 'श्री सुधीर पेडणेकर';
-      const signPresident = (document.getElementById('mom-sign-pres')?.value || '').trim() || org.presidentName || 'श्री संतोष विश्वास गावडे';
+      const signPresident = (document.getElementById('mom-sign-pres')?.value || '').trim() || org.presidentName || 'श्री संतोष विश्राम गावडे';
 
       const summaryTitle = `${meetingType.split('(')[0].trim()} इतिवृत्त (${ddMMyy})`;
       const summaryDetails = cleanTopics.map(t => `${t.topicTitle} — ${t.resolutionNo}: ${t.resolutionText || t.details}`).join('\n');
@@ -16242,7 +16950,7 @@
             </div>
             <div>
               <div class="border-t border-gray-500 pt-1 font-bold text-navy">अध्यक्ष (President)</div>
-              <div class="text-[11px] font-semibold mt-0.5">${esc(mom.signPresident || org.presidentName || 'श्री संतोष विश्वास गावडे')}</div>
+              <div class="text-[11px] font-semibold mt-0.5">${esc(mom.signPresident || org.presidentName || 'श्री संतोष विश्राम गावडे')}</div>
             </div>
           </div>
         </div>
@@ -16411,7 +17119,7 @@
                         </label>
                         <button type="button" onclick="openExpenseVoucherModal('${tx.id}', true)" class="px-2 py-0.5 text-[11px] font-semibold text-navy bg-navy-subtle border border-navy/20 rounded">🧾 व्हाउचर</button>
                       ` : ''}
-                      ${isAdminRole() ? `<button type="button" onclick="deleteTrustGeneralTx('${tx.id}')" class="text-red-600 px-1">✕</button>` : ''}
+                      ${isKhajindarOrAdmin() ? `<button type="button" onclick="deleteTrustGeneralTx('${tx.id}')" class="text-red-600 px-1">✕</button>` : ''}
                     </td>
                   </tr>`).join('') : '<tr><td colspan="7" class="py-4 text-center text-gray-400">या आर्थिक वर्षात अद्याप सामान्य ट्रस्ट व्यवहार नाहीत.</td></tr>'}
               </tbody>
@@ -16495,7 +17203,7 @@
                     <td class="py-2 px-2.5 font-mono">${esc(e.refNo || '-')}</td>
                     <td class="py-2 px-2.5">${esc(e.notes || '-')}</td>
                     <td class="py-2 px-2.5 text-right font-bold text-navy">${formatINR(e.amount)}</td>
-                    <td class="py-2 px-2 text-right">${isAdminRole() ? `<button type="button" onclick="deleteBankCashEntry('${e.id}')" class="text-red-600">✕</button>` : ''}</td>
+                    <td class="py-2 px-2 text-right">${isKhajindarOrAdmin() ? `<button type="button" onclick="deleteBankCashEntry('${e.id}')" class="text-red-600">✕</button>` : ''}</td>
                   </tr>`).join('') : '<tr><td colspan="6" class="py-4 text-center text-gray-400">अद्याप कोणतीही बँक-रोकड हस्तांतरण नोंद नाही.</td></tr>'}
               </tbody>
             </table>
@@ -16552,7 +17260,7 @@
                     <td class="py-2 px-2.5">${esc(a.custodian || '-')} ${a.location ? `(${esc(a.location)})` : ''}</td>
                     <td class="py-2 px-2.5">${esc(a.condition)}</td>
                     <td class="py-2 px-2.5 text-right font-bold text-navy">${formatINR(a.value)}</td>
-                    <td class="py-2 px-2 text-right">${isAdminRole() ? `<button type="button" onclick="deleteTrustAsset('${a.id}')" class="text-red-600">✕</button>` : ''}</td>
+                    <td class="py-2 px-2 text-right">${isKhajindarOrAdmin() ? `<button type="button" onclick="deleteTrustAsset('${a.id}')" class="text-red-600">✕</button>` : ''}</td>
                   </tr>`).join('') : '<tr><td colspan="7" class="py-4 text-center text-gray-400">अद्याप कोणतीही ट्रस्ट मालमत्ता नोंदवलेली नाही.</td></tr>'}
               </tbody>
             </table>
@@ -16615,7 +17323,7 @@
               </div>
               <div>
                 <label class="block font-semibold text-gray-700 mb-1">सभेचे अध्यक्ष (Chairperson) *</label>
-                <input id="mom-chairperson" type="text" value="${esc(org.presidentName || 'श्री संतोष विश्वास गावडे')}" placeholder="सभेचे अध्यक्ष नाव" class="w-full px-2.5 py-2 bg-white border border-gray-300 rounded-lg font-semibold" />
+                <input id="mom-chairperson" type="text" value="${esc(org.presidentName || 'श्री संतोष विश्राम गावडे')}" placeholder="सभेचे अध्यक्ष नाव" class="w-full px-2.5 py-2 bg-white border border-gray-300 rounded-lg font-semibold" />
               </div>
             </div>
 
@@ -16733,7 +17441,7 @@
               </div>
               <div>
                 <label class="block font-semibold text-gray-700 mb-1">अध्यक्ष (President) स्वाक्षरी नाव</label>
-                <input id="mom-sign-pres" type="text" value="${esc(org.presidentName || 'श्री संतोष विश्वास गावडे')}" class="w-full px-2.5 py-1.5 bg-white border border-gray-300 rounded-lg font-semibold" />
+                <input id="mom-sign-pres" type="text" value="${esc(org.presidentName || 'श्री संतोष विश्राम गावडे')}" class="w-full px-2.5 py-1.5 bg-white border border-gray-300 rounded-lg font-semibold" />
               </div>
             </div>
 
@@ -16806,7 +17514,7 @@
                         ${['बाकी', 'सुरू आहे', 'पूर्ण'].map(s => `<option value="${s}" ${c.status === s ? 'selected' : ''}>${s}</option>`).join('')}
                       </select>
                     </td>
-                    <td class="py-2.5 px-2 text-right">${isAdminRole() ? `<button type="button" onclick="deleteComplianceReminder('${c.id}')" class="text-red-600">✕</button>` : ''}</td>
+                    <td class="py-2.5 px-2 text-right">${isKhajindarOrAdmin() ? `<button type="button" onclick="deleteComplianceReminder('${c.id}')" class="text-red-600">✕</button>` : ''}</td>
                   </tr>`).join('')}
               </tbody>
             </table>

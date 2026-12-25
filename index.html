@@ -1779,8 +1779,8 @@
     }
 
     function openDriveSyncModal() {
-      if (!isKhajindarOrAdmin()) {
-        showToast('🔒 Firebase सेटअप फक्त Admin व Khajanchi साठी मर्यादित आहे. तुम्ही Firebase सिंक वापरू शकता.', true);
+      if (isMemberRole()) {
+        showToast('🔒 Firebase सेटअप फक्त Karyakarta, Khajanchi व Admin साठी उपलब्ध आहे.', true);
         return;
       }
       renderSecurityHealthChecklist();
@@ -4356,7 +4356,7 @@
       const drvSyncBtn = document.getElementById('header-drive-sync-btn');
       const drvCfgBtn = document.getElementById('header-drive-cfg-btn');
       if (drvSyncBtn) drvSyncBtn.classList.toggle('hidden', isMemberRole());
-      if (drvCfgBtn) drvCfgBtn.classList.toggle('hidden', !canManageBackupAndFirebase);
+      if (drvCfgBtn) drvCfgBtn.classList.toggle('hidden', isMemberRole());
       if (badge) badge.disabled = isMemberRole();
       updateDriveSyncButtonUI();
     }

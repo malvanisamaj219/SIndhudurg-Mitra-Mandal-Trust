@@ -7,23 +7,36 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup JDK 17
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        run: |
+          SDK_ROOT=$HOME/android-sdk
+          mkdir -p $SDK_ROOT/cmdline-tools
+          curl -sSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o cmdline-tools.zip
+          unzip -q cmdline-tools.zip -d $SDK_ROOT/cmdline-tools
+          mv $SDK_ROOT/cmdline-tools/cmdline-tools $SDK_ROOT/cmdline-tools/latest
+          yes | $SDK_ROOT/cmdline-tools/latest/bin/sdkmanager --sdk_root=$SDK_ROOT --licenses >/dev/null
+          $SDK_ROOT/cmdline-tools/latest/bin/sdkmanager --sdk_root=$SDK_ROOT "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+          echo "ANDROID_HOME=$SDK_ROOT" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> $GITHUB_ENV
+          echo "$SDK_ROOT/platform-tools" >> $GITHUB_PATH
 
       - name: Create WebView Android Project
         run: |
           mkdir -p android-app/app/src/main/java/com/smm/trust
           mkdir -p android-app/app/src/main/res/layout
           mkdir -p android-app/app/src/main/res/values
+
+          cat << 'EOF' > android-app/gradle.properties
+          android.useAndroidX=true
+          org.gradle.jvmargs=-Xmx2048m
+          EOF
 
           cat << 'EOF' > android-app/settings.gradle
           rootProject.name = "SMMTrust"
@@ -56,9 +69,6 @@ jobs:
               release { minifyEnabled false }
             }
           }
-          dependencies {
-            implementation 'androidx.appcompat:appcompat:1.7.0'
-          }
           EOF
 
           cat << 'EOF' > android-app/app/src/main/res/values/strings.xml
@@ -82,7 +92,7 @@ jobs:
             <application
               android:label="@string/app_name"
               android:usesCleartextTraffic="true"
-              android:theme="@style/Theme.AppCompat.Light.NoActionBar">
+              android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
               <activity android:name=".MainActivity" android:exported="true">
                 <intent-filter>
                   <action android:name="android.intent.action.MAIN" />
@@ -97,18 +107,16 @@ jobs:
           package com.smm.trust;
 
           import android.Manifest;
+          import android.app.Activity;
           import android.content.pm.PackageManager;
           import android.os.Bundle;
           import android.webkit.PermissionRequest;
           import android.webkit.WebChromeClient;
-          import android:webkit.WebSettings;
+          import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
-          import androidx.appcompat.app.AppCompatActivity;
-          import androidx.core.app.ActivityCompat;
-          import androidx.core.content.ContextCompat;
 
-          public class MainActivity extends AppCompatActivity {
+          public class MainActivity extends Activity {
             private static final String APP_URL = "https://malvanisamaj219.github.io/SIndhudurg-Mitra-Mandal-Trust/";
 
             @Override
@@ -116,8 +124,8 @@ jobs:
               super.onCreate(savedInstanceState);
               setContentView(R.layout.activity_main);
 
-              if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-                ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.CAMERA}, 101);
+              if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{Manifest.permission.CAMERA}, 101);
               }
 
               WebView webView = findViewById(R.id.webview);
@@ -143,7 +151,10 @@ jobs:
       - name: Build Debug APK
         run: |
           cd android-app
-          gradle assembleDebug --no-daemon
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          gradle wrapper --gradle-version 8.7 --distribution-type bin --no-daemon
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4

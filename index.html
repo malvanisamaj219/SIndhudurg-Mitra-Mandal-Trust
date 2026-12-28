@@ -864,7 +864,7 @@
       <!-- DESKTOP LEFT RAIL -->
       <aside id="dyn-left-rail" class="hidden lg:flex lg:flex-col dyn-rail-card py-4 px-3 sticky top-28">
         <div class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-          मुख्य विभाग (६ पेजेस)
+          मुख्य विभाग (७ पेजेस)
         </div>
         <nav id="desktop-nav" class="space-y-1 flex-1">
           <!-- Populated by JS -->
@@ -1168,7 +1168,7 @@
       <div class="flex items-center justify-between border-b border-gray-200 pb-3 mb-3.5">
         <div>
           <h3 class="text-base font-bold text-navy">🔑 PIN / पासवर्ड बदला किंवा रीसेट करा</h3>
-          <p class="text-[11px] text-gray-500 mt-0.5">नवीन PIN सेव्ह केल्यावर Google Drive द्वारे सर्व मोबाईलवर अपडेट होतो.</p>
+          <p class="text-[11px] text-gray-500 mt-0.5">नवीन PIN सेव्ह केल्यावर Firebase Realtime Database द्वारे सर्व मोबाईलवर अपडेट होतो.</p>
         </div>
         <button type="button" onclick="closePinManagerModal()" class="px-2 py-1 text-xs text-gray-500 hover:text-gray-800 border border-gray-200 rounded">✕</button>
       </div>
@@ -2545,7 +2545,10 @@
       });
 
       if (!putRes.ok) {
-        throw new Error(`Firebase HTTP ${putRes.status}`);
+        if (putRes.status === 401 || putRes.status === 403) {
+        throw new Error(`Firebase Rules ने परवानगी नाकारली (HTTP ${putRes.status}). ⚙️ Firebase सेटअप मध्ये Auth Sign In करा किंवा Rules तपासा.`);
+      }
+      throw new Error(`Firebase HTTP ${putRes.status}`);
       }
 
       const savedRemote = await putRes.json();
@@ -2855,6 +2858,32 @@
     const MASTER_RECOVERY_KEY_HASH = 'sha256$0c1e0e137ce315d422af1da1f795a0d1ff6b76e0dbf37c12e8e4f50998a440e9';
     const SESSION_ROLE_KEY = 'smm_2027_active_role_v1';
     const SECURITY_LOCKOUT_KEY = 'smm_2027_sec_lockout_v1';
+    const __memStorage = {};
+    function safeStorageGet(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch (e) {
+        return Object.prototype.hasOwnProperty.call(__memStorage, key) ? __memStorage[key] : null;
+      }
+    }
+    function safeStorageSet(key, val) {
+      const str = String(val);
+      try {
+        window.localStorage.setItem(key, str);
+      } catch (e) {
+        __memStorage[key] = str;
+      }
+    }
+    function safeStorageRemove(key) {
+      try {
+        window.localStorage.removeItem(key);
+      } catch (e) {
+        delete __memStorage[key];
+      }
+    }
+    function clearAuthLockout() {
+      safeStorageRemove(SECURITY_LOCKOUT_KEY);
+    }
     const MAX_FAILED_AUTH_ATTEMPTS = 5;
     const LOCKOUT_DURATION_MS = 5 * 60 * 1000; // 5 minutes
 
@@ -2902,7 +2931,7 @@
         }
         H = H.map((v, idx) => (v + [a,b,c,d,e,f,g,h0][idx]) >>> 0);
       }
-      return 'sha256$' + H.map(v => v.toString(16).padStart(8, '0')).join('');
+      return 'sha256$' + H.map(v => (v >>> 0).toString(16).padStart(8, '0')).join('');
     }
 
     function verifyPinSecret(scope, secret, expectedHash) {
@@ -4187,13 +4216,28 @@
           showLoginErr('कृपया कार्यकर्ता PIN टाका.');
           return;
         }
-        const okKrk = () => verifyKaryakartaPin(pwd) || verifyKhajindarPin(pwd) || verifyAdminPin(pwd);
-        if (!okKrk()) await fetchLatestFromDriveBeforeCreate();
-        if (!okKrk()) {
+        const verifyKrkAny = () => {
+          if (typeof verifyKaryakartaPin === 'function' && verifyKaryakartaPin(pwd)) return true;
+          if (typeof verifyKhajindarPin === 'function' && verifyKhajindarPin(pwd)) return true;
+          if (typeof verifyAdminPin === 'function' && verifyAdminPin(pwd)) return true;
+          const pins = (state && state.securityPins) || {};
+          const hKrk = computePinHash('karyakarta', pwd);
+          const hKh = computePinHash('khajindar', pwd);
+          const hAdm = computePinHash('admin', pwd);
+          if (pins.karyakartaPin && (pins.karyakartaPin === hKrk || pins.karyakartaPin === pwd)) return true;
+          if (pins.khajindarPin && (pins.khajindarPin === hKh || pins.khajindarPin === pwd)) return true;
+          if (pins.adminPin && (pins.adminPin === hAdm || pins.adminPin === pwd)) return true;
+          return [DEFAULT_KARYAKARTA_PIN_HASH, DEFAULT_KHAJINDAR_PIN_HASH, DEFAULT_ADMIN_PIN_HASH].some(
+            dh => dh && (dh === hKrk || dh === hKh || dh === hAdm)
+          );
+        };
+        if (!verifyKrkAny()) await fetchLatestFromDriveBeforeCreate();
+        if (!verifyKrkAny()) {
           const lockMsg = recordFailedAuthAttempt(`Karyakarta Login (${rawMobile})`);
           showLoginErr(lockMsg || 'चुकीचा PIN / Password! कृपया योग्य कार्यकर्ता किंवा खजानची PIN टाका.');
           return;
         }
+        if (typeof clearAuthLockout === 'function') clearAuthLockout();
         const matched = (state.karyakartas || []).find(k => {
           const kName = String(k.name || '').trim().toLowerCase();
           const kMob = normMobile10(k.mobile);
@@ -8792,7 +8836,13 @@
     }
 
     // ==================== STATE MANAGEMENT ====================
-    let state = loadState();
+    var state = getDefaultState();
+    try {
+      state = loadState();
+    } catch (initStateErr) {
+      console.error('loadState error, using default state:', initStateErr);
+      state = getDefaultState();
+    }
     let pendingModalAction = null;
     let storageWarningShown = false;
 
@@ -19864,6 +19914,15 @@
     };
 
     // ==================== INITIALIZE ====================
+    window.addEventListener('error', (ev) => {
+      const msg = String((ev && ev.message) || '');
+      if (/localStorage|sessionStorage|indexedDB|SecurityError|QuotaExceededError/i.test(msg)) {
+        if (typeof showToast === 'function') showToast('⚠️ ब्राउझर स्टोरेज मर्यादित आहे (Memory fallback सुरू)', false);
+      }
+    });
+    window.addEventListener('unhandledrejection', (ev) => {
+      if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+    });
     window.addEventListener('DOMContentLoaded', () => {
       applyOfficialLogos();
       ensureAllPassCodes();

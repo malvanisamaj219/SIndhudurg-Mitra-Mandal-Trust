@@ -6,7 +6,8 @@
   <title>Sindhudurg Mitra Mandal Trust — वार्षिक संमेलन व ट्रस्ट ऑडिट व्यवस्थापन</title>
   <link id="app-favicon" rel="icon" type="image/png" href="" />
   <link id="app-apple-icon" rel="apple-touch-icon" href="" />
-
+<link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#7a1c1c">
   <!-- Google Fonts: Noto Sans Devanagari & Inter with clean system fallback -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -19939,5 +19940,10 @@
       }
     });
   </script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js');
+  }
+</script>
 </body>
 </html>
